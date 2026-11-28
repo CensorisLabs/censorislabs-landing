@@ -105,7 +105,9 @@ async function refresh() {
     const updated = results.filter(result => result.status === 'fulfilled').flatMap(result => result.value)
     const errors = results.filter(result => result.status === 'rejected').length
     if (updated.length) {
-      const byId = new Map([...updated, ...articles].map(item => [item.id, item]))
+      // Fresh results must win over the cached copy of the same id; spreading
+      // the cache last let a stale title or date overwrite what just arrived.
+      const byId = new Map([...articles, ...updated].map(item => [item.id, item]))
       articles = [...byId.values()].sort((a, b) => b.timestamp - a.timestamp).slice(0, 180)
       writeCache('censoris-bank-headlines', JSON.stringify(articles))
       renderHeadlines()

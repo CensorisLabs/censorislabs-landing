@@ -33,6 +33,7 @@ mountApp({
 
 const $ = id => document.getElementById(id)
 const dateDDMMYYYY = date => `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
+const localDayKey = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 
 function updateLocationInputs() {
   $('latitude').value = location?.latitude ?? ''
@@ -78,7 +79,7 @@ function renderPrayerTimes(timings, cached = false) {
 
 async function loadPrayerTimes() {
   if (!location && !saveCoords()) return
-  const dayKey = new Date().toISOString().slice(0, 10)
+  const dayKey = localDayKey()
   const cacheKey = `censoris-nur-prayer-${dayKey}-${location.latitude.toFixed(3)}-${location.longitude.toFixed(3)}-${$('method').value}-${$('school').value}`
   try {
     $('prayer-state').textContent = 'Loading prayer times…'
@@ -125,7 +126,7 @@ ${cardElement?.querySelector('.verse-credit')?.textContent || ''}`
 function markSession(chapter) {
   const key = 'censoris-nur-reading-history'
   const history = readJson(key, {})
-  const day = new Date().toISOString().slice(0, 10)
+  const day = localDayKey()
   history[day] = [...new Set([...(history[day] || []), Number(chapter)])]
   writeJson(key, history)
   renderReadingRhythm()
@@ -211,7 +212,11 @@ async function loadChapterList() {
   await loadChapter(currentChapter, currentEdition)
 }
 
-function getBookmarks() { const value = readJson('censoris-nur-bookmarks', []); return Array.isArray(value) ? value.filter(item => item && typeof item.reference === 'string' && /^\d+:\d+$/.test(item.reference)).slice(0, 200) : [] }
+// A bookmark is either a whole surah ("2") or one verse ("2:255"). The older
+// filter only allowed the verse form, so pressing "Save surah" wrote a record
+// that was dropped on the next read and looked like a dead button.
+const BOOKMARK_REFERENCE = /^\d+(:\d+)?$/
+function getBookmarks() { const value = readJson('censoris-nur-bookmarks', []); return Array.isArray(value) ? value.filter(item => item && typeof item.reference === 'string' && BOOKMARK_REFERENCE.test(item.reference)).slice(0, 200) : [] }
 
 function renderBookmarks() {
   const items = getBookmarks()
@@ -225,14 +230,27 @@ function renderBookmarks() {
 
 function toggleBookmark(reference, button) {
   const items = getBookmarks()
-  if (items.some(item => item.reference === reference)) {
-    writeJson('censoris-nur-bookmarks', items.filter(item => item.reference !== reference))
-    button.textContent = '♡'
-  } else {
-    writeJson('censoris-nur-bookmarks', [{ reference, savedAt: Date.now() }, ...items])
-    button.textContent = '♥'
+  const wasSaved = items.some(item => item.reference === reference)
+  if (wasSaved) writeJson('censoris-nur-bookmarks', items.filter(item => item.reference !== reference))
+  else writeJson('censoris-nur-bookmarks', [{ reference, savedAt: Date.now() }, ...items])
+  if (button) {
+    if (button.classList.contains('verse-bookmark')) button.textContent = wasSaved ? '♡' : '♥'
+    else button.textContent = wasSaved ? 'Save surah' : '★ Surah saved'
   }
+  renderChapterBookmark()
   renderBookmarks()
+}
+
+function isChapterSaved(chapter) {
+  return getBookmarks().some(item => item.reference === String(chapter))
+}
+
+function renderChapterBookmark() {
+  const button = $('bookmark-chapter')
+  if (!button) return
+  const saved = isChapterSaved(currentChapter)
+  button.textContent = saved ? '★ Surah saved' : 'Save surah'
+  button.setAttribute('aria-pressed', String(saved))
 }
 
 function selectedDhikr() { return $('dhikr-type').value }
@@ -255,7 +273,7 @@ function renderReadingRhythm() {
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date()
     date.setDate(date.getDate() - (6 - index))
-    const key = date.toISOString().slice(0, 10)
+    const key = localDayKey(date)
     return { label: date.toLocaleDateString('en-IN', { weekday: 'short' }), count: (history[key] || []).length }
   })
   container.hidden = false
@@ -266,12 +284,13 @@ function renderReadingRhythm() {
 updateLocationInputs()
 updateQibla()
 renderBookmarks()
+renderChapterBookmark()
 renderDhikr()
 void loadChapterList()
 renderReadingRhythm()
 if (location) void loadPrayerTimes()
 
-$('chapter').addEventListener('change', () => { currentChapter = Number($('chapter').value); $('chapter-quran-link').href = `https://quran.com/${currentChapter}` })
+$('chapter').addEventListener('change', () => { currentChapter = Number($('chapter').value); $('chapter-quran-link').href = `https://quran.com/${currentChapter}`; renderChapterBookmark() })
 $('translation').addEventListener('change', () => { void loadChapter(currentChapter, $('translation').value) })
 $('load-chapter').addEventListener('click', () => { void loadChapter() })
 $('search-quran').addEventListener('click', () => { void searchQuran() })

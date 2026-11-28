@@ -108,7 +108,9 @@ function applySharedBuild(data) {
   categories.forEach(([key]) => {
     const raw = data.p?.[key]
     const text = raw === 0 ? '0' : typeof raw === 'string' ? raw.slice(0, 12) : ''
-    priceState[key] = /^\d{0,9}$/.test(text) ? text : ''
+    // Prices can carry paise; the old pattern only allowed whole rupees, so a
+    // shared build silently lost values like 999.50.
+    priceState[key] = /^\d{0,9}(\.\d{0,2})?$/.test(text) ? text : ''
   })
   storageName = typeof data.s === 'string' && [...new Set(Object.values(parts).flat().map(part => part.name))].includes(data.s) ? data.s : ''
   budget = Math.max(0, Math.min(100_000_000, Number(data.b) || 0))
@@ -161,7 +163,9 @@ function update() {
   $('total').textContent = money(total)
   $('draw').textContent = draw ? `~${draw} W` : '—'
   $('headroom').textContent = recommended ? `~${recommended} W` : '—'
-  const remaining = budget - total
+  // Derive what is left from the same rounded total the card shows, or the two
+  // numbers disagree by a rupee when a price carries paise.
+  const remaining = budget - Math.round(total)
   $('budget-left').textContent = budget > 0 ? (remaining >= 0 ? `${money(remaining)} left` : `${money(Math.abs(remaining))} over`) : '—'
   $('compatibility').textContent = issues.length ? `Review: ${issues.join(' ')}` : cpu || board || memory || gpu || psu || casing ? 'No mismatch found in the selected compatibility fields.' : 'Choose components to check the selected combination.'
   $('compatibility').className = issues.length ? 'notice error' : 'notice'

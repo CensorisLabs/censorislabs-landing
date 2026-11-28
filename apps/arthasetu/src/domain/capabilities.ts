@@ -16,6 +16,7 @@ export type CapabilityArea =
   | 'Tax'
   | 'Debt & planning'
   | 'Financial health'
+  | 'Reports'
   | 'Privacy & controls'
 
 export type CapabilityAnchor = {
@@ -45,6 +46,7 @@ export const CAPABILITY_AREAS: CapabilityArea[] = [
   'Tax',
   'Debt & planning',
   'Financial health',
+  'Reports',
   'Privacy & controls',
 ]
 
@@ -69,6 +71,14 @@ export const CAPABILITIES: Capability[] = [
   { id: 'sms-paste', area: 'Import & reconciliation', label: 'Draft a transaction by pasting a bank or UPI SMS', siteLabel: 'Draft a transaction by pasting a bank or UPI SMS', headline: true, anchor: { file: 'src/App.tsx', text: 'Paste a bank or UPI SMS' } },
   { id: 'skipped-rows', area: 'Import & reconciliation', label: 'Report rows the parser could not read or flagged as duplicates', anchor: { file: 'src/features/imports/StatementImport.tsx', text: 'rows need review' } },
   { id: 'import-rollback', area: 'Import & reconciliation', label: 'Undo the last committed import batch', anchor: { file: 'src/App.tsx', text: 'Undo last import' } },
+
+  // Reports
+  { id: 'income-statement', area: 'Reports', label: 'Income statement for a chosen month range, split by category', siteLabel: 'Income statement for any month range', headline: true, anchor: { file: 'src/domain/statements.ts', symbol: 'incomeStatement' } },
+  { id: 'cash-flow-statement', area: 'Reports', label: 'Cash flow statement with monthly money in, money out and net movement', anchor: { file: 'src/domain/statements.ts', symbol: 'cashFlowStatement' } },
+  { id: 'trial-balance', area: 'Reports', label: 'Trial balance that ties total debits to total credits', anchor: { file: 'src/domain/statements.ts', symbol: 'trialBalance' } },
+  { id: 'balance-sheet', area: 'Reports', label: 'Balance sheet with assets, liabilities and net worth at the period end', anchor: { file: 'src/domain/statements.ts', symbol: 'balanceSheet' } },
+  { id: 'report-period', area: 'Reports', label: 'Choose any month range, or jump to this month, quarter or year', anchor: { file: 'src/domain/statements.ts', symbol: 'periodForMonths' } },
+  { id: 'reports-screen', area: 'Reports', label: 'Read all four statements from one screen', anchor: { file: 'src/features/reports/Reports.tsx', symbol: 'StatementsPage' } },
 
   // Budgets & cash flow
   { id: 'budget-503020', area: 'Budgets & cash flow', label: 'Track a 50/30/20 budget against recorded income', siteLabel: '50/30/20 budget calculated from your recorded ledger', headline: true, anchor: { file: 'src/App.tsx', text: '50 / 30 / 20' } },

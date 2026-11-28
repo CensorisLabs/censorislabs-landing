@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { AdvancedPage, DebtPage, TaxCompare } from './features/advanced/Advanced.tsx'
 import { SecurityPage } from './features/security/Security.tsx'
 import { CapabilitiesPage } from './features/capabilities/Capabilities.tsx'
+import { StatementsPage } from './features/reports/Reports.tsx'
 import { HealthPage, type Account, type Mandate } from './features/health/Health.tsx'
 import { estimateTax, savingsRate } from './domain/finance.ts'
 import type { ParsedTransaction } from './domain/statement.ts'
@@ -9,10 +10,11 @@ import { CATEGORY_OPTIONS, suggestCategory } from './domain/statement.ts'
 import { applyRule, categoryTotals, detectSubscriptions, formatDate, ledgerCsv, materializeRecurring, migrateLegacyTransfers, recurringCommitment, monthKey, monthLabel, monthTotals, nextId, saveRule, spendChange, toIsoDate, todayIso } from './domain/ledger.ts'
 import { StatementImportModal } from './features/imports/StatementImport.tsx'
 import type { TransactionDraft } from './domain/reconciliation.ts'
+import { createImportBatch, removeImportBatch } from './domain/import-batch.ts'
 import { hashPin, PIN_KEY, readFinanceData, readFinanceDataSync, saveFinanceData, verifyPin, type FinanceData } from './domain/vault.ts'
 import { DEFAULT_PLANNING, readPlanningState, type PlanningState } from './domain/planning.ts'
 
-type Page = 'Overview' | 'Transactions' | 'Budgets' | 'Investments' | 'Financial health' | 'Tax planner' | 'Analytics & FIRE' | 'Debt planner' | 'Security' | 'What it does'
+type Page = 'Overview' | 'Transactions' | 'Statements' | 'Budgets' | 'Investments' | 'Financial health' | 'Tax planner' | 'Analytics & FIRE' | 'Debt planner' | 'Security' | 'What it does'
 type Tx = { id: number; merchant: string; category: string; date: string; amount: number; type: 'income' | 'expense'; account: string; recurring?: 'monthly'; recurrenceOf?: number; splits?: Array<{ category: string; amount: number }> }
 const money = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 function isTransaction(value: unknown): value is Tx { if (!value || typeof value !== 'object') return false; const item = value as Record<string, unknown>; return Number.isFinite(item.id) && typeof item.merchant === 'string' && typeof item.category === 'string' && typeof item.date === 'string' && Number.isFinite(item.amount) && (item.type === 'income' || item.type === 'expense') && typeof item.account === 'string' }
@@ -30,7 +32,7 @@ function getInitialMandates(): Mandate[] { const values = readFinanceDataSync()?
 function getInitialPlanning(): PlanningState { return readPlanningState(readFinanceDataSync()?.planning) }
 const categoryColor: Record<string, string> = { Home: '#526b5e', Groceries: '#d18b45', Investments: '#7564b8', Dining: '#d96758', Income: '#2e9b78', Transport: '#4f91a1', Travel: '#4f91a1', Utilities: '#8a7a45', Health: '#c0605c', Shopping: '#a06a4f', Entertainment: '#7a6a9b', Education: '#5b7f9b', Taxes: '#8b6a5a', Transfers: '#87948c', 'Daily life': '#87948c' }
 
-function Icon({ name }: { name: string }) { const icons: Record<string, string> = { grid: '▦', tx: '≡', budget: '◒', invest: '↗', health: '✦', tax: '◇', analytics: '⌁', debt: '↘', security: '▣', cap: '▤', search: '⌕', bell: '◌', plus: '+', lock: '▣', upload: '↥', download: '↧' }; return <span className="icon" aria-hidden="true">{icons[name] || '•'}</span> }
+function Icon({ name }: { name: string }) { const icons: Record<string, string> = { grid: '▦', tx: '≡', budget: '◒', invest: '↗', health: '✦', tax: '◇', analytics: '⌁', debt: '↘', security: '▣', cap: '▤', report: '▥', search: '⌕', bell: '◌', plus: '+', lock: '▣', upload: '↥', download: '↧' }; return <span className="icon" aria-hidden="true">{icons[name] || '•'}</span> }
 
 export default function App() {
   const initialLedger = useMemo(readInitialTransactions, [])
@@ -61,7 +63,7 @@ export default function App() {
   const commitment = recurringCommitment(tx)
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 2600) }
   const update = (next: Tx[]) => setTx(next)
-  const nav = [{ id: 'Overview' as Page, label: 'Overview', icon: 'grid' }, { id: 'Transactions' as Page, label: 'Transactions', icon: 'tx' }, { id: 'Budgets' as Page, label: 'Budgets', icon: 'budget' }, { id: 'Investments' as Page, label: 'Investments', icon: 'invest' }, { id: 'Financial health' as Page, label: 'Financial health', icon: 'health' }, { id: 'Analytics & FIRE' as Page, label: 'Analytics & FIRE', icon: 'analytics' }, { id: 'Debt planner' as Page, label: 'Debt planner', icon: 'debt' }, { id: 'Tax planner' as Page, label: 'Tax planner', icon: 'tax' }, { id: 'Security' as Page, label: 'Security', icon: 'security' }, { id: 'What it does' as Page, label: 'What it does', icon: 'cap' }]
+  const nav = [{ id: 'Overview' as Page, label: 'Overview', icon: 'grid' }, { id: 'Transactions' as Page, label: 'Transactions', icon: 'tx' }, { id: 'Statements' as Page, label: 'Statements', icon: 'report' }, { id: 'Budgets' as Page, label: 'Budgets', icon: 'budget' }, { id: 'Investments' as Page, label: 'Investments', icon: 'invest' }, { id: 'Financial health' as Page, label: 'Financial health', icon: 'health' }, { id: 'Analytics & FIRE' as Page, label: 'Analytics & FIRE', icon: 'analytics' }, { id: 'Debt planner' as Page, label: 'Debt planner', icon: 'debt' }, { id: 'Tax planner' as Page, label: 'Tax planner', icon: 'tax' }, { id: 'Security' as Page, label: 'Security', icon: 'security' }, { id: 'What it does' as Page, label: 'What it does', icon: 'cap' }]
 
   useEffect(() => {
     if (isLocked) return
@@ -122,23 +124,23 @@ export default function App() {
   async function commitStatement(rows: readonly TransactionDraft[]) {
     if (!rows.length) return
     rows.forEach(row => { if (row.type === 'expense') saveRule(row.merchant, row.category) })
-    const base = nextId()
-    const created: Tx[] = rows.map((row, index) => ({ ...row, id: base + index }))
+    const batch = createImportBatch(tx, rows, nextId())
     // Write the vault before the review sheet reports success, so a failed save
     // keeps the rows on screen instead of silently discarding the import, and
     // "undo last import" always has a batch that really reached the device.
-    await saveFinanceData({ transactions: [...created, ...tx], accounts, mandates, planning }, sessionSecret)
-    update([...created, ...tx])
-    setLastImport(created.map(item => item.id))
+    await saveFinanceData({ transactions: batch.ledger, accounts, mandates, planning }, sessionSecret)
+    update(batch.ledger)
+    setLastImport(batch.ids)
     setShowStatement(false)
-    notify(`${created.length} reviewed statement rows imported`)
+    notify(`${batch.created.length} reviewed statement rows imported`)
   }
   function undoLastImport() {
     if (!lastImport.length) return
-    const removed = new Set(lastImport)
-    update(tx.filter(item => !removed.has(item.id)))
+    const next = removeImportBatch(tx, lastImport)
+    const removed = tx.length - next.length
+    update(next)
     setLastImport([])
-    notify(`${removed.size} imported transactions removed`)
+    notify(`${removed} imported transactions removed`)
   }
   function importData(file: File) { const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(String(reader.result)) as { version?: number; transactions?: unknown; accounts?: unknown; mandates?: unknown; planning?: unknown }; if (typeof parsed.version === 'number' && parsed.version > 2) throw Error('newer backup'); if (!Array.isArray(parsed.transactions) || !parsed.transactions.every(isTransaction)) throw Error('invalid transactions'); if (parsed.accounts !== undefined && (!Array.isArray(parsed.accounts) || !parsed.accounts.every(isAccount))) throw Error('invalid accounts'); if (parsed.mandates !== undefined && (!Array.isArray(parsed.mandates) || !parsed.mandates.every(isMandate))) throw Error('invalid reminders'); restoreFinanceData({ transactions: (parsed.transactions as Tx[]).map(item => ({ ...item, date: toIsoDate(item.date) })), accounts: (parsed.accounts as Account[] | undefined) ?? accounts, mandates: (parsed.mandates as Mandate[] | undefined) ?? mandates, planning: parsed.planning ? readPlanningState(parsed.planning) : planning }); notify('JSON backup restored locally') } catch { notify('That backup file could not be read') } }; reader.readAsText(file) }
 
@@ -150,6 +152,7 @@ export default function App() {
       {transferMigrationCount > 0 && <div className="migration-banner" role="status"><div><div className="eyebrow">LEDGER MIGRATION</div><b>{transferMigrationCount} legacy transfer-like transaction{transferMigrationCount === 1 ? '' : 's'} retagged as Transfers.</b><p>They remain in your ledger and are now excluded from income, spending and budget totals, so your rows and totals agree.</p></div><button className="text-button" onClick={() => setTransferMigrationCount(0)}>Dismiss</button></div>}
       
       {page === 'Overview' && <Overview income={income} expenses={expenses} tx={monthTx} accounts={accounts} monthName={monthLabel(month)} spend={spend} subscriptions={subscriptions} commitment={commitment} onAdd={() => setShowAdd(true)} onPage={setPage} />}
+      {page === 'Statements' && <StatementsPage tx={tx} accounts={accounts} />}
       {page === 'Transactions' && <Transactions tx={visible} query={query} setQuery={setQuery} onAdd={() => setShowAdd(true)} onParse={() => setShowParser(true)} onImport={() => setShowStatement(true)} onUndoImport={undoLastImport} canUndo={lastImport.length > 0} onExport={exportCsv} onDuplicate={duplicateTransaction} onDelete={deleteTransaction} />}
       {page === 'Budgets' && <Budgets income={income} tx={monthTx} />}
       {page === 'Investments' && <Investments notify={notify} />}

@@ -11,7 +11,7 @@
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:build": "npm run build && node ../scripts/build-android.cjs",
-    "windows:build": "npm run build && electron-builder --win portable --config.win.signAndEditExecutable=false --publish never"
+    "windows:build": "npm run build && electron-builder --win portable --config.win.signExecutable=false --publish never"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.0",
@@ -42,6 +42,9 @@
         "portable"
       ]
     },
+    "electronLanguages": [
+      "en-US"
+    ],
     "compression": "maximum"
   }
 }

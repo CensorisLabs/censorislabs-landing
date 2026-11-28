@@ -759,8 +759,12 @@ function Globe({ events, warMarkers, journeys, selectedJourneyId, labels, lowMot
       }
     }
     const selected = journey.id === selectedJourneyId
-    const material = new THREE.LineBasicMaterial({ color: selected ? '#17130f' : '#7c7367', transparent: true, opacity: selected ? 1 : 0.55 })
-    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material)
+    // A THREE.Line is always one device pixel wide, which turns into a hairline
+    // on a high-density screen. A thin tube keeps the route readable at any
+    // pixel ratio and still tapers with the globe as the camera moves.
+    const curve = new THREE.CatmullRomCurve3(points)
+    const material = new THREE.MeshBasicMaterial({ color: selected ? '#17130f' : '#7c7367', transparent: true, opacity: selected ? 1 : 0.55 })
+    const line = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(24, points.length * 2), selected ? 0.0058 : 0.0042, 6, false), material)
     line.userData.journeyId = journey.id
     return line
   }), [journeys, selectedJourneyId])

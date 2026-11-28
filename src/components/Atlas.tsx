@@ -402,10 +402,12 @@ function Globe({ events, warMarkers, journeys, selectedJourneyId, labels, lowMot
   // Phones and tablets keep 4K: an 8K canvas plus its mip chain is ~180 MB of
   // GPU memory, which is not worth the detail on a small screen.
   const lowPowerDevice = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 700
-  const detailTextureWidth = Math.min(8192, gl.capabilities.maxTextureSize, deviceMemory >= 4 && !lowPowerDevice ? 8192 : 4096)
+  // 6144 was the sharpest plate whose repaint stays near a second. The extra
+  // pixels of an 8K plate are already upscaled on screen at the closest zoom,
+  // so they cost half a second of main thread without adding visible detail.
+  const detailTextureWidth = Math.min(6144, gl.capabilities.maxTextureSize, deviceMemory >= 4 && !lowPowerDevice ? 6144 : 4096)
   // Playback changes the map every few hundred milliseconds, so it keeps a
   // mid-resolution texture; a paused view gets the sharpest one the GPU takes.
-  const textureWidth = isPlaying ? 4096 : detailTextureWidth
   useEffect(() => {
     gl.domElement.setAttribute('role', 'img')
     gl.domElement.tabIndex = 0
@@ -433,7 +435,10 @@ function Globe({ events, warMarkers, journeys, selectedJourneyId, labels, lowMot
     return () => window.clearTimeout(timer)
   }, [zoomBand])
   const lineFactor = settledBand === 2 ? 0.35 : 1
-  const texture = useMemo(() => makeEarthTexture(countries, historical, selectedCountry, selectedAuthorities, year, maxAnisotropy, textureWidth, lineFactor), [countries, historical, selectedAuthorities, selectedCountry, lineFactor, year, maxAnisotropy, textureWidth])
+  // The 8K plate costs about two seconds to paint, so it is only built once the
+  // camera is close enough to read individual coastlines. Orbit and year-step
+  // views use the 4K plate, which has four times fewer pixels to paint.
+  const textureWidth = isPlaying ? 4096 : settledBand === 2 ? detailTextureWidth : 4096
   useEffect(() => {
     gl.domElement.dataset.atlasDistance = initialDistance.toFixed(2)
     gl.domElement.dataset.atlasLongitude = initialSpin.y.toFixed(3)
@@ -441,6 +446,7 @@ function Globe({ events, warMarkers, journeys, selectedJourneyId, labels, lowMot
     gl.domElement.dataset.atlasTextureWidth = String(textureWidth)
     gl.domElement.dataset.atlasDetail = textureWidth >= 4096 ? 'high' : 'playback'
   }, [gl, initialSpin, lineFactor, textureWidth])
+  const texture = useMemo(() => makeEarthTexture(countries, historical, selectedCountry, selectedAuthorities, year, maxAnisotropy, textureWidth, lineFactor), [countries, historical, selectedAuthorities, selectedCountry, lineFactor, year, maxAnisotropy, textureWidth])
   // Label density follows the actual camera distance inside the close band, so
   // zooming right in makes room for many more city names.
   const [viewDistance, setViewDistance] = useState(initialDistance)
@@ -1265,6 +1271,9 @@ export default function Atlas() {
   const selectedCountry = useMemo(() => selectedPoint && mapData ? mapData.features.find(feature => featureContainsPoint(feature, selectedPoint)) ?? null : null, [mapData, selectedPoint])
   const activeHistory = useMemo(() => territories && historyData ? historyData.features.filter(feature => feature.properties.from <= mapYear && feature.properties.to >= mapYear).sort((a, b) => b.properties.area - a.properties.area) : EMPTY_HISTORY, [historyData, mapYear, territories])
   const authorities = useMemo(() => selectedPoint && historyData ? findAuthorities(historyData.features, selectedPoint, mapYear) : [], [historyData, mapYear, selectedPoint])
+  // A stable array identity: a fresh slice on every render would repaint the
+  // whole map texture on unrelated state changes such as typing a search.
+  const selectedAuthorityList = useMemo(() => authorities.slice(0, 1), [authorities])
 
   const selectionSummary = selectedWar
     ? selectedWar.properties.title || 'a recorded conflict'
@@ -1409,7 +1418,7 @@ export default function Atlas() {
   return <section className={`atlas-page${expanded ? ' atlas-page--expanded' : ''}`} ref={page} aria-label="Interactive 3D world history atlas">
     <div className="atlas-ambient" aria-hidden="true" />
     <Canvas className="atlas-canvas" dpr={[1, 2]} style={{ touchAction: 'none' }} camera={{ position: [0, 0, initialView.current.distance ?? DEFAULT_GLOBE_DISTANCE], fov: 39 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}>
-      <Globe events={EVENTS} warMarkers={showWarMarkers ? activeWars : EMPTY_WARS} journeys={routes ? activeJourneys : []} selectedJourneyId={selectedJourney ?? undefined} labels={labels} lowMotion={lowMotion} isPlaying={playing} countries={mapData?.features ?? EMPTY_COUNTRIES} historical={activeHistory} selectedCountry={selectedCountry?.properties.name} selectedAuthorities={authorities.slice(0, 1)} selectedPoint={selectedPoint ?? undefined} focusPoint={journeyFocus ?? undefined} selectedWarId={selectedWar?.properties.id} selectedWarKey={selectedWar ? `${selectedWar.properties.source}:${selectedWar.properties.war || selectedWar.properties.title}` : undefined} year={mapYear} zoomCommand={zoomCommand} rotateCommand={rotateCommand} initialSpin={globeSpin.current} spinRef={globeSpin} onKeyboardFocus={setKeyboardFocus} onRotation={handleRotation} onSelectLocation={point => { setSelectedWar(null); setSelectedJourney(null); setJourneyFocus(null); setSelectedPoint(point); setLeftCollapsed(true); setRightCollapsed(false) }} onSelectWar={war => { setSelectedWar(war); setSelectedJourney(null); setJourneyFocus(null); setSelectedPoint({ lat: war.properties.lat, lon: war.properties.lon }); setLeftCollapsed(true); setRightCollapsed(false) }} onGestureLearned={dismissGestureHint} onCloseZoom={showCloseZoomHint} initialDistance={initialView.current.distance ?? DEFAULT_GLOBE_DISTANCE} onViewDistance={distance => { globeDistance.current = distance; scheduleUrlWrite() }} />
+      <Globe events={EVENTS} warMarkers={showWarMarkers ? activeWars : EMPTY_WARS} journeys={routes ? activeJourneys : []} selectedJourneyId={selectedJourney ?? undefined} labels={labels} lowMotion={lowMotion} isPlaying={playing} countries={mapData?.features ?? EMPTY_COUNTRIES} historical={activeHistory} selectedCountry={selectedCountry?.properties.name} selectedAuthorities={selectedAuthorityList} selectedPoint={selectedPoint ?? undefined} focusPoint={journeyFocus ?? undefined} selectedWarId={selectedWar?.properties.id} selectedWarKey={selectedWar ? `${selectedWar.properties.source}:${selectedWar.properties.war || selectedWar.properties.title}` : undefined} year={mapYear} zoomCommand={zoomCommand} rotateCommand={rotateCommand} initialSpin={globeSpin.current} spinRef={globeSpin} onKeyboardFocus={setKeyboardFocus} onRotation={handleRotation} onSelectLocation={point => { setSelectedWar(null); setSelectedJourney(null); setJourneyFocus(null); setSelectedPoint(point); setLeftCollapsed(true); setRightCollapsed(false) }} onSelectWar={war => { setSelectedWar(war); setSelectedJourney(null); setJourneyFocus(null); setSelectedPoint({ lat: war.properties.lat, lon: war.properties.lon }); setLeftCollapsed(true); setRightCollapsed(false) }} onGestureLearned={dismissGestureHint} onCloseZoom={showCloseZoomHint} initialDistance={initialView.current.distance ?? DEFAULT_GLOBE_DISTANCE} onViewDistance={distance => { globeDistance.current = distance; scheduleUrlWrite() }} />
     </Canvas>
 
     <div className={`atlas-gesture-hint${gestureHintLearned ? ' is-dismissed' : ''}`} role="status" aria-hidden={gestureHintLearned}>

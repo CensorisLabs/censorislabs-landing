@@ -147,17 +147,19 @@ export type TaxInput = {
   metro: boolean
 }
 export type TaxResult = { regime: 'old' | 'new'; taxable: number; tax: number; rebate: number; surcharge: number; cess: number; total: number }
+// Each entry is the width of one band and its rate, not a cumulative
+// threshold: [[2_50_000, 0], [2_50_000, .05], ...] means nil to 2.5 lakh, then
+// 5% on the next 2.5 lakh. Reading them as boundaries collapsed every band
+// after the first to zero width and taxed all income at the top rate.
 const slabTax = (taxable: number, slabs: Array<[number, number]>) => {
   let remaining = Math.max(taxable, 0)
-  let lower = 0
   let tax = 0
-  for (const [upper, rate] of slabs) {
-    const amount = Math.max(0, Math.min(remaining, upper - lower))
+  for (const [width, rate] of slabs) {
+    if (remaining <= 0) break
+    const amount = Math.min(remaining, width)
     tax += amount * rate
     remaining -= amount
-    lower = upper
   }
-  if (remaining > 0) tax += remaining * (slabs[slabs.length - 1]?.[1] || 0)
   return tax
 }
 

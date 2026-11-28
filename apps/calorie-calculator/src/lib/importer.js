@@ -9,6 +9,7 @@
 
 import { addEntry, getDay, makeQuickEntry, setWellbeing, setWeight } from './store.js'
 import { parseCsv } from './csv.js'
+import { IMPORT_STEP_SOURCE, stepImportOutcome } from './stepSource.js'
 
 const MAX_KCAL = 20000
 
@@ -208,7 +209,7 @@ export function readCsv(text) {
 
 /** Merge a parsed result into the local diary. Call inside update(). */
 export function applyImport(result) {
-  const summary = { entries: 0, days: new Set(), steps: 0, weights: 0, sleep: 0, water: 0, skipped: result.skipped || 0 }
+  const summary = { entries: 0, days: new Set(), steps: 0, keptSteps: 0, weights: 0, sleep: 0, water: 0, skipped: result.skipped || 0 }
 
   for (const item of result.entries || []) {
     const day = getDay(item.date)
@@ -233,11 +234,17 @@ export function applyImport(result) {
 
   for (const item of result.steps || []) {
     const day = getDay(item.date)
-    if (item.steps > (Number(day.steps) || 0)) {
-      setWellbeing('steps', item.steps, item.date)
-      summary.steps += 1
+    const outcome = stepImportOutcome(day, item.steps)
+    if (outcome === 'kept') {
+      // A count someone typed by hand outranks the import, so it survives a re-import.
+      summary.keptSteps += 1
       summary.days.add(item.date)
+      continue
     }
+    if (outcome !== 'written') continue
+    setWellbeing('steps', item.steps, item.date, IMPORT_STEP_SOURCE)
+    summary.steps += 1
+    summary.days.add(item.date)
   }
 
   for (const item of result.sleep || []) {

@@ -46,6 +46,7 @@ import {
 import { on, refresh, go, goProgress, ui } from '../lib/runtime.js'
 import { openFoodPicker, openQuickAdd, openPortion } from '../lib/dialogs-food.js'
 import { deviceStepCounterAvailable, startDeviceSteps, watchDeviceSteps } from '../lib/steps.js'
+import { stepSourceLabel, stepSourceNote } from '../lib/stepSource.js'
 import { movementForDay, burnBasisLabel } from '../lib/movement.js'
 import {
   openExercise,
@@ -299,6 +300,7 @@ export function renderToday(root) {
       </div>
       ${movement.walkSteps > 0 ? `<p class="kc-meta kc-meta--warn">${icon('info')} ${fmt(movement.walkSteps)} of these steps sit inside your logged ${fmt(movement.stepLikeMinutes)} min of walking or running, so they are covered by that session instead of being credited twice.</p>` : ''}
       ${movement.baselineSteps > 0 ? `<p class="kc-meta">${icon('info')} Your activity level already assumes about ${fmt(movement.baselineSteps)} everyday steps, so only steps beyond that add to the budget.</p>` : ''}
+      ${stepSourceLabel(day) ? `<p class="kc-meta">${icon('info')} Step count: ${esc(stepSourceLabel(day))}. ${esc(stepSourceNote(day))}</p>` : ''}
       <p class="kc-meta">${icon('info')} ${esc(burnBasisLabel(profile))}. Active burn excludes the resting metabolism your target already includes.</p>
       ${day.exercise.length ? `<div class="kc-exercise-list">${day.exercise.map(item => `<div class="kc-exercise-row"><span>${icon('activity')}<b>${esc(item.name)}</b><small>${item.minutes} min · ${item.kcal} kcal</small></span><button type="button" class="kc-icon-btn kc-icon-btn--danger" data-action="today:exercise-remove" data-id="${esc(item.id)}" aria-label="Remove ${esc(item.name)}">${icon('close')}</button></div>`).join('')}</div>` : `<p class="kc-muted kc-small">Exercise is optional — never eat back a burn you did not earn. A walk still counts.</p>`}
       <div class="kc-inline-fields">
@@ -469,7 +471,10 @@ on('today:steps-device', async () => {
   // the day (from a watch or another phone) is kept rather than overwritten.
   const write = value => update(() => {
     const existing = Math.max(0, Number(getDay(ui.date).steps) || 0)
-    setWellbeing('steps', Math.max(existing, Math.max(0, Math.round(value))), ui.date)
+    const next = Math.max(existing, Math.max(0, Math.round(value)))
+    // Only a count that actually grows comes from the sensor; a larger typed
+    // count stays put and stays marked as yours.
+    if (next > existing) setWellbeing('steps', next, ui.date, 'device')
   }, { label: 'Device steps' })
   if (Number(result.steps) > 0) write(Number(result.steps))
   let lastSynced = Math.max(0, Number(result.steps) || 0)

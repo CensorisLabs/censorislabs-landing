@@ -2,6 +2,7 @@ import { update } from './store.js'
 import { openModal, closeModal, toast, icon, fmt, esc } from './ui.js'
 import { refresh } from './runtime.js'
 import { applyImport, importSummary, readCsv } from './importer.js'
+import { IMPORT_STEP_SOURCE } from './stepSource.js'
 
 const SOURCE_LABEL = {
   mfp: 'MyFitnessPal diary',
@@ -15,7 +16,7 @@ function previewMarkup(result) {
     <h3>${esc(SOURCE_LABEL[result.format] || 'CSV file')}</h3>
     <div class="kc-target-list">${rows.map(([label, value]) => `<div><span>${esc(label)}</span><b>${fmt(value)}</b></div>`).join('')}</div>
     ${result.skipped ? `<p class="kc-meta">${icon('info')} ${fmt(result.skipped)} row${result.skipped === 1 ? '' : 's'} skipped (no date, no food name, or no nutrition).</p>` : ''}
-    <p class="kc-meta">${icon('info')} Existing entries are kept. Matching entries are skipped, so importing the same file twice is safe.</p>
+    <p class="kc-meta">${icon('info')} Existing entries are kept. Matching entries are skipped, so importing the same file twice is safe. A step count you typed by hand is never replaced.</p>
   </div>`
 }
 
@@ -70,7 +71,7 @@ export function openCsvImport() {
         const summary = applyImportInUpdate(result)
         closeModal()
         refresh()
-        toast(`Imported ${fmt(summary.entries)} entr${summary.entries === 1 ? 'y' : 'ies'} across ${fmt(summary.days)} day${summary.days === 1 ? '' : 's'}${summary.steps ? ` · ${fmt(summary.steps)} step day${summary.steps === 1 ? '' : 's'}` : ''}`, summary.entries || summary.steps || summary.weights || summary.sleep || summary.water ? 'ok' : 'error')
+        toast(`Imported ${fmt(summary.entries)} entr${summary.entries === 1 ? 'y' : 'ies'} across ${fmt(summary.days)} day${summary.days === 1 ? '' : 's'}${summary.steps ? ` · ${fmt(summary.steps)} step day${summary.steps === 1 ? '' : 's'}` : ''}${summary.keptSteps ? ` · ${fmt(summary.keptSteps)} step day${summary.keptSteps === 1 ? '' : 's'} kept from your own entries` : ''}`, summary.entries || summary.steps || summary.weights || summary.sleep || summary.water ? 'ok' : 'error')
       })
 
       function applyImportInUpdate(result) {

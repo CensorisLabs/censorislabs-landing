@@ -277,6 +277,13 @@ export function openStepsLog({ date = ui.date } = {}) {
         preview.innerHTML = `<b>${fmt(metrics.distanceKm, 2)} km</b><span>${fmt(metrics.activeKcal)} kcal active · ${fmt(metrics.minutes)} min at ${fmt(metrics.speedKmh, 1)} km/h · ${fmt(metrics.grossKcal)} kcal including resting</span>`
       }
       valueInput.addEventListener('input', renderPreview)
+      // Switching the date must switch the count shown, or saving writes the
+      // first day's number onto the second.
+      modal.querySelector('#steps-date').addEventListener('change', event => {
+        const picked = event.target.value || date
+        valueInput.value = Math.max(0, Number(getDay(picked).steps) || 0) || ''
+        renderPreview()
+      })
       modal.querySelector('#steps-form').addEventListener('submit', event => {
         event.preventDefault()
         const value = Math.max(0, Number(valueInput.value) || 0)

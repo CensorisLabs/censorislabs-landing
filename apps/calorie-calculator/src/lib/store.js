@@ -122,6 +122,7 @@ export function blankDay() {
     hunger: null,
     sleep: null,
     steps: null,
+    stepSource: null,
     caffeine: null,
     fasting: { start: null, end: null, goalHours: 16 },
     createdAt: Date.now(),
@@ -533,10 +534,12 @@ export function latestMeasurement(profile = getProfile()) {
   return [...profile.measurements].sort((a, b) => a.date.localeCompare(b.date)).at(-1) || null
 }
 
-export function setWellbeing(field, value, date = todayKey()) {
+export function setWellbeing(field, value, date = todayKey(), source = 'manual') {
   const day = getDay(date)
   if (!['mood', 'energy', 'hunger', 'sleep', 'steps', 'caffeine'].includes(field)) return
   day[field] = value
+  // Every step write records where it came from; a cleared count has no source.
+  if (field === 'steps') day.stepSource = Math.max(0, Number(value) || 0) > 0 ? (source || 'manual') : null
 }
 
 export function addPantryItem({ name, grams = 100, expires = '' }) {

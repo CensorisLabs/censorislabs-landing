@@ -83,6 +83,12 @@ export function amortization(principal: number, annualRate: number, months: numb
   return rows
 }
 
+/**
+ * `annualRate` is the yearly interest rate as a percentage, exactly as typed in
+ * the loan form (24 means 24%), unlike `amortization`'s fraction argument.
+ * Dividing it by 12 alone treated 24 as 2400% a year: a 1 lakh card at 24% with
+ * a 5,000 minimum never paid off and reported infinite interest.
+ */
 export type Debt = { id: string; name: string; balance: number; annualRate: number; minimumPayment: number }
 export type PayoffRow = { month: number; payment: number; interest: number; balance: number }
 export type PayoffResult = { rows: PayoffRow[]; totalInterest: number; totalPaid: number; months: number; paidOff: boolean }
@@ -101,7 +107,7 @@ export function debtPayoff(debts: Debt[], extraMonthly: number, strategy: 'snowb
     const interests = new Map<string, number>()
     for (const debt of active) {
       const balance = balances.get(debt.id) || 0
-      const interest = balance * debt.annualRate / 12
+      const interest = balance * debt.annualRate / 1200
       interests.set(debt.id, interest)
       balances.set(debt.id, balance + interest)
       totalInterest += interest

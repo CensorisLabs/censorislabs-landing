@@ -64,10 +64,11 @@ export const CAPABILITIES: Capability[] = [
 
   // Import & reconciliation
   { id: 'statement-import', area: 'Import & reconciliation', label: 'Import a bank statement CSV with bank detection', siteLabel: 'Bank statement CSV import with a row review and category edit', headline: true, anchor: { file: 'src/domain/statement.ts', symbol: 'parseStatement' } },
-  { id: 'import-review', area: 'Import & reconciliation', label: 'Choose which parsed rows to import and edit each category', anchor: { file: 'src/features/statement/StatementImport.tsx', symbol: 'StatementImport' } },
+  { id: 'import-review', area: 'Import & reconciliation', label: 'Review parsed rows before committing, choose which to import and edit each category', siteLabel: 'Pre-commit import review: choose rows, edit categories, skip duplicates', headline: true, anchor: { file: 'src/features/imports/StatementImport.tsx', symbol: 'StatementImportModal' } },
   { id: 'skip-duplicates', area: 'Import & reconciliation', label: 'Skip rows already recorded in the ledger', anchor: { file: 'src/domain/statement.ts', symbol: 'transactionKey' } },
   { id: 'sms-paste', area: 'Import & reconciliation', label: 'Draft a transaction by pasting a bank or UPI SMS', siteLabel: 'Draft a transaction by pasting a bank or UPI SMS', headline: true, anchor: { file: 'src/App.tsx', text: 'Paste a bank or UPI SMS' } },
-  { id: 'skipped-rows', area: 'Import & reconciliation', label: 'Report rows the parser could not read', anchor: { file: 'src/features/statement/StatementImport.tsx', text: 'rows skipped' } },
+  { id: 'skipped-rows', area: 'Import & reconciliation', label: 'Report rows the parser could not read or flagged as duplicates', anchor: { file: 'src/features/imports/StatementImport.tsx', text: 'rows need review' } },
+  { id: 'import-rollback', area: 'Import & reconciliation', label: 'Undo the last committed import batch', anchor: { file: 'src/App.tsx', text: 'Undo last import' } },
 
   // Budgets & cash flow
   { id: 'budget-503020', area: 'Budgets & cash flow', label: 'Track a 50/30/20 budget against recorded income', siteLabel: '50/30/20 budget calculated from your recorded ledger', headline: true, anchor: { file: 'src/App.tsx', text: '50 / 30 / 20' } },

@@ -92,6 +92,9 @@ export const CAPABILITIES: Capability[] = [
   { id: 'xirr', area: 'Investments', label: 'XIRR from dated contributions and a current value', siteLabel: 'XIRR for irregular dated contributions, computed locally', headline: true, anchor: { file: 'src/domain/finance.ts', symbol: 'xirr' } },
   { id: 'cagr', area: 'Investments', label: 'CAGR from a starting value, ending value and period', anchor: { file: 'src/domain/finance.ts', symbol: 'cagr' } },
   { id: 'allocation', area: 'Investments', label: 'Allocation across equity, retirement, gold and cash', anchor: { file: 'src/features/advanced/Advanced.tsx', text: 'PORTFOLIO · CURRENT VALUE' } },
+  { id: 'portfolio-lots', area: 'Investments', label: 'Dated buy lots and sales per holding, costed FIFO and at weighted average', siteLabel: 'Portfolio lots with FIFO and weighted-average cost basis', headline: true, anchor: { file: 'src/domain/portfolio.ts', symbol: 'fifoBasis' } },
+  { id: 'portfolio-gains', area: 'Investments', label: 'Realised and unrealised gains from the prices you enter', anchor: { file: 'src/domain/portfolio.ts', symbol: 'position' } },
+  { id: 'portfolio-concentration', area: 'Investments', label: 'Concentration warning when one holding dominates the entered portfolio', anchor: { file: 'src/domain/portfolio.ts', symbol: 'allocation' } },
   { id: 'fire-forecast', area: 'Investments', label: 'FIRE forecast on real returns and monthly savings', anchor: { file: 'src/features/advanced/Advanced.tsx', text: 'FIRE FORECAST · REAL RETURNS' } },
 
   // Tax

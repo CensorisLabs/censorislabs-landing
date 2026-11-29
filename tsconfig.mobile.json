@@ -1,0 +1,22 @@
+{
+  // Type-check project for the Expo app that lives inside src/.
+  //
+  // It is kept out of `tsc -b` (see the exclude list in tsconfig.json) because
+  // its dependencies are not installed for this website: react-native, the
+  // expo-* modules, @expo-google-fonts/* and i18next. Install them with
+  // `npx expo install` (the app.json plugin list is the source of truth) and
+  // then run `npx tsc -p tsconfig.mobile.json`, or point `tsc -b` at this file
+  // once the project is wired up.
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/ui",
+    "src/i18n",
+    "src/features/settings",
+    "src/store",
+    "src/data/db.ts",
+    "src/data/migrations.ts",
+    "src/data/settings-repo.ts",
+    "src/data/accounts-repo.ts"
+  ],
+  "exclude": ["node_modules"]
+}

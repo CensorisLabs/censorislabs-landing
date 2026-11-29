@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2021",
     "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "lib": ["ES2021", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
     "moduleResolution": "bundler",
@@ -21,6 +21,17 @@
     "node_modules",
     "src/**/__tests__/**",
     "**/*.test.ts",
-    "**/*.test.tsx"
+    "**/*.test.tsx",
+    // The Expo/React Native app in src/ imports react-native, expo-* and
+    // @expo-google-fonts; those are not dependencies of this website, so it
+    // lives in its own project (tsconfig.mobile.json) instead of this one.
+    "src/ui",
+    "src/i18n",
+    "src/store",
+    "src/features/settings",
+    "src/data/db.ts",
+    "src/data/migrations.ts",
+    "src/data/settings-repo.ts",
+    "src/data/accounts-repo.ts"
   ]
 }

@@ -1,3 +1,6 @@
 public/
 dist/
 node_modules/
+# Untracked full copy of this project kept as a scratch workspace; it has its
+# own package.json and lint config, so it is not linted from here.
+breachline-site/

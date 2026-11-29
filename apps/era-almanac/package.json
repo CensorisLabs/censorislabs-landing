@@ -6,9 +6,36 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
-    "publish:web": "npm run build && node ../scripts/publish-web-app.cjs era-almanac"
+    "publish:web": "npm run build && node ../scripts/publish-web-app.cjs era-almanac",
+    "desktop": "npm run build && electron .",
+    "windows:build": "npm run build && electron-builder --win portable --config.win.signExecutable=false --publish never"
   },
   "devDependencies": {
+    "electron": "^37.10.3",
+    "electron-builder": "^26.18.0",
     "vite": "^7.0.6"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "in.censorislabs.eraalmanac",
+    "productName": "Censoris Era Almanac",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "compression": "maximum"
   }
 }

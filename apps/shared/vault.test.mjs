@@ -110,13 +110,68 @@ test('refuses files from another app, another format or a damaged payload', () =
   }
 })
 
-test('a full device keeps the newest snapshot instead of failing', () => {
-  const storage = new FakeStorage({ limit: 700 })
-  const vault = createVault({ appId: 'diary', storage, keep: 5 })
+/** Characters the storage is holding, the way a browser counts them. */
+function used(storage) {
+  let total = 0
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index)
+    total += key.length + (storage.getItem(key)?.length ?? 0)
+  }
+  return total
+}
+
+test('a snapshot never eats the room the app needs to save', () => {
+  const limit = 1_200
+  const storage = new FakeStorage({ limit })
+  const vault = createVault({ appId: 'diary', storage, quota: limit, reserve: 200 })
+  storage.setItem('diary-v1', diary('x'.repeat(700)))
+  assert.equal(vault.snapshot(), null, 'a copy that would crowd the app is skipped')
+  assert.equal(vault.snapshots().length, 0)
+  assert.ok(limit - used(storage) >= 200, 'the app keeps its reserve when the copy is refused')
+  assert.doesNotThrow(() => storage.setItem('diary-v1', diary('y'.repeat(760))), 'the app can still save')
+})
+
+test('a kept snapshot leaves the reserve free for the next save', () => {
+  const limit = 4_000
+  const storage = new FakeStorage({ limit })
+  const vault = createVault({ appId: 'diary', storage, quota: limit, reserve: 300 })
+  storage.setItem('diary-v1', diary('x'.repeat(1_000)))
+  assert.ok(vault.snapshot(), 'there is room for one copy')
+  assert.equal(vault.snapshots().length, 1)
+  assert.ok(limit - used(storage) >= 300, 'the copy stops short of the reserve')
+  assert.doesNotThrow(() => storage.setItem('diary-v1', diary('z'.repeat(1_100))), 'a normal save still fits')
+})
+
+test('the ring trims its own oldest copies, never the app data', () => {
+  const limit = 2_600
+  const storage = new FakeStorage({ limit })
+  const vault = createVault({ appId: 'diary', storage, quota: limit, reserve: 200, keep: 5 })
   for (let index = 0; index < 6; index += 1) {
-    storage.setItem('diary-v1', diary(`entry ${index} ${'x'.repeat(60)}`))
+    const state = diary(`entry ${index} ${'x'.repeat(300)}`)
+    storage.setItem('diary-v1', state)
     assert.doesNotThrow(() => vault.snapshot())
+    assert.equal(storage.getItem('diary-v1'), state, 'the live state is untouched')
+    assert.ok(limit - used(storage) >= 200, `room left after pass ${index}`)
   }
   assert.ok(vault.snapshots().length >= 1)
   assert.match(storage.getItem(`${VAULT_PREFIX}diary:snapshots`), /entry 5/)
+})
+
+test('a crowded device drops its own snapshots before refusing a restore', () => {
+  const limit = 5_000
+  const storage = new FakeStorage({ limit })
+  const vault = createVault({ appId: 'diary', storage, quota: limit, reserve: 500, keep: 4, maxBytes: 4_000 })
+  for (let index = 0; index < 4; index += 1) {
+    storage.setItem('diary-v1', diary(`v${index} ${'x'.repeat(900)}`))
+    vault.snapshot()
+  }
+  const before = vault.snapshots().length
+  assert.ok(before >= 1)
+
+  const source = new FakeStorage({ seed: { 'diary-v1': diary('y'.repeat(3_000)) } })
+  const backup = createVault({ appId: 'diary', storage: source }).exportText()
+  assert.doesNotThrow(() => vault.importText(backup), 'the user data wins over the copies')
+  assert.equal(storage.getItem('diary-v1'), diary('y'.repeat(3_000)))
+  assert.ok(vault.snapshots().length < before, 'old copies made way')
+  assert.ok(used(storage) <= limit)
 })

@@ -52,7 +52,7 @@ export function mountBackupPanel({ appId, host }) {
   const renderSnapshots = () => {
     const entries = vault.snapshots()
     if (entries.length === 0) {
-      list.innerHTML = '<p class="app-data__hint">Automatic snapshots appear here after you use the app.</p>'
+      list.innerHTML = '<p class="app-data__hint">Automatic snapshots appear here after you use the app, as long as the device has room to spare.</p>'
       return
     }
     list.innerHTML = `<p class="app-data__label">Automatic snapshots on this device</p>${entries

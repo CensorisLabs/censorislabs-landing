@@ -1,10 +1,12 @@
 import type { Debt } from './finance.ts'
 import type { Holding } from './portfolio.ts'
+import type { SavedScenario } from './scenarios.ts'
 
 export type InvestmentFlow = { id: string; date: string; amount: number }
 export type PlanningState = {
   flows: InvestmentFlow[]
   holdings: Holding[]
+  scenarios: SavedScenario[]
   portfolio: { equity: number; retirement: number; gold: number; cash: number }
   cagr: { startValue: number; endValue: number; years: number }
   fire: { monthlySaving: number; monthlyExpenses: number; annualReturn: number; annualInflation: number }
@@ -33,6 +35,7 @@ export type PlanningState = {
 export const DEFAULT_PLANNING: PlanningState = {
   flows: [],
   holdings: [],
+  scenarios: [],
   portfolio: { equity: 0, retirement: 0, gold: 0, cash: 0 },
   cagr: { startValue: 0, endValue: 0, years: 1 },
   fire: { monthlySaving: 0, monthlyExpenses: 0, annualReturn: 7, annualInflation: 6 },
@@ -63,6 +66,18 @@ const finiteNonNegative = (value: unknown): value is number => typeof value === 
 const isoDay = (value: unknown): string | null => {
   const text = String(value ?? '').slice(0, 10)
   return /^\d{4}-\d{2}-\d{2}$/.test(text) && Number.isFinite(Date.parse(text)) ? text : null
+}
+
+/** Saved scenarios carry their own planning inputs. The nested read strips any
+ *  scenario list before recursing, so a snapshot can never contain itself. */
+function readScenarios(value: unknown): SavedScenario[] {
+  if (!Array.isArray(value)) return []
+  return value.slice(0, 20).flatMap(entry => {
+    if (!entry || typeof entry !== 'object') return []
+    const raw = entry as Partial<SavedScenario>
+    if (typeof raw.id !== 'string' || typeof raw.name !== 'string' || !raw.planning || typeof raw.planning !== 'object') return []
+    return [{ id: raw.id, name: raw.name.slice(0, 60), savedAt: Number.isFinite(raw.savedAt) ? Number(raw.savedAt) : Date.now(), planning: readPlanningState({ ...raw.planning, scenarios: undefined }) }]
+  })
 }
 
 /** Older vaults have no holdings at all, so a missing list reads as empty
@@ -99,6 +114,7 @@ export function readPlanningState(value: unknown): PlanningState {
   return {
     flows,
     holdings: readHoldings(raw.holdings),
+    scenarios: readScenarios(raw.scenarios),
     portfolio: { equity: Math.max(0, portfolio.equity), retirement: Math.max(0, portfolio.retirement), gold: Math.max(0, portfolio.gold), cash: Math.max(0, portfolio.cash) },
     cagr: { startValue: Math.max(0, cagr.startValue), endValue: Math.max(0, cagr.endValue), years: Math.max(.01, cagr.years) },
     fire: { monthlySaving: Math.max(0, fire.monthlySaving), monthlyExpenses: Math.max(0, fire.monthlyExpenses), annualReturn: fire.annualReturn, annualInflation: fire.annualInflation },

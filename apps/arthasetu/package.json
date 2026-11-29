@@ -13,7 +13,7 @@
     "android:open": "cap open android",
     "android:build": "npm run build && node ../scripts/build-android.cjs",
     "windows:build": "npm run build && electron-builder --win portable --config.win.signAndEditExecutable=false --publish never",
-    "test": "node --test tests/*.test.ts tests/reconciliation.test.mjs tests/transactions.test.mjs tests/statements.test.mjs tests/import-batch.test.mjs tests/tax.test.mjs tests/portfolio.test.mjs tests/finance.test.mjs"
+    "test": "node --test tests/*.test.ts tests/reconciliation.test.mjs tests/transactions.test.mjs tests/statements.test.mjs tests/import-batch.test.mjs tests/tax.test.mjs tests/portfolio.test.mjs tests/finance.test.mjs tests/scenarios.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

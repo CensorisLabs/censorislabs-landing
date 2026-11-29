@@ -103,6 +103,8 @@ export const CAPABILITIES: Capability[] = [
   { id: 'tax-deduction-inputs', area: 'Tax', label: 'Deduction inputs for 80C, health cover, home loan and senior parents', anchor: { file: 'src/features/advanced/Advanced.tsx', text: 'Parent is a senior citizen' } },
 
   // Debt & planning
+  { id: 'saved-scenarios', area: 'Debt & planning', label: 'Save named plans and compare two of them measure by measure', siteLabel: 'Saved plans compared on tax, EMI, debt payoff and FIRE', headline: true, anchor: { file: 'src/domain/scenarios.ts', symbol: 'compareScenarios' } },
+  { id: 'scenario-recompute', area: 'Debt & planning', label: 'Recompute a saved plan from its inputs rather than freezing its results', anchor: { file: 'src/domain/scenarios.ts', symbol: 'scenarioSummary' } },
   { id: 'emi-amortization', area: 'Debt & planning', label: 'EMI amortisation with extra monthly payments', siteLabel: 'EMI amortisation with extra payments', headline: true, anchor: { file: 'src/domain/finance.ts', symbol: 'amortization' } },
   { id: 'debt-strategy', area: 'Debt & planning', label: 'Snowball and avalanche payoff ordering with interest totals', siteLabel: 'Snowball and avalanche payoff ordering with interest totals', headline: true, anchor: { file: 'src/domain/finance.ts', symbol: 'debtPayoff' } },
 

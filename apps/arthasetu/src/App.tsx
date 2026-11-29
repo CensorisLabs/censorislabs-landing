@@ -4,6 +4,7 @@ import { SecurityPage } from './features/security/Security.tsx'
 import { CapabilitiesPage } from './features/capabilities/Capabilities.tsx'
 import { StatementsPage } from './features/reports/Reports.tsx'
 import { InvestmentsPage } from './features/portfolio/Investments.tsx'
+import { ScenariosPage } from './features/scenarios/Scenarios.tsx'
 import { HealthPage, type Account, type Mandate } from './features/health/Health.tsx'
 import { estimateTax, savingsRate } from './domain/finance.ts'
 import type { ParsedTransaction } from './domain/statement.ts'
@@ -15,7 +16,7 @@ import { createImportBatch, removeImportBatch } from './domain/import-batch.ts'
 import { hashPin, PIN_KEY, readFinanceData, readFinanceDataSync, saveFinanceData, verifyPin, type FinanceData } from './domain/vault.ts'
 import { DEFAULT_PLANNING, readPlanningState, type PlanningState } from './domain/planning.ts'
 
-type Page = 'Overview' | 'Transactions' | 'Statements' | 'Budgets' | 'Investments' | 'Financial health' | 'Tax planner' | 'Analytics & FIRE' | 'Debt planner' | 'Security' | 'What it does'
+type Page = 'Overview' | 'Transactions' | 'Statements' | 'Budgets' | 'Investments' | 'Financial health' | 'Tax planner' | 'Analytics & FIRE' | 'Debt planner' | 'Scenarios' | 'Security' | 'What it does'
 type Tx = { id: number; merchant: string; category: string; date: string; amount: number; type: 'income' | 'expense'; account: string; recurring?: 'monthly'; recurrenceOf?: number; splits?: Array<{ category: string; amount: number }> }
 const money = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 function isTransaction(value: unknown): value is Tx { if (!value || typeof value !== 'object') return false; const item = value as Record<string, unknown>; return Number.isFinite(item.id) && typeof item.merchant === 'string' && typeof item.category === 'string' && typeof item.date === 'string' && Number.isFinite(item.amount) && (item.type === 'income' || item.type === 'expense') && typeof item.account === 'string' }
@@ -64,7 +65,7 @@ export default function App() {
   const commitment = recurringCommitment(tx)
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 2600) }
   const update = (next: Tx[]) => setTx(next)
-  const nav = [{ id: 'Overview' as Page, label: 'Overview', icon: 'grid' }, { id: 'Transactions' as Page, label: 'Transactions', icon: 'tx' }, { id: 'Statements' as Page, label: 'Statements', icon: 'report' }, { id: 'Budgets' as Page, label: 'Budgets', icon: 'budget' }, { id: 'Investments' as Page, label: 'Investments', icon: 'invest' }, { id: 'Financial health' as Page, label: 'Financial health', icon: 'health' }, { id: 'Analytics & FIRE' as Page, label: 'Analytics & FIRE', icon: 'analytics' }, { id: 'Debt planner' as Page, label: 'Debt planner', icon: 'debt' }, { id: 'Tax planner' as Page, label: 'Tax planner', icon: 'tax' }, { id: 'Security' as Page, label: 'Security', icon: 'security' }, { id: 'What it does' as Page, label: 'What it does', icon: 'cap' }]
+  const nav = [{ id: 'Overview' as Page, label: 'Overview', icon: 'grid' }, { id: 'Transactions' as Page, label: 'Transactions', icon: 'tx' }, { id: 'Statements' as Page, label: 'Statements', icon: 'report' }, { id: 'Budgets' as Page, label: 'Budgets', icon: 'budget' }, { id: 'Investments' as Page, label: 'Investments', icon: 'invest' }, { id: 'Financial health' as Page, label: 'Financial health', icon: 'health' }, { id: 'Analytics & FIRE' as Page, label: 'Analytics & FIRE', icon: 'analytics' }, { id: 'Debt planner' as Page, label: 'Debt planner', icon: 'debt' }, { id: 'Tax planner' as Page, label: 'Tax planner', icon: 'tax' }, { id: 'Scenarios' as Page, label: 'Scenarios', icon: 'analytics' }, { id: 'Security' as Page, label: 'Security', icon: 'security' }, { id: 'What it does' as Page, label: 'What it does', icon: 'cap' }]
 
   useEffect(() => {
     if (isLocked) return
@@ -157,6 +158,7 @@ export default function App() {
       {page === 'Transactions' && <Transactions tx={visible} query={query} setQuery={setQuery} onAdd={() => setShowAdd(true)} onParse={() => setShowParser(true)} onImport={() => setShowStatement(true)} onUndoImport={undoLastImport} canUndo={lastImport.length > 0} onExport={exportCsv} onDuplicate={duplicateTransaction} onDelete={deleteTransaction} />}
       {page === 'Budgets' && <Budgets income={income} tx={monthTx} />}
       {page === 'Investments' && <InvestmentsPage holdings={planning.holdings} onChange={holdings => setPlanning(current => ({ ...current, holdings }))} notify={notify} />}
+          {page === 'Scenarios' && <ScenariosPage planning={planning} onChange={setPlanning} notify={notify} />}
       {page === 'Financial health' && <HealthPage income={income} expenses={expenses} notify={notify} accounts={accounts} mandates={mandates} onAccountsChange={setAccounts} onMandatesChange={setMandates} settings={planning.health} onSettingsChange={update => setPlanning(current => ({ ...current, health: update }))} />}
       {page === 'Analytics & FIRE' && <><AdvancedPage notify={notify} planning={planning} onPlanningChange={update => setPlanning(current => ({ ...current, ...update }))} /></>}
       {page === 'Debt planner' && <><DebtPage notify={notify} planning={planning} onPlanningChange={update => setPlanning(current => ({ ...current, ...update }))} /></>}

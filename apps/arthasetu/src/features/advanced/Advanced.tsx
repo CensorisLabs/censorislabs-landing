@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { amortization, cagr, debtPayoff, estimateTax, xirr, type CashFlow, type Debt } from '../../domain/finance.ts'
+import { amortization, cagr, debtPayoff, estimateTax, fireForecast, xirr, type CashFlow, type Debt } from '../../domain/finance.ts'
 import type { PlanningState } from '../../domain/planning.ts'
 
 const money = (n: number) => `₹${Math.round(Number.isFinite(n) ? n : 0).toLocaleString('en-IN')}`
@@ -51,17 +51,10 @@ export function AdvancedPage({ notify, planning, onPlanningChange }: { notify: (
 
 function FireForecast({ currentPortfolio, value, onChange }: { currentPortfolio: number; value: PlanningState['fire']; onChange: (value: PlanningState['fire']) => void }) {
   const { monthlySaving: monthlySave, monthlyExpenses: monthlySpend, annualReturn: returnRate, annualInflation: inflation } = value
-  const fireCorpus = monthlySpend * 12 * 25
-  const realReturn = (1 + returnRate / 100) / (1 + inflation / 100) - 1
-  const monthlyReal = Math.pow(1 + realReturn, 1 / 12) - 1
-  let monthsToFire: number | null = null
-  if (currentPortfolio >= fireCorpus) monthsToFire = 0
-  else if (monthlySave > 0 && realReturn > -1) {
-    const future = (months: number) => currentPortfolio * Math.pow(1 + monthlyReal, months) + monthlySave * (monthlyReal === 0 ? months : (Math.pow(1 + monthlyReal, months) - 1) / monthlyReal)
-    let low = 0; let high = 12 * 100
-    if (future(high) >= fireCorpus) { while (low + 1 < high) { const mid = Math.floor((low + high) / 2); if (future(mid) >= fireCorpus) high = mid; else low = mid } monthsToFire = high }
-  }
-  const yearsToFire = monthsToFire === null ? null : monthsToFire / 12
+  const forecast = fireForecast({ currentPortfolio, monthlySaving: monthlySave, monthlyExpenses: monthlySpend, annualReturn: returnRate, annualInflation: inflation })
+  const fireCorpus = forecast.target
+  const realReturn = forecast.realReturn
+  const yearsToFire = forecast.months === null ? null : forecast.months / 12
   return <section className="fire-card fire-forecast"><div className="fire-copy"><div className="eyebrow">FIRE FORECAST · REAL RETURNS</div><h3>{monthlySpend <= 0 ? 'Enter your expenses' : yearsToFire === null ? 'Increase monthly savings' : yearsToFire === 0 ? 'Your target is reached' : `${yearsToFire.toFixed(1)} years`}</h3><p>Estimated time to a 25× annual-spend corpus, adjusted for inflation and the invested balance entered above.</p><div className="fire-note">Target corpus: <b>{money(fireCorpus)}</b> · Real return assumption: <b>{(realReturn * 100).toFixed(1)}%</b></div></div><div className="form-row"><label>Monthly saving<input type="number" min="0" value={monthlySave} onChange={event => onChange({ ...value, monthlySaving: Math.max(0, Number(event.target.value)) })} /></label><label>Monthly expenses<input type="number" min="0" value={monthlySpend} onChange={event => onChange({ ...value, monthlyExpenses: Math.max(0, Number(event.target.value)) })} /></label><label>Annual return %<input type="number" step=".1" value={returnRate} onChange={event => onChange({ ...value, annualReturn: Number(event.target.value) })} /></label><label>Annual inflation %<input type="number" step=".1" value={inflation} onChange={event => onChange({ ...value, annualInflation: Number(event.target.value) })} /></label></div></section>
 }
 

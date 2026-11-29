@@ -49,6 +49,31 @@ export function xirr(flows: CashFlow[], guess = 0.1): number | null {
   return (low + high) / 2
 }
 
+/** Time to a 25× annual-spend target on real returns, with the invested balance
+ *  already working. Returns months: null when the saving rate never gets there. */
+export function fireForecast({ currentPortfolio, monthlySaving, monthlyExpenses, annualReturn, annualInflation }: { currentPortfolio: number; monthlySaving: number; monthlyExpenses: number; annualReturn: number; annualInflation: number }) {
+  const safe = (value: number) => Number.isFinite(value) ? value : 0
+  const target = Math.max(0, safe(monthlyExpenses)) * 12 * 25
+  const realReturn = (1 + safe(annualReturn) / 100) / (1 + safe(annualInflation) / 100) - 1
+  const monthlyReal = Math.pow(1 + realReturn, 1 / 12) - 1
+  let months: number | null = null
+  if (safe(currentPortfolio) >= target) months = 0
+  else if (safe(monthlySaving) > 0 && realReturn > -1) {
+    const future = (count: number) => safe(currentPortfolio) * Math.pow(1 + monthlyReal, count) + safe(monthlySaving) * (monthlyReal === 0 ? count : (Math.pow(1 + monthlyReal, count) - 1) / monthlyReal)
+    let low = 0
+    let high = 12 * 100
+    if (future(high) >= target) {
+      while (low + 1 < high) {
+        const mid = Math.floor((low + high) / 2)
+        if (future(mid) >= target) high = mid
+        else low = mid
+      }
+      months = high
+    }
+  }
+  return { target, realReturn, months }
+}
+
 export function cagr(startValue: number, endValue: number, years: number): number | null {
   if (!Number.isFinite(startValue) || !Number.isFinite(endValue) || !Number.isFinite(years) || startValue <= 0 || endValue < 0 || years <= 0) return null
   return Math.pow(endValue / startValue, 1 / years) - 1

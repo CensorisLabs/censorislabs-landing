@@ -4,7 +4,7 @@
  * Run `npm run capabilities` inside apps/arthasetu after editing the catalogue.
  */
 
-export const ARTHASETU_CAPABILITY_COUNT = 51
+export const ARTHASETU_CAPABILITY_COUNT = 53
 
 export const ARTHASETU_CAPABILITY_AREAS: string[] = [
   "Ledger & accounts",
@@ -29,6 +29,7 @@ export const ARTHASETU_HEADLINE_FEATURES: string[] = [
   "XIRR for irregular dated contributions, computed locally",
   "Portfolio lots with FIFO and weighted-average cost basis",
   "Old vs new regime tax estimate with HRA and deduction caps",
+  "Saved plans compared on tax, EMI, debt payoff and FIRE",
   "EMI amortisation with extra payments",
   "Snowball and avalanche payoff ordering with interest totals",
   "AES-GCM encrypted local vault with a PIN",

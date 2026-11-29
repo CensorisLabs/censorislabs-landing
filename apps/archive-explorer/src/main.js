@@ -1,12 +1,23 @@
 import '../../shared/base.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
+import { enableEgg } from '../../shared/egg.js'
 
 mountApp({
   appId: 'archive-explorer', eyebrow: 'PUBLIC DIGITAL COLLECTIONS', title: 'Find something worth keeping.',
   version: APP_VERSION,
   description: 'Search public Internet Archive item metadata and open the original collection page. Access and reuse rights vary by item; check its rights statement before using it.',
   content: `<section class="panel"><p class="eyebrow">INTERNET ARCHIVE SEARCH</p><h2>Explore the catalog</h2><form id="search-form" class="search-row"><input id="query" required placeholder="Title, creator, topic, or phrase" aria-label="Search the Internet Archive"><select id="media"><option value="">All formats</option><option value="texts">Texts</option><option value="movies">Movies</option><option value="audio">Audio</option><option value="software">Software</option><option value="image">Images</option></select><button class="btn">Search</button></form><div class="actions"><span class="status" id="status" aria-live="polite">Searches are sent to archive.org.</span><select id="sort" aria-label="Sort results"><option value="relevance">Relevance</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select><button class="btn btn--quiet" id="saved-only">Saved only</button><button class="btn btn--quiet" id="export-saved" hidden>Copy saved</button></div><div class="actions" id="recent" aria-label="Recent searches"></div></section><section class="panel" style="margin-top:18px"><div class="section-heading"><div><p class="eyebrow">CATALOG RESULTS</p><h2 id="heading">Recent finds</h2></div><a class="btn btn--outline" href="https://archive.org" target="_blank" rel="noopener noreferrer">Visit Archive.org ↗</a></div><div id="results" class="result-grid" aria-live="polite"><div class="empty" style="grid-column:1/-1">Search for a title or subject to explore items.</div></div><div class="actions"><button class="btn btn--quiet" id="more" hidden>Load more</button></div><p class="source-credit">Search metadata provided by the Internet Archive Advanced Search API. Item availability, rights, and download options are determined by the item page.</p></section>`
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "archive-explorer",
+  facts: [
+  { year: "1971", text: "Project Gutenberg began in 1971, when Michael Hart typed the US Declaration of Independence into a mainframe and decided that the cheapest thing a computer could store was a book." },
+  { year: "c. 260 BCE", text: "The Library of Alexandria was less a building than a programme: agents were sent out to buy, copy and sometimes borrow every text they could find." },
+  { year: "1992", text: "UNESCO started its Memory of the World register in 1992, after a survey found that much of the world's documentary heritage had already been lost or was deteriorating." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

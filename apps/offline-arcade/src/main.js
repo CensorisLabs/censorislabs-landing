@@ -1,12 +1,23 @@
 import '../../shared/base.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
+import { enableEgg } from '../../shared/egg.js'
 
 mountApp({
   appId: 'offline-arcade', eyebrow: 'PLAY ANYWHERE · OFFLINE', title: 'A little fun, no signal needed.',
   version: APP_VERSION,
   description: 'Quick games that run entirely on this device. No account, ads, downloads, or connection required after install.',
   content: `<section class="panel"><div class="section-heading"><div><p class="eyebrow">THE ARCADE</p><h2 id="game-title">2048</h2></div></div><div class="game-tabs"><button class="btn" data-game="2048">2048</button><button class="btn btn--outline" data-game="memory">Memory match</button><button class="btn btn--outline" data-game="ttt">Tic-tac-toe</button></div><div class="actions"><span class="pill">Score <b id="score">0</b></span><span class="pill">Best <b id="best">0</b></span><button class="btn btn--quiet" id="undo">Undo</button><button class="btn btn--quiet" id="restart">New game</button><button class="btn btn--quiet" id="reset-scores">Reset scores</button></div><p class="status" id="game-status" aria-live="polite">Use arrow keys, swipe, or the direction buttons.</p><div id="board" class="game-board game-board--2048" tabindex="0" aria-label="Game board"></div><div id="direction-controls" class="actions" style="justify-content:center"><button class="btn btn--quiet" data-direction="up">↑</button><button class="btn btn--quiet" data-direction="left">←</button><button class="btn btn--quiet" data-direction="down">↓</button><button class="btn btn--quiet" data-direction="right">→</button></div><p class="source-credit">All game state and best scores are stored locally in this browser profile.</p></section>`
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "offline-arcade",
+  facts: [
+  { year: "1962", text: "Spacewar!, written at MIT in 1962 on a PDP-1, is the proto-game from which almost every arcade idea — gravity, scoring, two players at one screen — travels." },
+  { year: "1972", text: "Atari's Pong was simple enough that a test unit in a California bar was reportedly jammed because nobody had bothered to add a coin slot." },
+  { year: "1984", text: "Tetris was written by Alexey Pazhitnov in Moscow in 1984 on an Electronika 60; the first copies reached the West on floppy disks, not cartridges." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

@@ -1,6 +1,7 @@
 import '../../shared/base.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
+import { enableEgg } from '../../shared/egg.js'
 
 const safeRead = () => { try { return JSON.parse(localStorage.getItem('censoris-energy-data') || 'null') } catch { return null } }
 const saved = safeRead() || {}
@@ -17,6 +18,16 @@ mountApp({
   title: 'Know what each appliance costs.',
   description: 'Estimate monthly electricity use from appliance wattage, hours, and your local tariff. All calculations and entries stay on this device.',
   content: `<div class="content-grid"><section class="panel"><p class="eyebrow">YOUR BILL ASSUMPTIONS</p><h2>Set your billing details</h2><div class="field-grid three"><div class="field"><label for="days">Days in billing period</label><input id="days" type="number" min="1" max="62" value="${days}"></div><div class="field"><label for="tariff">Rate per kWh (₹)</label><input id="tariff" type="number" min="0" step=".01" value="${tariff}"></div><div class="field"><label for="fixed">Fixed charges (₹)</label><input id="fixed" type="number" min="0" step="1" value="${fixed}"></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px"><div><p class="eyebrow" style="margin-bottom:4px">APPLIANCE LIST</p><h2 style="margin:0">Add what you use</h2></div><div class="actions" style="flex-wrap:wrap"><button class="btn btn--outline" id="add">+ Add appliance</button><select id="preset" aria-label="Add a common appliance"><option value="">Common appliance…</option><option value="fan">Ceiling fan · 75 W · 8 h</option><option value="ac">1.5 ton AC · 1500 W · 6 h</option><option value="fridge">Refrigerator · 150 W · 24 h</option><option value="geyser">Geyser · 2000 W · 1 h</option><option value="tv">TV · 100 W · 4 h</option><option value="washer">Washing machine · 500 W · 1 h</option><option value="cooler">Air cooler · 200 W · 8 h</option><option value="bulb">LED bulb · 9 W · 5 h</option></select></div></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Appliance</th><th>Watts</th><th>Hours/day</th><th>Quantity</th><th>Est. cost</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div class="empty" id="empty" hidden>Add an appliance to estimate your monthly use.</div></section><aside class="result-card"><span class="metric-label">ESTIMATED MONTHLY BILL</span><div class="metric" id="bill">₹0</div><div class="metric-list"><div class="metric-row"><span>Energy use per day</span><strong id="daily">0 kWh</strong></div><div class="metric-row"><span>Energy use per billing period</span><strong id="period">0 kWh</strong></div><div class="metric-row"><span>Energy charges</span><strong id="energy-charge">₹0</strong></div><div class="metric-row"><span>Fixed charges</span><strong id="fixed-charge">₹0</strong></div></div><p class="notice">Estimate excludes slab pricing, fuel adjustments, taxes, rebates, and time-of-use rates. Enter your effective average rate for a closer estimate.</p></aside></div>`,
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "home-energy-estimator",
+  facts: [
+  { year: "1882", text: "Edison's Pearl Street station in lower Manhattan began supplying customers in September 1882 — the first commercial central power plant, wiring offices that had been lit by gas." },
+  { year: "1891", text: "A 175 km line from Lauffen to Frankfurt ran at 25 kV in 1891 and showed that alternating current could move power a distance worth caring about." },
+  { year: "1973", text: "Appliance efficiency labels are a souvenir of the 1973 oil embargo, after which governments turned the previously invisible running cost of a fridge into a number on the door." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

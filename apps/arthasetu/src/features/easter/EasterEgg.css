@@ -1,0 +1,8 @@
+.egg-card{position:fixed;right:18px;bottom:18px;z-index:9999;max-width:min(380px,calc(100vw - 36px));padding:16px 18px;border-radius:14px;border:1px solid color-mix(in srgb, var(--line, #e2dbcb) 85%, #a08a55);background:var(--card, #fffdf7);color:var(--ink, #2f3a33);box-shadow:0 18px 48px rgba(20,30,24,.22);font-size:13.5px;line-height:1.6;animation:egg-in .28s ease-out}
+.egg-card small{display:block;font-size:9.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#8a7a55;margin-bottom:8px}
+.egg-card p{margin:0 0 12px}
+.egg-card footer{display:flex;gap:8px;justify-content:flex-end}
+.egg-card button{font:inherit;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;border-radius:999px;border:1px solid color-mix(in srgb, var(--line, #e2dbcb) 80%, #8a7a55);background:transparent;color:inherit;cursor:pointer}
+.egg-card button:hover{background:rgba(180,150,90,.14)}
+@keyframes egg-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.egg-card{animation:none}}

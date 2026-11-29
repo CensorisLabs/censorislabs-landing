@@ -3,6 +3,7 @@ import './era.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
 import { ERAS, ALL_FACTS } from './facts.js'
+import { enableEgg } from '../../shared/egg.js'
 
 const SAVED_KEY = 'era-almanac-saved'
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
@@ -36,6 +37,16 @@ mountApp({
   title: 'Pick an era. Leave with something odd.',
   description: `${ALL_FACTS.length} hand-checked facts across ${ERAS.length} eras of history. They ship with the app, so the almanac works offline and nothing you save leaves this device.`,
   content: `<section class="panel"><div class="section-heading"><div><p class="eyebrow">CHOOSE YOUR CENTURY</p><h2>Where should we start?</h2></div><span class="pill" id="era-count">${ERAS.length} eras</span></div><div class="era-grid" id="era-grid"></div><div class="actions" style="margin-top:16px"><button class="btn btn--quiet" id="any-era">Any era · surprise me</button></div></section><section class="panel era-deck" style="margin-top:18px"><div class="section-heading"><p class="eyebrow" id="fact-era">READY WHEN YOU ARE</p><span class="pill" id="fact-index"></span></div><blockquote class="fact-text" id="fact-text">Pick an era above, then draw a fact.</blockquote><div class="actions"><button class="btn" id="draw">Draw a fact</button><button class="btn btn--outline" id="save-fact" disabled>☆ Save fact</button><button class="btn btn--quiet" id="copy-fact" disabled>Copy fact</button></div><p class="status" id="deck-status" aria-live="polite"></p></section><section class="panel" id="saved-panel" style="margin-top:18px" hidden><div class="section-heading"><div><p class="eyebrow">KEPT ON THIS DEVICE</p><h2>Saved facts</h2></div><button class="btn btn--quiet" id="clear-saved">Clear all</button></div><div id="saved-list" class="saved-list"></div></section>`,
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "era-almanac",
+  facts: [
+  { year: "1799", text: "French soldiers rebuilding a fort in the Nile Delta found the Rosetta Stone, a slab carrying the same decree in three scripts — the accident that finally made Egyptian hieroglyphs readable." },
+  { year: "1901", text: "Sponge divers recovered the Antikythera mechanism from a shipwreck off Greece. It took most of the century to recognise a geared bronze computer for the sun and moon." },
+  { year: "1683", text: "The Ashmolean in Oxford opened in 1683 and is usually called the first purpose-built public museum, admitting visitors for a small fee the curator could keep." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

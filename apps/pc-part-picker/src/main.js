@@ -1,6 +1,7 @@
 import '../../shared/base.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
+import { enableEgg } from '../../shared/egg.js'
 
 const parts = {
   cpu: [
@@ -50,6 +51,16 @@ mountApp({
   title: 'Plan a build with confidence.',
   description: 'Choose parts, enter prices from your preferred shops, and catch common socket, memory, clearance, and power mismatches before you buy.',
   content: `<div class="content-grid"><section class="panel"><p class="eyebrow">YOUR BUILD</p><h2>Choose components</h2><div id="part-list"></div><div class="field"><label for="build-name">Name this build</label><input id="build-name" placeholder="e.g. Studio PC" maxlength="40"></div><div class="actions"><button class="btn" id="save-build">Save this build</button><button class="btn btn--outline" id="export-build">Copy parts list</button><button class="btn btn--quiet" id="share-build">Copy build link</button><button class="btn btn--quiet" id="reset">Clear build</button></div><p class="status" id="save-status" aria-live="polite"></p><div id="build-library"></div></section><aside class="result-card"><span class="metric-label">ESTIMATED BUILD TOTAL</span><div class="metric" id="total">₹0</div><div class="metric-list"><div class="metric-row"><span>Estimated component draw</span><strong id="draw">—</strong></div><div class="metric-row"><span>Suggested PSU headroom</span><strong id="headroom">—</strong></div><div class="metric-row"><span>Build budget</span><strong id="budget-left">—</strong></div></div><div class="field"><label for="budget">Build budget (₹)</label><input id="budget" type="number" min="0" step="100" value="${budget || ''}" placeholder="Optional"></div><p class="notice" id="compatibility" aria-live="polite">Choose components to check the selected combination.</p></aside></div>`,
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "pc-part-picker",
+  facts: [
+  { year: "1947", text: "Operators on the Harvard Mark II taped a moth into the log book with the note \"first actual case of bug being found\". The term predates it; the moth made it folklore." },
+  { year: "1843", text: "Ada Lovelace's Note G, written for Babbage's Analytical Engine, describes an algorithm for Bernoulli numbers — a program for a machine that was never built." },
+  { year: "1965", text: "Gordon Moore's 1965 observation was modest: component counts on the cheapest silicon roughly doubling every year. It held long enough to become a law." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

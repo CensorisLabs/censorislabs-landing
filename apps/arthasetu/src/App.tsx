@@ -5,6 +5,7 @@ import { CapabilitiesPage } from './features/capabilities/Capabilities.tsx'
 import { StatementsPage } from './features/reports/Reports.tsx'
 import { InvestmentsPage } from './features/portfolio/Investments.tsx'
 import { ScenariosPage } from './features/scenarios/Scenarios.tsx'
+import { EasterEgg } from './features/easter/EasterEgg.tsx'
 import { HealthPage, type Account, type Mandate } from './features/health/Health.tsx'
 import { estimateTax, savingsRate } from './domain/finance.ts'
 import type { ParsedTransaction } from './domain/statement.ts'
@@ -171,6 +172,7 @@ export default function App() {
     {showStatement && <StatementImportModal existing={tx} onClose={() => setShowStatement(false)} onCommit={commitStatement} />}
     {showParser && <ParserModal onClose={() => setShowParser(false)} onSave={item => { saveRule(item.merchant, item.category); update([{ ...item, id: nextId() }, ...tx]); setShowParser(false); notify('SMS transaction imported and categorized') }} />}
     {toast && <div className="toast">{toast}</div>}
+    <EasterEgg />
   </div>
 }
 

@@ -41,6 +41,7 @@ import {
   openShortcuts,
 } from './lib/dialogs-app.js'
 import { openFoodPicker, openQuickAdd } from './lib/dialogs-food.js'
+import { enableEgg } from '../../shared/egg.js'
 
 const NAV = [
   { id: 'today', label: 'Today', icon: 'home' },
@@ -87,6 +88,16 @@ mountApp({
     <nav class="kc-bottom-nav" aria-label="Tracker sections">${NAV.map(item => `<button type="button" class="kc-bottom-nav__item" data-action="app:nav" data-view="${item.id}">${icon(item.icon)}<span>${item.label}</span></button>`).join('')}</nav>
     <div class="kc-offline-chip" id="kc-offline" hidden>${icon('offline')} Offline — everything still works</div>
   </div>`,
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "calorie-calculator",
+  facts: [
+  { year: "1824", text: "The calorie entered science in the 1820s with Nicolas Clément, who needed a unit for heat released by burning things — food was not the first thing measured in it." },
+  { year: "1896", text: "Wilbur O. Atwater built respiration calorimeters in the 1890s and measured the energy of meals directly, producing the 4-4-9 figures still printed on packaging." },
+  { year: "1860s", text: "The word is Latin for heat: calor. The Calorie on a label is a kilocalorie — a thousand of them, under the same name." },
+]
 })
 
 const $ = selector => document.querySelector(selector)

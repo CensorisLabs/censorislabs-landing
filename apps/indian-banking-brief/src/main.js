@@ -1,6 +1,7 @@
 import '../../shared/base.css'
 import { mountApp } from '../../shared/shell.js'
 import { APP_VERSION } from './version.js'
+import { enableEgg } from '../../shared/egg.js'
 
 const twoHours = 2 * 60 * 60 * 1000
 const defaultSources = [
@@ -38,6 +39,16 @@ mountApp({
   title: 'The banking signal, gathered.',
   description: 'Official Reserve Bank of India and SEBI updates, gathered locally and refreshed every two hours while the app is open. Headlines link to their original sources.',
   content: `<div class="content-grid"><section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><p class="eyebrow">LATEST UPDATES</p><h2>Source-linked headlines</h2></div><button class="btn btn--outline" id="refresh">↻ Refresh now</button></div><p class="muted-copy" id="refresh-state" aria-live="polite">Loading local feed cache…</p><div class="actions"><input id="filter" type="search" placeholder="Filter headlines" aria-label="Filter headlines" style="flex:1"><select id="source-filter" aria-label="Filter by source"><option value="all">All sources</option></select><button class="btn btn--quiet" id="show-saved">Saved only</button></div><div class="news-list" id="headlines"></div></section><aside class="result-card"><p class="eyebrow">CONNECTED SOURCES</p><h2>Primary feeds</h2><div id="source-list"></div><form id="feed-form" class="field" style="margin-top:14px"><label for="feed-url">Add a publisher RSS/Atom feed</label><div class="actions" style="margin-top:6px"><input id="feed-url" type="url" placeholder="https://example.com/feed.xml" style="flex:1"><button class="btn btn--outline">Add feed</button></div></form><div id="custom-feeds"></div><p class="notice">Automatic checks run every two hours while this app is open, and resume when it is reopened. The last headlines remain available offline. A complete “all sources” feed does not exist. Add any RSS or Atom feed you are entitled to use; it stays in this browser.</p></aside></div><section class="panel" style="margin-top:18px"><p class="eyebrow">MORE NEWSROOMS</p><h2>Open a publisher directly</h2><p class="muted-copy">These links open each newsroom’s latest banking coverage. The app does not republish publisher RSS content.</p><div id="newsroom-links"></div></section>`,
+})
+
+// A hidden historical note, unlocked by the Konami code.
+enableEgg({
+  appId: "indian-banking-brief",
+  facts: [
+  { year: "1935", text: "The Reserve Bank of India opened for business on 1 April 1935, taking over note issue from the Imperial Bank and a patchwork of currency authorities." },
+  { year: "1969", text: "On 19 July 1969 India nationalised fourteen commercial banks. In 1980 six more were taken over." },
+  { year: "1992", text: "SEBI existed from 1988 as a non-statutory body; the SEBI Act of 1992 gave it the powers that made it a regulator rather than an adviser." },
+]
 })
 
 const $ = (id) => document.getElementById(id)

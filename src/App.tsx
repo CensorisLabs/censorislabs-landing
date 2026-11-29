@@ -6,6 +6,7 @@ import GamePage from './components/GamePage'
 import About from './components/About'
 import Donate from './components/Donate'
 import Footer from './components/Footer'
+import EasterEgg from './components/EasterEgg'
 import Nav from './components/Nav'
 import RequestSoftware from './components/RequestSoftware'
 import Reviews from './components/Reviews'
@@ -190,6 +191,7 @@ export default function App() {
       </main>
 
       {!isGamePage && !isAtlasPage && <Footer onOpenLegal={setLegalDoc} />}
+      <EasterEgg />
 
       {!isGamePage && !isAtlasPage && <LegalDialog doc={legalDoc} onClose={() => setLegalDoc(null)} />}
       {!isGamePage && !isAtlasPage && <div className="page-frame" aria-hidden="true" />}

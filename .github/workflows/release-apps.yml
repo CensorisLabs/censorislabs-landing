@@ -92,6 +92,8 @@ jobs:
           - offline-arcade
           - movie-guide
           - war-watch
+          - era-almanac
+          - reading-tracker
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

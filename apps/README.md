@@ -1,6 +1,6 @@
 # CensorisLabs app source
 
-The suite contains ArthaSetu and ten independent companion apps. App source, common UI, price rules, coupon thresholds, and Android/Windows build scripts are in this repository.
+The suite contains ArthaSetu and twelve independent companion apps. App source, common UI, price rules, coupon thresholds, and Android/Windows build scripts are in this repository.
 
 ## Catalog
 
@@ -17,6 +17,8 @@ The suite contains ArthaSetu and ten independent companion apps. App source, com
 | Offline Arcade | `offline-arcade` | 2048, memory match and tic-tac-toe | None after install |
 | Where to Watch | `movie-guide` | Offline curated film/show catalogue, watchlist and regional JustWatch links | JustWatch search links; no API key or commercial licence needed |
 | World Conflict Brief | `war-watch` | Conflict and humanitarian news headlines with publisher links | GDELT DOC 2.0, refresh every two minutes while the app is open |
+| Era Almanac | `era-almanac` | Era-by-era history facts, saved on the device | None; every fact ships with the app |
+| Reading Tracker | `reading-tracker` | Reading plans, calendar, session timer, notes, highlights, goals and streaks | Google Books and Open Library on an explicit lookup, plus the OCR engine on first cover scan |
 
 Third-party news and provider lists can be incomplete or delayed. Source links remain visible; the apps do not claim coverage of every publisher or immediate alerts while closed. Qur’an translations keep their source attribution. This repository does not mirror entire third-party libraries.
 
@@ -33,7 +35,7 @@ After a version bump, regenerate the manifest, icon and worker with `node script
 
 ## Builds and size limit
 
-Every app has `npm run build`, `npm run android:build`, and `npm run windows:build`. App source is separate; the root Vite site is the Vercel deployment. For release builds:
+Every app has `npm run build` and `npm run windows:build`, and every app except Era Almanac also has `npm run android:build`; Era Almanac ships no Android target, so its release is the Windows installer and the web app. App source is separate; the root Vite site is the Vercel deployment. For release builds:
 
 1. Install Node.js 22. Android signing also needs JDK 17 and the Android SDK; Windows packaging runs on a Windows GitHub Actions runner.
 2. Add `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEY_ALIAS`, `ANDROID_KEYSTORE_PASSWORD`, and `ANDROID_KEY_PASSWORD` to GitHub Actions secrets for signed APKs.

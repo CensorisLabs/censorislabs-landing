@@ -63,29 +63,30 @@ function ReleaseNotes({ appId }: { appId: string }) {
 
 function Downloads({ appId }: { appId: string }) {
   const { release, tag, state } = useRelease(appId)
-  const readingTracker = appId === 'reading-tracker'
-  const readingTrackerApk = 'https://github.com/CensorisLabs/censorislabs-landing/releases/latest/download/reading-tracker-android.apk'
-  // Direct release paths keep the download visible even when the GitHub API is
-  // rate limited or unavailable on the visitor's network.
-  const directApk = `https://github.com/CensorisLabs/censorislabs-landing/releases/latest/download/${appId}-android.apk`
-  const asset = (platform: 'windows' | 'android') => release?.find(item => item.name.toLowerCase() === `${appId}-${platform}.${platform === 'windows' ? 'exe' : 'apk'}`)
-  const windows = readingTracker ? undefined : asset('windows'), android = asset('android')
-  const matchingAssets = release?.filter(item => item.name.toLowerCase() === `${appId}-android.apk` || (appId !== 'reading-tracker' && item.name.toLowerCase() === `${appId}-windows.exe`)) || []
+  // Direct release paths keep the download visible even when the release
+  // snapshot is unavailable on the visitor's network.
+  const extension = (platform: 'windows' | 'android') => (platform === 'windows' ? 'exe' : 'apk')
+  const direct = (platform: 'windows' | 'android') => `https://github.com/CensorisLabs/censorislabs-landing/releases/latest/download/${appId}-${platform}.${extension(platform)}`
+  const asset = (platform: 'windows' | 'android') => release?.find(item => item.name.toLowerCase() === `${appId}-${platform}.${extension(platform)}`)
+  const windows = asset('windows'), android = asset('android')
+  const matchingAssets = release?.filter(item => (['windows', 'android'] as const).some(platform => item.name.toLowerCase() === `${appId}-${platform}.${extension(platform)}`)) || []
   const valid = (item?: ReleaseAsset) => item && item.size > 0 && item.size <= MAX_DOWNLOAD_BYTES
   const link = (item: ReleaseAsset | undefined, label: string, fallback?: string) => valid(item)
     ? <a className="btn btn--outline" href={item!.browser_download_url} rel="noreferrer">{label} · {(item!.size / 1024 / 1024).toFixed(1)} MB</a>
-    // A direct release path is offered only when the API lookup failed, so a
+    // A direct release path is offered only when the snapshot lookup failed, so a
     // genuinely missing installer still shows as unavailable instead of a 404.
-    : fallback && (readingTracker || state === 'error' || state === 'idle') ? <a className="btn btn--outline" href={fallback} rel="noreferrer">{label}</a>
+    : fallback && (state === 'error' || state === 'idle') ? <a className="btn btn--outline" href={fallback} rel="noreferrer">{label}</a>
     : <button className="btn btn--outline" type="button" disabled>{label}</button>
-  const status = readingTracker ? valid(android) ? `Signed Android APK available · ${tag}.` : 'Signed Android APK available to download below.'
-    : state === 'loading' ? 'Checking the latest release…'
-    : state === 'ready' && (valid(windows) || valid(android)) ? `Latest release ${tag} · each listed installer is under 100 MB.`
+  // Name only the installers that really exist, so a release that ships one
+  // platform does not read as if both were waiting to be downloaded.
+  const available = [valid(windows) ? 'Windows' : '', valid(android) ? 'Android' : ''].filter(Boolean)
+  const status = state === 'loading' ? 'Checking the latest release…'
+    : state === 'ready' && available.length ? `Latest release ${tag} · ${available.join(' and ')} ${available.length > 1 ? 'installers are' : 'installer is'} under 100 MB.`
       : state === 'ready' && matchingAssets.length ? 'A matching installer exists but exceeds the 100 MB download limit.'
         : state === 'ready' && release?.length ? 'No matching installer has been published for this app yet.'
         : state === 'error' ? 'The release service is unavailable; try again later.'
           : 'No installer has been published yet. Downloads activate after a successful release build.'
-  return <div className="suite-download-card"><div><p className="eyebrow">{readingTracker ? 'ANDROID' : 'WINDOWS + ANDROID'}</p><h2>App downloads</h2><p>{status}</p></div><div className="suite-downloads">{!readingTracker && link(windows, 'Windows (.exe)')}{link(android, 'Android (.apk)', readingTracker ? readingTrackerApk : directApk)}</div></div>
+  return <div className="suite-download-card"><div><p className="eyebrow">WINDOWS + ANDROID</p><h2>App downloads</h2><p>{status}</p></div><div className="suite-downloads">{link(windows, 'Windows (.exe)')}{link(android, 'Android (.apk)', direct('android'))}</div></div>
 }
 
 function InstallWarning({ androidOnly = false }: { androidOnly?: boolean }) {
@@ -122,7 +123,6 @@ function InstallWarning({ androidOnly = false }: { androidOnly?: boolean }) {
 export default function Apps({ appId, asPage }: { appId?: string; asPage?: boolean }) {
   const selected = PRODUCTS.find(product => product.id === appId)
   if (appId && selected) {
-    const readingTracker = selected.id === 'reading-tracker'
     // These apps also run in the browser, so their page offers that before the
     // installers: no download needed to try every feature.
     const webApp = ({ 'reading-tracker': '/reading-tracker/', 'era-almanac': '/era-almanac/' } as Record<string, string>)[selected.id]
@@ -135,7 +135,7 @@ export default function Apps({ appId, asPage }: { appId?: string; asPage?: boole
         <article className="suite-feature-card"><p className="eyebrow">EVERYTHING IS INCLUDED</p><h2>No subscription, no account, no lockouts</h2><ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul><p className="suite-security-note">Every feature in {selected.name} is free forever. There is no Pro tier, upgrade, trial, or payment anywhere in the app.</p></article>
       </div>
       {webApp && <div className="suite-download-card"><div><p className="eyebrow">OPEN IN YOUR BROWSER</p><h2>Use {selected.name}</h2><p>Everything runs in this browser on this device, with no account and no install.</p></div><div className="suite-downloads"><a className="btn btn--outline" href={webApp}>Open {selected.name}</a></div></div>}
-      <Downloads appId={selected.id} /><ReleaseNotes appId={selected.id} /><InstallWarning androidOnly={readingTracker} />
+      <Downloads appId={selected.id} /><ReleaseNotes appId={selected.id} /><InstallWarning />
     </div></section>
   }
 

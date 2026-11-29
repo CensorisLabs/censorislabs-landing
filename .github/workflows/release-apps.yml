@@ -150,7 +150,12 @@ jobs:
     needs: [android, windows, quality]
     runs-on: ubuntu-latest
     steps:
+      # The release notes come from the annotated tag, and a shallow checkout
+      # fetches only the tagged commit, so gh would fall back to the commit
+      # message. Full history keeps the tag object that holds the notes.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           pattern: installer-*

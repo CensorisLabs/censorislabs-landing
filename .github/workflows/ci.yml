@@ -111,9 +111,13 @@ jobs:
           path: .ci-electron/node_modules
           key: electron-37.2.6-${{ runner.os }}
 
+      # npm no longer runs dependency install scripts without approval, so the
+      # binary is fetched by Electron's own installer instead of its postinstall.
       - name: Install Electron
         if: steps.electron-cache.outputs.cache-hit != 'true'
-        run: npm install --prefix .ci-electron --no-save --no-audit --no-fund electron@37.2.6
+        run: |
+          npm install --prefix .ci-electron --no-save --no-audit --no-fund electron@37.2.6
+          node .ci-electron/node_modules/electron/install.js
 
       - name: Restore a backup into a fresh profile
         run: node apps/scripts/test-backup-restore.cjs "apps/${{ matrix.app }}" --electron .ci-electron/node_modules/electron/dist/electron.exe

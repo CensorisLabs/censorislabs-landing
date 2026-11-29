@@ -55,3 +55,65 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # Which apps mount the shared backup panel. They import the shared shell, so
+  # the list is derived from the code rather than hand-maintained: a new shell
+  # app is covered by the restore test without editing this file.
+  shell-apps:
+    name: Find the shell apps
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: list
+        run: echo "apps=$(node apps/scripts/backup-apps.cjs)" >> "$GITHUB_OUTPUT"
+
+  # A backup file that only restores on the machine that wrote it is worthless,
+  # so every shell app is built and made to export its data, start an empty
+  # Electron profile, and import that file there. Windows matches the platform
+  # the installers ship for, and Electron starts without a display server.
+  restore:
+    name: Restore ${{ matrix.app }}
+    needs: shell-apps
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.shell-apps.outputs.apps) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The test only needs the built bundle and Electron, so the app's own
+      # Electron download is skipped; one shared copy drives every app.
+      - name: Install the app's build tools
+        working-directory: apps/${{ matrix.app }}
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Build the app
+        working-directory: apps/${{ matrix.app }}
+        run: npm run build
+
+      - name: Cache Electron
+        id: electron-cache
+        uses: actions/cache@v4
+        with:
+          path: .ci-electron/node_modules
+          key: electron-37.2.6-${{ runner.os }}
+
+      - name: Install Electron
+        if: steps.electron-cache.outputs.cache-hit != 'true'
+        run: npm install --prefix .ci-electron --no-save --no-audit --no-fund electron@37.2.6
+
+      - name: Restore a backup into a fresh profile
+        run: node apps/scripts/test-backup-restore.cjs "apps/${{ matrix.app }}" --electron .ci-electron/node_modules/electron/dist/electron.exe

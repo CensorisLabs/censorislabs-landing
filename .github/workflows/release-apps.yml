@@ -110,6 +110,12 @@ jobs:
         env:
           VITE_TMDB_COMMERCIAL_LICENSE: ${{ secrets.TMDB_COMMERCIAL_LICENSE }}
         run: npm run windows:build
+      # v1.18.0 shipped installers whose windows opened empty: vite built with an
+      # absolute /assets/ base, which file:// cannot resolve. Compiling is not
+      # proof that anything renders, so launch the packaged app and look at it.
+      - name: Verify the packaged app renders content
+        working-directory: apps/${{ matrix.app }}
+        run: node ../scripts/verify-render.cjs release/win-unpacked
       - name: Prepare EXE release asset
         shell: pwsh
         run: |

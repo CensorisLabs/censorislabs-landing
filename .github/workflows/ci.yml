@@ -25,6 +25,15 @@ jobs:
       - name: Install
         run: npm ci
 
+      # Lint and type errors used to surface only in review, so they piled up
+      # until an unrelated change could not land. Both run before the build so
+      # a pull request fails on the cheapest signal first.
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npx tsc -b
+
       - name: Build
         run: npm run build
 

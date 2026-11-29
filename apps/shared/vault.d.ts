@@ -6,6 +6,14 @@ export interface VaultSnapshotSummary {
   keys: number
 }
 
+/** A copy as the Restore list sees it: where it sits, and what it holds. */
+export interface VaultSnapshotListing extends VaultSnapshotSummary {
+  /** Position in the stored ring, which is what restore() takes. */
+  index: number
+  summary: string
+  warning: string
+}
+
 export interface VaultOptions {
   appId: string
   storage?: Storage | null
@@ -14,6 +22,12 @@ export interface VaultOptions {
   reserve?: number
   maxBytes?: number
   now?: () => number
+  /** Whether this state is worth copying; a theme-only state has nothing to restore. */
+  hasData?: (data: Record<string, string>) => boolean
+  /** One short phrase for the Restore row, e.g. "3 entries · locked". */
+  describe?: (data: Record<string, string>) => string
+  /** A caveat about restoring this copy, e.g. that it predates the app lock. */
+  warn?: (data: Record<string, string>) => string | null | undefined
 }
 
 export interface VaultRestoreReport {
@@ -32,7 +46,7 @@ export interface Vault {
   available: boolean
   capture(): Record<string, string>
   snapshot(): VaultSnapshotSummary | null
-  snapshots(): VaultSnapshotSummary[]
+  snapshots(): VaultSnapshotListing[]
   restore(index: number): VaultRestoreReport
   exportBackup(): { app: string; format: string; version: number; exportedAt: string; data: Record<string, string> }
   exportText(): string
@@ -42,7 +56,7 @@ export interface Vault {
 export interface SnapshotKeeper {
   vault: Vault
   snapshot(options?: { force?: boolean }): VaultSnapshotSummary | null
-  list(): VaultSnapshotSummary[]
+  list(): VaultSnapshotListing[]
   restore(index: number): VaultRestoreReport
 }
 

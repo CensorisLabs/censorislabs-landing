@@ -1,10 +1,10 @@
 import { DEFAULT_PLANNING, readPlanningState, type PlanningState } from './planning.ts'
+import { FINANCE_VAULT_KEY, PIN_KEY } from './keys.ts'
 import { financeSnapshots } from './snapshots.ts'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
-export const FINANCE_VAULT_KEY = 'arthasetu-finance-vault'
-export const PIN_KEY = 'arthasetu-pin'
+export { FINANCE_VAULT_KEY, PIN_KEY }
 export type FinanceData = { transactions: unknown[]; accounts: unknown[]; mandates: unknown[]; planning?: PlanningState }
 
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))

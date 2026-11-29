@@ -106,7 +106,17 @@ export function startReadingTracker(root) {
   const loaded = loadState()
   const state = loaded.state
   // Rotating copies of the library as it was before a save replaces it.
-  const snapshots = createSnapshotKeeper({ appId: 'reading-tracker' })
+  const snapshots = createSnapshotKeeper({
+    appId: 'reading-tracker',
+    // Widget settings and a theme are not a library; there is nothing to put back.
+    hasData: data => Boolean(data[STORE_KEY]),
+    describe: data => {
+      try {
+        const books = JSON.parse(data[STORE_KEY])?.books
+        return Array.isArray(books) ? `${books.length} book${books.length === 1 ? '' : 's'}` : ''
+      } catch { return '' }
+    },
+  })
   let recovery = loaded.recovery
   let storageError = false
   let view = 'home', month = (() => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() } })()
@@ -321,12 +331,12 @@ export function startReadingTracker(root) {
     </div>`
   }
 
-  const snapshotWhen = at => new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const snapshotWhen = at => new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
   const snapshotSize = bytes => bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`
   const snapshotRows = () => {
     const entries = snapshots.list()
     if (!entries.length) return '<p class="muted small">No snapshots yet. One is kept just before your first change, then at most once a minute.</p>'
-    return `<ul class="snapshot-rows">${entries.map((entry, index) => `<li><span>${snapshotWhen(entry.at)} · ${snapshotSize(entry.bytes)}</span><button class="button button--quiet" data-action="restore-snapshot" data-index="${index}">Restore</button></li>`).join('')}</ul>`
+    return `<ul class="snapshot-rows">${entries.map(entry => `<li><span>${snapshotWhen(entry.at)} · ${snapshotSize(entry.bytes)}${entry.summary ? ` · ${entry.summary}` : ''}</span><button class="button button--quiet" data-action="restore-snapshot" data-index="${entry.index}">Restore</button></li>`).join('')}</ul>`
   }
   function render() {
     document.documentElement.dataset.theme = 'obsidian'
@@ -575,7 +585,7 @@ export function startReadingTracker(root) {
     if(action==='backup-encrypted'){modal='encrypt';render();return}
     if(action==='restore-backup'){await restoreBackup();return}
     if(action==='restore-snapshot'){
-      const index=Number(button.dataset.index),entry=snapshots.list()[index]
+      const index=Number(button.dataset.index),entry=snapshots.list().find(item=>item.index===index)
       if(!entry)return toast('That snapshot is no longer on this device.')
       if(!confirm(`Restore the snapshot from ${snapshotWhen(entry.at)}? What is on this device now is kept as a snapshot first.`))return
       try{snapshots.restore(index);toast('Snapshot restored. Reopening…');setTimeout(()=>location.reload(),700)}catch(error){toast(error.message||'Could not restore that snapshot.')}

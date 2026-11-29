@@ -207,3 +207,56 @@ test('a forced snapshot ignores the gap, so a restore can keep what it replaces'
   keeper.restore(1)
   assert.equal(storage.getItem('diary-v1'), diary('before'))
 })
+
+test('a keeper ignores states that hold no app data', () => {
+  const storage = new FakeStorage({ seed: { 'censorislabs-theme': 'ocean' } })
+  let clock = 1_000
+  const keeper = createSnapshotKeeper({
+    appId: 'ledger',
+    storage,
+    now: () => (clock += 1_000),
+    hasData: (data) => 'ledger-v1' in data,
+  })
+
+  assert.equal(keeper.snapshot({ force: true }), null, 'a theme-only state is not worth a copy')
+  assert.equal(keeper.list().length, 0)
+  assert.equal(storage.getItem(`${VAULT_PREFIX}ledger:snapshots`), null)
+
+  storage.setItem('ledger-v1', diary('first'))
+  clock += 60_000
+  assert.ok(keeper.snapshot(), 'a state with the app data is copied')
+  assert.equal(keeper.list().length, 1)
+})
+
+test('copies that predate the app data are hidden and refuse to restore', () => {
+  const storage = new FakeStorage({ seed: { 'ledger-v1': diary('live'), 'ledger-theme': 'dark' } })
+  const stale = { at: 1, bytes: 2, keys: 1, hash: 'x', data: { 'ledger-theme': 'dark' } }
+  const good = { at: 2, bytes: 3, keys: 1, hash: 'y', data: { 'ledger-v1': diary('old') } }
+  storage.setItem(`${VAULT_PREFIX}ledger:snapshots`, JSON.stringify([stale, good]))
+  const keeper = createSnapshotKeeper({ appId: 'ledger', storage, hasData: (data) => 'ledger-v1' in data })
+
+  const listed = keeper.list()
+  assert.equal(listed.length, 1, 'the copy with no app data is not offered')
+  assert.equal(listed[0].index, 1, 'the ring position is kept, so Restore targets the right copy')
+  assert.throws(() => keeper.restore(0), /before this app had any data/)
+  assert.equal(storage.getItem('ledger-v1'), diary('live'), 'a refused restore changes nothing')
+
+  keeper.restore(1)
+  assert.equal(storage.getItem('ledger-v1'), diary('old'))
+})
+
+test('a keeper describes each copy for the Restore list', () => {
+  const storage = new FakeStorage({ seed: { 'ledger-v1': diary('a') } })
+  const keeper = createSnapshotKeeper({
+    appId: 'ledger',
+    storage,
+    now: () => 1_000,
+    describe: (data) => (data['ledger-v1'].includes('"a"') ? '1 entry' : 'empty'),
+    warn: (data) => ('ledger-pin' in data ? '' : 'no lock'),
+  })
+
+  keeper.snapshot()
+  const [entry] = keeper.list()
+  assert.equal(entry.summary, '1 entry')
+  assert.equal(entry.warning, 'no lock')
+})

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { decryptJson, encryptJson, type FinanceData } from '../../domain/vault.ts'
 import { financeSnapshots } from '../../domain/snapshots.ts'
 
-const when = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const when = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'medium' })
 const size = (bytes: number) => (bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`)
 
 export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock, onRestore }: {
@@ -45,12 +45,11 @@ export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock
     } catch { setBackupStatus('Could not create the encrypted backup on this device.') }
   }
 
-  function restoreSnapshot(index: number) {
-    const entry = financeSnapshots.list()[index]
-    if (!entry) { setBackupStatus('That snapshot is no longer on this device.'); return }
-    if (!window.confirm(`Restore the vault from ${when(entry.at)}? What is stored now is kept as a snapshot first.`)) return
+  function restoreSnapshot(entry: { at: number; index: number; warning?: string }) {
+    const warning = pinEnabled && entry.warning ? ` ${entry.warning}, so restoring it removes the app lock and stores the data unencrypted.` : ''
+    if (!window.confirm(`Restore the vault from ${when(entry.at)}?${warning} What is stored now is kept as a snapshot first.`)) return
     try {
-      financeSnapshots.restore(index)
+      financeSnapshots.restore(entry.index)
       setSnapshots(financeSnapshots.list())
       notify('Snapshot restored; reopening the vault')
       window.setTimeout(() => window.location.reload(), 600)
@@ -78,8 +77,8 @@ export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock
       <p className="security-help">Before the vault is rewritten, the version already on this device is copied here, up to five, for as long as there is room to spare. Snapshots stay on this device; export a backup file for a copy elsewhere.</p>
       {snapshots.length === 0
         ? <p className="security-help">No snapshots yet. One is kept just before your next change.</p>
-        : <ul className="snapshot-list">{snapshots.map((entry, index) => (
-            <li key={entry.at}><span>{when(entry.at)} · {size(entry.bytes)}</span><button type="button" className="secondary" onClick={() => restoreSnapshot(index)}>Restore</button></li>
+        : <ul className="snapshot-list">{snapshots.map(entry => (
+            <li key={entry.index}><span>{when(entry.at)} · {size(entry.bytes)}{entry.summary ? ` · ${entry.summary}` : ''}</span><button type="button" className="secondary" onClick={() => restoreSnapshot(entry)}>Restore</button></li>
           ))}</ul>}
     </section>
   </div>

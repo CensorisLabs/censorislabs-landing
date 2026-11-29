@@ -49,9 +49,19 @@ export function createVault({
   reserve = Math.max(DEFAULT_RESERVE_CHARS, Math.round(quota * 0.1)),
   maxBytes = Math.max(200_000, Math.round((quota - reserve) * 0.5)),
   now = () => Date.now(),
+  hasData,
+  describe,
+  warn,
 } = {}) {
   if (!appId) throw new Error('createVault needs an appId')
   const indexKey = `${VAULT_PREFIX}${appId}:snapshots`
+
+  /**
+   * A state is only worth copying when the app has data in it. An app that has
+   * written nothing but its theme, or whose vault does not exist yet, would
+   * otherwise leave a Restore row whose only effect is to clear the app.
+   */
+  const carriesData = (data) => typeof hasData !== 'function' || hasData(data)
 
   const available = (() => {
     if (!storage) return false
@@ -169,7 +179,7 @@ export function createVault({
     try {
       const data = capture()
       const keys = Object.keys(data)
-      if (keys.length === 0) return null
+      if (keys.length === 0 || !carriesData(data)) return null
       const serialized = JSON.stringify(data)
       const hash = fingerprint(serialized)
       const existing = readIndex()
@@ -187,7 +197,19 @@ export function createVault({
 
   /** Snapshot metadata only; the payload never leaves this module. */
   function snapshots() {
-    return readIndex().map((entry) => ({ at: entry.at, bytes: entry.bytes, keys: entry.keys }))
+    // Copies that predate the app's data are left out: they have nothing to put
+    // back. Each kept copy reports its ring position, which is what restore()
+    // takes, so a Restore button still targets the copy it was drawn from.
+    return readIndex().flatMap((entry, index) => carriesData(entry.data)
+      ? [{
+          at: entry.at,
+          bytes: entry.bytes,
+          keys: entry.keys,
+          index,
+          summary: typeof describe === 'function' ? describe(entry.data) : '',
+          warning: typeof warn === 'function' ? warn(entry.data) || '' : '',
+        }]
+      : [])
   }
 
   function apply(data) {
@@ -229,6 +251,7 @@ export function createVault({
   function restore(index) {
     const entry = readIndex()[index]
     if (!entry) throw new Error('That snapshot is no longer on this device.')
+    if (!carriesData(entry.data)) throw new Error('That copy was made before this app had any data, so there is nothing to put back.')
     keepCurrent()
     apply(entry.data)
     return { keys: Object.keys(entry.data).length, at: entry.at }
@@ -285,8 +308,10 @@ export function createSnapshotKeeper({ gap = 60_000, now = () => Date.now(), ...
   function snapshot({ force = false } = {}) {
     const at = now()
     if (!force && lastAt && at - lastAt < gap) return null
-    lastAt = at
-    return vault.snapshot()
+    const kept = vault.snapshot()
+    // A copy that was refused (nothing to keep, or no room) must not start the gap.
+    if (kept) lastAt = at
+    return kept
   }
 
   return { vault, snapshot, list: () => vault.snapshots(), restore: (index) => vault.restore(index) }

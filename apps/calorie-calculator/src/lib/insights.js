@@ -128,7 +128,8 @@ export function buildInsights(profile = getProfile()) {
 
   // ---- body ----
   add('Body', 'weight-trend', 'Weight trend', weights.length ? kg(trend) : '—', 'Per week over the last 14 days', weights.length && trend < 0 === (profile.goal === 'lose') ? 'good' : weights.length ? 'amber' : '')
-  add('Body', 'weight-30', 'Weight change (30 days)', weights.length ? kg(weightChange(profile, 30)) : '—', 'From your weight log', '')
+  const change30 = weightChange(profile, 30)
+  add('Body', 'weight-30', 'Weight change (30 days)', change30 == null ? '—' : kg(change30), change30 == null ? 'No weigh-in in the last 30 days' : 'From your weight log', '')
   add('Body', 'goal', 'Goal progress', `${nf(goalProgress(profile))}%`, `Start ${kg(profile.startWeightKg)} → now ${kg(profile.weightKg)} · goal ${kg(profile.goalWeightKg)}`, '')
   const projection = goalProjection(profile)
   add('Body', 'projection', 'Projected goal date', projection?.date ? prettyDate(projection.date, { day: 'numeric', month: 'short', year: 'numeric' }) : '—', projection?.weeks ? `${nf(projection.weeks, 1)} weeks at the current rate` : 'Log weight to project', '')

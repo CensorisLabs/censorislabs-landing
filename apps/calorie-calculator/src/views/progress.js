@@ -5,6 +5,7 @@ import {
   update,
   addDays,
   todayKey,
+  dateKey,
   prettyDate,
   dateSeries,
   profileStats,
@@ -85,7 +86,7 @@ function weightTab(profile) {
   return `<div class="kc-progress-weight">
     <section class="kc-card kc-weight-hero">
       <div class="kc-weight-hero__main">
-        <div><p class="kc-eyebrow">CURRENT WEIGHT</p><h2>${formatWeight(current, state.settings.units)}</h2><p>${changeAll === 0 ? 'No change since you started' : `${changeAll > 0 ? '+' : ''}${changeAll} kg since you started`} · ${change30 === 0 ? 'steady over 30 days' : `${change30 > 0 ? '+' : ''}${change30} kg in 30 days`}</p></div>
+        <div><p class="kc-eyebrow">CURRENT WEIGHT</p><h2>${formatWeight(current, state.settings.units)}</h2><p>${changeAll === 0 ? 'No change since you started' : `${changeAll > 0 ? '+' : ''}${changeAll} kg since you started`} · ${change30 == null ? 'no weigh-in in 30 days' : change30 === 0 ? 'steady over 30 days' : `${change30 > 0 ? '+' : ''}${change30} kg in 30 days`}</p></div>
         <div class="kc-weight-hero__actions"><button type="button" class="kc-btn" data-action="progress:weight">${icon('scale')} Log weight</button><button type="button" class="kc-btn kc-btn--ghost" data-action="progress:measure">${icon('edit')} Measurements</button></div>
       </div>
       <div class="kc-goal-line"><span>Start ${formatWeight(profile.startWeightKg, state.settings.units)}</span><div class="kc-goal-track"><i style="width:${progress}%"></i></div><span>Goal ${formatWeight(profile.goalWeightKg, state.settings.units)}</span></div>
@@ -255,7 +256,7 @@ function achievementsTab(profile) {
     </section>
     <div class="kc-badge-grid">${ACHIEVEMENTS.map(item => {
       const when = profile.achievements[item.id]
-      return `<div class="kc-badge ${when ? 'is-unlocked' : ''}"><span class="kc-badge__icon">${icon(item.icon)}</span><div><b>${esc(item.name)}</b><small>${esc(item.desc)}</small><em>${when ? `Unlocked ${prettyDate(new Date(when).toISOString().slice(0, 10))}` : 'Locked'}</em></div></div>`
+      return `<div class="kc-badge ${when ? 'is-unlocked' : ''}"><span class="kc-badge__icon">${icon(item.icon)}</span><div><b>${esc(item.name)}</b><small>${esc(item.desc)}</small><em>${when ? `Unlocked ${prettyDate(dateKey(new Date(when)))}` : 'Locked'}</em></div></div>`
     }).join('')}</div>
     <section class="kc-card">
       <div class="kc-card__head"><div><p class="kc-eyebrow">AT A GLANCE</p><h3>Your tracking footprint</h3><p>Everything here is calculated from local entries.</p></div></div>

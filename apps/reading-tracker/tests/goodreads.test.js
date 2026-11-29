@@ -30,3 +30,14 @@ test('Goodreads shelves map to reading states', () => {
 test('a file without a Title column is rejected', () => {
   assert.throws(() => parseGoodreads('Author,Pages\nSomeone,100\n'), /no Title column/)
 })
+
+test('a date read written out in words keeps its calendar day', () => {
+  const csv = [
+    'Title,Author,Number of Pages,My Rating,Exclusive Shelf,ISBN,ISBN13,Date Read,Original Publication Year',
+    'Dune,Frank Herbert,412,5,read,,,"Jan 5, 2024",1965',
+  ].join('\n')
+  const { books } = parseGoodreads(csv)
+  // new Date('Jan 5, 2024') is local midnight, so an ISO conversion would land on
+  // 4 January for anyone east of Greenwich.
+  assert.equal(books[0].finishedAt, '2024-01-05')
+})

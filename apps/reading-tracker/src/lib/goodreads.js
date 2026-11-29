@@ -54,6 +54,9 @@ export function parseGoodreads(text) {
     const dateRead = String(row[dateAt] || '').trim()
     const slashDate = dateRead.match(/^([0-9]{4})[/-]([0-9]{1,2})[/-]([0-9]{1,2})$/)
     const parsedDate = !slashDate && dateRead ? new Date(dateRead) : null
+    // new Date('5 Jan 2024') is local midnight; converting it to ISO gives the
+    // previous day anywhere east of Greenwich, so read the calendar fields back.
+    const localDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
     books.push({
       title,
       author: String(row[authorAt] || '').trim(),
@@ -63,7 +66,7 @@ export function parseGoodreads(text) {
       rating,
       isbn: rawIsbn13 || rawIsbn,
       published: String(row[yearAt] || '').trim(),
-      finishedAt: slashDate ? `${slashDate[1]}-${slashDate[2].padStart(2, '0')}-${slashDate[3].padStart(2, '0')}` : parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString().slice(0, 10) : '',
+      finishedAt: slashDate ? `${slashDate[1]}-${slashDate[2].padStart(2, '0')}-${slashDate[3].padStart(2, '0')}` : parsedDate && !Number.isNaN(parsedDate.getTime()) ? localDate(parsedDate) : '',
     })
   }
   return { books, skipped }

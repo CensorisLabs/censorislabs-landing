@@ -8,6 +8,7 @@ import {
   storageBytes,
   profileStats,
   todayKey,
+  dateKey,
   prettyDate,
   relativeDate,
   MEALS,
@@ -213,7 +214,7 @@ export function renderMore(root) {
   const stats = profileStats(profile.id)
   const tab = TABS.some(item => item.id === ui.moreTab) ? ui.moreTab : 'profile'
   root.innerHTML = `<div class="kc-view kc-more">
-    <div class="kc-page-head"><div><p class="kc-eyebrow">KCAL · CENSORISLABS</p><h1>${TAB_TITLES[tab]}</h1><p>${esc(profile.name)} · local-only tracking since ${esc(prettyDate(new Date(profile.createdAt).toISOString().slice(0, 10)))}</p></div><div class="kc-page-actions"><span class="kc-pill">${icon('lock')} Private by design</span></div></div>
+    <div class="kc-page-head"><div><p class="kc-eyebrow">KCAL · CENSORISLABS</p><h1>${TAB_TITLES[tab]}</h1><p>${esc(profile.name)} · local-only tracking since ${esc(prettyDate(dateKey(new Date(profile.createdAt))))}</p></div><div class="kc-page-actions"><span class="kc-pill">${icon('lock')} Private by design</span></div></div>
     <div class="kc-tabbar">${TABS.map(item => `<button type="button" class="kc-tab ${tab === item.id ? 'is-active' : ''}" data-action="more:tab" data-tab="${item.id}">${item.label}</button>`).join('')}</div>
     ${tab === 'profile' ? profileTab(profile, stats) : tab === 'preferences' ? preferencesTab(profile) : tab === 'data' ? dataTab(profile, stats) : tab === 'guide' ? guideTab(profile, stats) : '<div id="more-panel"></div>'}
   </div>`

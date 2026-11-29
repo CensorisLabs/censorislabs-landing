@@ -37,7 +37,9 @@ export function booksCSV(state) {
     { label: 'Loan status', get: (b) => b.loan?.status || '' },
     { label: 'Loan person', get: (b) => b.loan?.person || '' },
     { label: 'Loan due', get: (b) => b.loan?.dueDate || '' },
-    { label: 'Tags', get: (b) => b.tags.join('; ') },
+    // Imported and restored books can arrive without every optional collection;
+    // one missing array must not take the whole export down.
+    { label: 'Tags', get: (b) => (b.tags || []).join('; ') },
     { label: 'Favourite', get: (b) => (b.favorite ? 'yes' : 'no') },
     { label: 'Rating (1-5)', get: (b) => (b.rating || '') },
     { label: 'Review', key: 'review' },
@@ -45,7 +47,7 @@ export function booksCSV(state) {
     { label: 'Finished', key: 'finishedAt' },
     { label: 'Plan difficulty', get: (b) => b.plan?.difficulty || '' },
     { label: 'Plan start', get: (b) => b.plan?.startDate || '' },
-    { label: 'Plan last day', get: (b) => b.plan?.days.at(-1)?.date || '' },
+    { label: 'Plan last day', get: (b) => (b.plan?.days || []).at(-1)?.date || '' },
   ], state.books)
 }
 

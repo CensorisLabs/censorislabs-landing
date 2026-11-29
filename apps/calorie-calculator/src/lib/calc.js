@@ -245,14 +245,21 @@ export function goalProgress(profile) {
   return round(clamp((start - current) / (start - goal) * 100, 0, 100), 0)
 }
 
-export function weightChange(profile, days = 30) {
+const localDayKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+/** Change since the first weigh-in inside the window. Returns null when the
+ *  window holds no weigh-in: without a measurement there is no change to read
+ *  off the log, and reaching back to a months-old figure would present it as a
+ *  30-day movement it never was. */
+export function weightChange(profile, days = 30, today = new Date()) {
   const weights = [...profile.weights].sort((a, b) => a.date.localeCompare(b.date))
-  if (!weights.length) return 0
-  const cutoff = new Date()
+  if (!weights.length) return null
+  const cutoff = new Date(today)
   cutoff.setDate(cutoff.getDate() - days)
-  const startKeyValue = cutoff.toISOString().slice(0, 10)
-  const baseline = weights.find(item => item.date >= startKeyValue) || weights[0]
-  return round(Number(profile.weightKg) - baseline.kg, 1)
+  const startKey = localDayKey(cutoff)
+  const window = weights.filter(item => item.date >= startKey)
+  if (!window.length) return null
+  return round(Number(profile.weightKg) - window[0].kg, 1)
 }
 
 export function dayTotals(profile, day) {

@@ -1,4 +1,5 @@
 import { DEFAULT_PLANNING, readPlanningState, type PlanningState } from './planning.ts'
+import { financeSnapshots } from './snapshots.ts'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -96,6 +97,8 @@ export function saveFinanceData(data: FinanceData, secret = ''): Promise<void> {
   const write = saveQueue.then(async () => {
     const normalized = { ...data, planning: readPlanningState(data.planning) }
     const serialized = secret ? await encryptJson(normalized, secret) : JSON.stringify(normalized)
+    // Keep what this write replaces, so a bad save is undoable from Security.
+    financeSnapshots.snapshot()
     localStorage.setItem(FINANCE_VAULT_KEY, serialized)
     localStorage.removeItem('arthasetu-tx')
     localStorage.removeItem('arthasetu-accounts')

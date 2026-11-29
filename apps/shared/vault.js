@@ -270,3 +270,24 @@ export function createVault({
 
   return { appId, available, capture, snapshot, snapshots, restore, exportBackup, exportText, importText }
 }
+
+/**
+ * Automatic snapshots for an app that changes often: at most one copy per
+ * `gap`, taken just before a write replaces the stored state, plus `force` for
+ * moments that deserve an exact copy (a restore). It shares createVault's ring,
+ * quota behaviour and restore path, so an app can add the protection without
+ * reimplementing any of it.
+ */
+export function createSnapshotKeeper({ gap = 60_000, now = () => Date.now(), ...options } = {}) {
+  const vault = createVault({ ...options, now })
+  let lastAt = 0
+
+  function snapshot({ force = false } = {}) {
+    const at = now()
+    if (!force && lastAt && at - lastAt < gap) return null
+    lastAt = at
+    return vault.snapshot()
+  }
+
+  return { vault, snapshot, list: () => vault.snapshots(), restore: (index) => vault.restore(index) }
+}

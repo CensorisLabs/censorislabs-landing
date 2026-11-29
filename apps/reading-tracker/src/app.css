@@ -185,3 +185,7 @@ html,html[data-accent],html[data-accent="plum"],html[data-accent="ember"],html[d
 .buddy-speech>span{color:#5b544a}
 .buddy-art img,.buddy-art>span,.buddy-character img,.buddy-character>span,.empty-state>span,.empty-inline>span{filter:grayscale(1);opacity:.9}
 .buddy-art,.buddy-character,.empty-state>span,.empty-inline>span{filter:grayscale(1)}
+.snapshot-block{margin-top:16px}
+.snapshot-rows{display:grid;gap:6px;margin:9px 0 0;padding:0;list-style:none}
+.snapshot-rows li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid var(--line-soft);border-radius:9px;color:var(--muted);font-size:10px}
+.snapshot-rows .button{min-height:30px;padding:5px 10px;font-size:10px}

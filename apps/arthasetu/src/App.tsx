@@ -16,6 +16,7 @@ import type { TransactionDraft } from './domain/reconciliation.ts'
 import { createImportBatch, removeImportBatch } from './domain/import-batch.ts'
 import { hashPin, PIN_KEY, readFinanceData, readFinanceDataSync, saveFinanceData, verifyPin, type FinanceData } from './domain/vault.ts'
 import { DEFAULT_PLANNING, readPlanningState, type PlanningState } from './domain/planning.ts'
+import { financeSnapshots } from './domain/snapshots.ts'
 
 type Page = 'Overview' | 'Transactions' | 'Statements' | 'Budgets' | 'Investments' | 'Financial health' | 'Tax planner' | 'Analytics & FIRE' | 'Debt planner' | 'Scenarios' | 'Security' | 'What it does'
 type Tx = { id: number; merchant: string; category: string; date: string; amount: number; type: 'income' | 'expense'; account: string; recurring?: 'monthly'; recurrenceOf?: number; splits?: Array<{ category: string; amount: number }> }
@@ -112,6 +113,8 @@ export default function App() {
 
   function restoreFinanceData(data: FinanceData) {
     if (!data.transactions.every(isTransaction) || !data.accounts.every(isAccount) || !data.mandates.every(isMandate)) { notify('Backup contains unsupported or invalid finance data'); return }
+    // An exact copy first: if the chosen file turns out to be the wrong one, this restores.
+    financeSnapshots.snapshot({ force: true })
     const migrated = migrateLedgerTransactions(data.transactions)
     setTx(materializeRecurring(migrated.transactions)); setTransferMigrationCount(migrated.retagged); setAccounts(data.accounts as Account[]); setMandates(data.mandates as Mandate[]); setPlanning(readPlanningState(data.planning))
   }

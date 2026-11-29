@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { decryptJson, encryptJson, type FinanceData } from '../../domain/vault.ts'
+import { financeSnapshots } from '../../domain/snapshots.ts'
+
+const when = (ms: number) => new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const size = (bytes: number) => (bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`)
 
 export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock, onRestore }: {
   vaultData: FinanceData
@@ -15,6 +19,7 @@ export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock
   const [confirm, setConfirm] = useState('')
   const [secret, setSecret] = useState('')
   const [backupStatus, setBackupStatus] = useState('')
+  const [snapshots, setSnapshots] = useState(() => financeSnapshots.list())
   const [error, setError] = useState('')
 
   async function savePin(event: FormEvent<HTMLFormElement>) {
@@ -40,6 +45,18 @@ export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock
     } catch { setBackupStatus('Could not create the encrypted backup on this device.') }
   }
 
+  function restoreSnapshot(index: number) {
+    const entry = financeSnapshots.list()[index]
+    if (!entry) { setBackupStatus('That snapshot is no longer on this device.'); return }
+    if (!window.confirm(`Restore the vault from ${when(entry.at)}? What is stored now is kept as a snapshot first.`)) return
+    try {
+      financeSnapshots.restore(index)
+      setSnapshots(financeSnapshots.list())
+      notify('Snapshot restored; reopening the vault')
+      window.setTimeout(() => window.location.reload(), 600)
+    } catch (error) { setBackupStatus((error as Error).message || 'Could not restore that snapshot.') }
+  }
+
   async function readBackup(file: File) {
     try {
       const data = await decryptJson<FinanceData & { exportedAt?: string }>(await file.text(), secret)
@@ -55,5 +72,15 @@ export function SecurityPage({ vaultData, notify, onSetPin, onDisablePin, onLock
       <form className="tax-form" onSubmit={savePin}><div className="eyebrow">APP LOCK · PIN FALLBACK</div><h3>{pinEnabled ? 'Change your PIN' : 'Set a PIN'}</h3>{pinEnabled && <label>Current PIN<input type="password" inputMode="numeric" maxLength={8} value={currentPin} onChange={event => setCurrentPin(event.target.value.replace(/\D/g, ''))} autoComplete="current-password" /></label>}<label>New 6–8 digit PIN<input type="password" inputMode="numeric" minLength={6} maxLength={8} value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, ''))} autoComplete="new-password" /></label><label>Confirm PIN<input type="password" inputMode="numeric" minLength={6} maxLength={8} value={confirm} onChange={event => setConfirm(event.target.value.replace(/\D/g, ''))} autoComplete="new-password" /></label><div className="modal-actions"><button className="add-button">{pinEnabled ? 'Update PIN' : 'Enable app lock'}</button>{pinEnabled && <button type="button" className="secondary" onClick={disablePin}>Disable lock</button>}</div>{error && <p className="error" role="status">{error}</p>}<small className="security-help">New PINs require 6–8 digits; older 4 digit PINs still unlock and can be upgraded here. The vault uses salted PBKDF2 and AES-GCM. Native biometric key protection requires an installed platform authenticator.</small></form>
       <><div className="tax-form"><div className="eyebrow">AES-GCM BACKUPS</div><h3>Password-protected transfer</h3><label>Backup password<input type="password" value={secret} onChange={event => setSecret(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" /></label><div className="modal-actions"><button className="add-button" onClick={makeBackup}>Export encrypted backup</button><label className="secondary file-picker">Restore<input type="file" accept="application/json" hidden onChange={event => { const file = event.target.files?.[0]; if (file) void readBackup(file); event.currentTarget.value = '' }} /></label></div>{backupStatus && <p className="security-help" role="status">{backupStatus}</p>}</div></>
     </div>
+    <section className="tax-form">
+      <div className="eyebrow">ON-DEVICE SNAPSHOTS</div>
+      <h3>Undo a bad save</h3>
+      <p className="security-help">Before the vault is rewritten, the version already on this device is copied here, up to five, for as long as there is room to spare. Snapshots stay on this device; export a backup file for a copy elsewhere.</p>
+      {snapshots.length === 0
+        ? <p className="security-help">No snapshots yet. One is kept just before your next change.</p>
+        : <ul className="snapshot-list">{snapshots.map((entry, index) => (
+            <li key={entry.at}><span>{when(entry.at)} · {size(entry.bytes)}</span><button type="button" className="secondary" onClick={() => restoreSnapshot(index)}>Restore</button></li>
+          ))}</ul>}
+    </section>
   </div>
 }

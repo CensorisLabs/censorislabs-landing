@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createVault, VAULT_PREFIX } from './vault.js'
+import { createVault, createSnapshotKeeper, VAULT_PREFIX } from './vault.js'
 
 /** A localStorage stand-in that can refuse writes the way a full device does. */
 class FakeStorage {
@@ -174,4 +174,36 @@ test('a crowded device drops its own snapshots before refusing a restore', () =>
   assert.equal(storage.getItem('diary-v1'), diary('y'.repeat(3_000)))
   assert.ok(vault.snapshots().length < before, 'old copies made way')
   assert.ok(used(storage) <= limit)
+})
+
+test('a keeper writes at most one automatic snapshot per gap', () => {
+  const storage = new FakeStorage({ seed: { 'diary-v1': diary('a') } })
+  let clock = 1_000
+  const keeper = createSnapshotKeeper({ appId: 'diary', storage, gap: 60_000, now: () => clock })
+
+  keeper.snapshot()
+  storage.setItem('diary-v1', diary('b'))
+  clock += 30_000
+  assert.equal(keeper.snapshot(), null, 'a change inside the gap keeps the ring as it is')
+  assert.equal(keeper.list().length, 1)
+
+  clock += 30_000
+  keeper.snapshot()
+  assert.equal(keeper.list().length, 2)
+})
+
+test('a forced snapshot ignores the gap, so a restore can keep what it replaces', () => {
+  const storage = new FakeStorage({ seed: { 'diary-v1': diary('before') } })
+  let clock = 5_000
+  const keeper = createSnapshotKeeper({ appId: 'diary', storage, now: () => clock })
+
+  keeper.snapshot()
+  storage.setItem('diary-v1', diary('after'))
+  clock += 1_000
+  keeper.snapshot({ force: true })
+  assert.equal(keeper.list().length, 2)
+
+  // Newest first: the forced copy of "after" is 0, the earlier good state is 1.
+  keeper.restore(1)
+  assert.equal(storage.getItem('diary-v1'), diary('before'))
 })

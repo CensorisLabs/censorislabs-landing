@@ -5,6 +5,7 @@ import { booksCSV, notesCSV, quotesCSV, sessionsCSV } from './lib/csv.js'
 import { plainBackup, encryptBackup, decryptBackup, readBackupText } from './lib/crypto.js'
 import { finishForecast, isValidIsbn, markdownArchive, plansToICS, rateFlashcard, recommendBook, weeklyDigest } from './lib/extended.js'
 import { parseGoodreads } from './lib/goodreads.js'
+import { createSnapshotKeeper } from '../../shared/vault.js'
 
 const STORE_KEY = 'censorislabs-reading-tracker-v1'
 const LEGACY_KEY = 'reading-tracker-state'
@@ -104,6 +105,8 @@ export function startReadingTracker(root) {
   if (!root) return
   const loaded = loadState()
   const state = loaded.state
+  // Rotating copies of the library as it was before a save replaces it.
+  const snapshots = createSnapshotKeeper({ appId: 'reading-tracker' })
   let recovery = loaded.recovery
   let storageError = false
   let view = 'home', month = (() => { const d = new Date(); return { year: d.getFullYear(), month: d.getMonth() } })()
@@ -123,6 +126,8 @@ export function startReadingTracker(root) {
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) localStorage.setItem(BACKUP_KEY, previous)
         } catch { /* keep the existing backup */ }
       }
+      // Keep the state this write is about to replace, so a bad save stays undoable.
+      snapshots.snapshot()
       localStorage.setItem(STORE_KEY, serialized)
       storageError = false
     } catch {
@@ -288,7 +293,7 @@ export function startReadingTracker(root) {
 
   function settingsPage() {
     return `<section class="page-intro"><div><p class="eyebrow">YOUR OWN PACE, YOUR OWN PLACE</p><h2>Settings & backups</h2><p class="muted">Personal preferences and ways to keep your reading safe.</p></div></section><div class="settings-grid"><section class="panel"><p class="eyebrow">GENTLE GOALS</p><h3>Set a pace that fits</h3><div class="field-grid"><label class="field"><span>Weekly reading time (minutes)</span><input id="weekly-goal" type="number" min="0" max="10080" value="${clamp(state.weeklyGoal,0,10080)}"></label><label class="field"><span>Books to finish this year</span><input id="yearly-goal" type="number" min="0" max="500" value="${clamp(state.yearlyGoal,0,500)}"></label></div><label class="field"><span>Pages to read this year</span><input id="yearly-page-goal" type="number" min="0" max="1000000" value="${clamp(state.yearlyPageGoal||3650,0,1000000)}"></label><p class="eyebrow settings-subhead">A PERSONAL SPRINT</p><div class="field-grid"><label class="field"><span>Challenge name</span><input id="challenge-name" maxlength="60" value="${esc(state.challenge?.name||'')}" placeholder="Weekend reading sprint"></label><label class="field"><span>Measure</span><select id="challenge-metric"><option value="pages" ${state.challenge?.metric==='pages'?'selected':''}>Pages</option><option value="minutes" ${state.challenge?.metric==='minutes'?'selected':''}>Minutes</option></select></label></div><div class="field-grid"><label class="field"><span>Target</span><input id="challenge-target" type="number" min="1" max="100000" value="${esc(state.challenge?.target||'')}" placeholder="300"></label><label class="field"><span>Finish by</span><input id="challenge-end" type="date" value="${esc(state.challenge?.endDate||'')}" min="${today()}"></label></div><p class="muted small">Leave the challenge name blank to clear your current sprint. Targets update from sessions you log.</p><p class="eyebrow settings-subhead">PLAN DAYS</p><p class="muted small">Choose the days you usually like to read. You can still read any day.</p><div class="weekday-picker">${DAYS.map((d,i)=>`<label><input type="checkbox" data-read-day="${(i+1)%7}" ${state.readingDays.includes((i+1)%7)?'checked':''}><span>${d}</span></label>`).join('')}</div><hr class="divider"><label class="field"><span>Optional reading reminder</span><input id="reminder-time" type="time" value="${esc(state.reminderTime||'')}"></label><p class="muted small">Reminders appear only while the app is open. The app does not run a background alarm when closed. Notification permission is requested when you save a time.</p><div class="button-row"><button class="button button--primary" data-action="save-settings">Save preferences</button><button class="button button--soft" data-action="accent">Change accent</button></div></section>
-    <section class="panel"><p class="eyebrow">YOUR DATA STAYS YOURS</p><h3>Back up your shelves</h3><p class="muted">Reading Tracker saves to this device’s app storage. It doesn’t sync to an account or cloud. Local storage is not encrypted by default. Make an encrypted backup if you want to protect your export file.</p><div class="backup-actions"><button class="button button--soft" data-action="backup-plain">Download JSON backup</button><button class="button button--primary" data-action="backup-encrypted">Download encrypted backup</button></div>${readStored(CORRUPT_KEY)?'<button class="text-link" data-action="download-recovery">Download preserved damaged data</button>':''}<label class="field"><span>Restore from JSON backup</span><input id="restore-file" type="file" accept="application/json,.json"></label><label class="field"><span>Backup passphrase, if encrypted</span><input id="restore-pass" type="password" autocomplete="current-password" placeholder="Leave blank for an unencrypted backup"></label><button class="button button--soft" data-action="restore-backup" ${importingFile?'':'disabled'}>Restore selected backup</button><hr class="divider"><p class="eyebrow">OPEN IN A SPREADSHEET</p><div class="button-row export-row"><button class="button button--quiet" data-action="csv-books">Books CSV</button><button class="button button--quiet" data-action="csv-sessions">Sessions CSV</button><button class="button button--quiet" data-action="csv-notes">Notes CSV</button><button class="button button--quiet" data-action="csv-quotes">Highlights CSV</button></div><p class="muted small">CSV files aren’t encrypted. Choose where you save and share them.</p></section></div><section class="panel privacy-card"><div class="privacy-mark">◈</div><div><h3>Private by default</h3><p class="muted">Your library, session history, buddy, goals, notes, and highlights are stored on this device. Searching for book details is optional and only sends the title when you press “Find book details.” No account, analytics, ads, or cloud backup.</p></div></section>`
+    <section class="panel"><p class="eyebrow">YOUR DATA STAYS YOURS</p><h3>Back up your shelves</h3><p class="muted">Reading Tracker saves to this device’s app storage. It doesn’t sync to an account or cloud. Local storage is not encrypted by default. Make an encrypted backup if you want to protect your export file.</p><div class="backup-actions"><button class="button button--soft" data-action="backup-plain">Download JSON backup</button><button class="button button--primary" data-action="backup-encrypted">Download encrypted backup</button></div>${readStored(CORRUPT_KEY)?'<button class="text-link" data-action="download-recovery">Download preserved damaged data</button>':''}<label class="field"><span>Restore from JSON backup</span><input id="restore-file" type="file" accept="application/json,.json"></label><label class="field"><span>Backup passphrase, if encrypted</span><input id="restore-pass" type="password" autocomplete="current-password" placeholder="Leave blank for an unencrypted backup"></label><button class="button button--soft" data-action="restore-backup" ${importingFile?'':'disabled'}>Restore selected backup</button><div class="snapshot-block"><p class="eyebrow">AUTOMATIC SNAPSHOTS</p><p class="muted small">Before a change overwrites your library, a copy of what was there is kept on this device, up to five, for as long as there is room to spare. Snapshots are not files: download a backup when you want a copy off this device.</p>${snapshotRows()}</div><hr class="divider"><p class="eyebrow">OPEN IN A SPREADSHEET</p><div class="button-row export-row"><button class="button button--quiet" data-action="csv-books">Books CSV</button><button class="button button--quiet" data-action="csv-sessions">Sessions CSV</button><button class="button button--quiet" data-action="csv-notes">Notes CSV</button><button class="button button--quiet" data-action="csv-quotes">Highlights CSV</button></div><p class="muted small">CSV files aren’t encrypted. Choose where you save and share them.</p></section></div><section class="panel privacy-card"><div class="privacy-mark">◈</div><div><h3>Private by default</h3><p class="muted">Your library, session history, buddy, goals, notes, and highlights are stored on this device. Searching for book details is optional and only sends the title when you press “Find book details.” No account, analytics, ads, or cloud backup.</p></div></section>`
   }
 
   function toolkitPage() {
@@ -316,6 +321,13 @@ export function startReadingTracker(root) {
     </div>`
   }
 
+  const snapshotWhen = at => new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const snapshotSize = bytes => bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`
+  const snapshotRows = () => {
+    const entries = snapshots.list()
+    if (!entries.length) return '<p class="muted small">No snapshots yet. One is kept just before your first change, then at most once a minute.</p>'
+    return `<ul class="snapshot-rows">${entries.map((entry, index) => `<li><span>${snapshotWhen(entry.at)} · ${snapshotSize(entry.bytes)}</span><button class="button button--quiet" data-action="restore-snapshot" data-index="${index}">Restore</button></li>`).join('')}</ul>`
+  }
   function render() {
     document.documentElement.dataset.theme = 'obsidian'
     document.documentElement.dataset.accent = state.accent || 'amber'
@@ -562,6 +574,13 @@ export function startReadingTracker(root) {
     if(action==='backup-plain'){await download(`reading-tracker-backup-${today()}.json`,JSON.stringify(plainBackup(state),null,2),'application/json');toast('Backup saved. The plain backup is not encrypted.');return}
     if(action==='backup-encrypted'){modal='encrypt';render();return}
     if(action==='restore-backup'){await restoreBackup();return}
+    if(action==='restore-snapshot'){
+      const index=Number(button.dataset.index),entry=snapshots.list()[index]
+      if(!entry)return toast('That snapshot is no longer on this device.')
+      if(!confirm(`Restore the snapshot from ${snapshotWhen(entry.at)}? What is on this device now is kept as a snapshot first.`))return
+      try{snapshots.restore(index);toast('Snapshot restored. Reopening…');setTimeout(()=>location.reload(),700)}catch(error){toast(error.message||'Could not restore that snapshot.')}
+      return
+    }
     if(action==='import-goodreads'){
       if(!goodreadsFile)return toast('Choose a Goodreads CSV first.')
       try{
@@ -619,7 +638,7 @@ export function startReadingTracker(root) {
   }
   async function restoreBackup() {
     if(!importingFile)return toast('Choose a JSON backup file first.')
-    try{const envelope=readBackupText(await importingFile.text());const data=envelope.encrypted?await decryptBackup(envelope,$('#restore-pass',root)?.value||''):envelope.data;if(!data||!Array.isArray(data.books)||!Array.isArray(data.sessions))throw new Error('The backup is missing its book or session list.');if(!confirm('Restore this backup? It replaces the data currently stored on this device.'))return;try{localStorage.setItem(BACKUP_KEY,JSON.stringify(state))}catch{}Object.assign(state,normalize(data));recovery=null;await persist();render();toast('Backup restored to this device.')}catch(error){toast(error.message||'Could not restore this backup.')}
+    try{const envelope=readBackupText(await importingFile.text());const data=envelope.encrypted?await decryptBackup(envelope,$('#restore-pass',root)?.value||''):envelope.data;if(!data||!Array.isArray(data.books)||!Array.isArray(data.sessions))throw new Error('The backup is missing its book or session list.');if(!confirm('Restore this backup? It replaces the data currently stored on this device. The current library is kept as a snapshot first.'))return;snapshots.snapshot({force:true});try{localStorage.setItem(BACKUP_KEY,JSON.stringify(state))}catch{}Object.assign(state,normalize(data));recovery=null;await persist();render();toast('Backup restored to this device.')}catch(error){toast(error.message||'Could not restore this backup.')}
   }
   async function lookupBook() {
     const title=$('#lookup-title',root)?.value.trim()||'', isbn=$('#book-form',root)?.elements.isbn.value.trim()||'';if(!title&&!isbn)return toast('Type a book title or scan/enter its ISBN first.');if(isbn&&!isValidIsbn(isbn))return toast('That ISBN check digit looks incorrect. Check the number on your copy.')
@@ -723,6 +742,8 @@ export function startReadingTracker(root) {
   setInterval(checkReminder,30000)
   if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{})
   window.addEventListener('focus',syncWidget)
+  // Leaving the page is the last chance to record this session without a download.
+  window.addEventListener('pagehide',()=>snapshots.snapshot({force:true}))
   window.addEventListener('beforeunload',event=>{if(!storageError)return;event.preventDefault();event.returnValue=''})
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkReminder();syncWidget()}})
 }

@@ -1,0 +1,17 @@
+{
+  "name": "ArthaSetu — private money, clearly seen",
+  "short_name": "ArthaSetu",
+  "description": "Track accounts, transactions and plans on this device alone. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12211d",
+  "theme_color": "#12211d",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

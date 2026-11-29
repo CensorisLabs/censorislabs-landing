@@ -9,6 +9,13 @@ type Release = { tag_name: string; assets: ReleaseAsset[]; body?: string; publis
 
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 
+// Every app publishes a browser edition at /<app>/, built from the same bundle
+// the desktop and Android packages use. It is the whole app in a tab: no
+// installer, no account, and it keeps working offline once loaded.
+const BROWSER_EDITIONS: Record<string, string> = Object.fromEntries(
+  PRODUCTS.map((product) => [product.id, `/${product.id}/`]),
+)
+
 function ProductCard({ product }: { product: Product }) {
   return <article className="suite-card"><div className="suite-card__top"><span className="suite-card__kind">{product.kind}</span><span className="suite-card__badge">Free · every feature included</span></div><h3>{product.name}</h3><p>{product.description}</p><a className="suite-card__link" href={`/apps/${product.id}`}>View app and downloads <span aria-hidden="true">↗</span></a></article>
 }
@@ -125,7 +132,7 @@ export default function Apps({ appId, asPage }: { appId?: string; asPage?: boole
   if (appId && selected) {
     // These apps also run in the browser, so their page offers that before the
     // installers: no download needed to try every feature.
-    const webApp = ({ 'reading-tracker': '/reading-tracker/', 'era-almanac': '/era-almanac/' } as Record<string, string>)[selected.id]
+    const webApp = BROWSER_EDITIONS[selected.id]
     const features = selected.free
     return <section className="section suite-page" aria-labelledby="suite-page-title"><div className="container">
       <a className="suite-back" href="/apps">← All apps</a>

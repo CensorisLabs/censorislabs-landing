@@ -2,9 +2,9 @@ const { app, BrowserWindow, session, shell } = require('electron')
 const path = require('node:path')
 
 // Book lookups and the OCR engine are the only things this app fetches, and
-// only when a button is pressed. Everything else stays on the device, so no
-// permission is granted beyond the camera the cover scanner asks for.
-const ALLOWED_PERMISSIONS = new Set(['media'])
+// only when a button is pressed. Everything else stays on the device, so only
+// the camera for cover scans and the optional reading reminder are granted.
+const ALLOWED_PERMISSIONS = new Set(['media', 'notifications'])
 
 function createWindow() {
   const window = new BrowserWindow({

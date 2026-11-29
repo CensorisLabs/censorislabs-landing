@@ -6,7 +6,7 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
+    "build": "vite build --base=./",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "android:build": "npm run build && node ../scripts/build-android.cjs",

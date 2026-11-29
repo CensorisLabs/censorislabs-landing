@@ -107,7 +107,9 @@ test('downloads come from the site snapshot, not the visitor\'s GitHub quota', a
   })
 
   await openAndAudit(page, '/apps/arthasetu')
-  const links = page.locator('.suite-downloads a')
+  // The browser edition offers its own button above the installers; the
+  // installers themselves are still the only links that point at GitHub.
+  const links = page.locator('.suite-download-card:not(.suite-web-edition) .suite-downloads a')
   await expect(links.first(), 'a download link is rendered').toBeVisible()
   await expect(links.first()).toHaveAttribute(
     'href',

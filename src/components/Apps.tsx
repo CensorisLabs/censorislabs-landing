@@ -141,7 +141,7 @@ export default function Apps({ appId, asPage }: { appId?: string; asPage?: boole
       <div className="suite-feature-columns suite-feature-columns--free-only">
         <article className="suite-feature-card"><p className="eyebrow">EVERYTHING IS INCLUDED</p><h2>No subscription, no account, no lockouts</h2><ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul><p className="suite-security-note">Every feature in {selected.name} is free forever. There is no Pro tier, upgrade, trial, or payment anywhere in the app.</p></article>
       </div>
-      {webApp && <div className="suite-download-card"><div><p className="eyebrow">OPEN IN YOUR BROWSER</p><h2>Use {selected.name}</h2><p>Everything runs in this browser on this device, with no account and no install.</p></div><div className="suite-downloads"><a className="btn btn--outline" href={webApp}>Open {selected.name}</a></div></div>}
+      {webApp && <div className="suite-download-card suite-web-edition"><div><p className="eyebrow">OPEN IN YOUR BROWSER</p><h2>Use {selected.name}</h2><p>Everything runs in this browser on this device, with no account and no install.</p></div><div className="suite-downloads"><a className="btn btn--outline" href={webApp}>Open {selected.name}</a></div></div>}
       <Downloads appId={selected.id} /><ReleaseNotes appId={selected.id} /><InstallWarning />
     </div></section>
   }

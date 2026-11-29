@@ -1,7 +1,7 @@
-import './shared/base.css'
+import '../../shared/base.css'
 import './components.css'
 import './app.css'
-import { mountApp } from './shared/shell.js'
+import { mountApp } from '../../shared/shell.js'
 import {
   state,
   getProfile,

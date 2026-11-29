@@ -1,13 +1,94 @@
-/* The game keeps its own world inside the frame; the chrome around it is the
-   same paper and ink as the rest of the site. */
-.frontier-page{--frontier-bar-height:var(--nav-h,76px);position:fixed;z-index:100;inset:0;overflow:hidden;background:#f7f4ee;color:#17130f;font-family:var(--sans,Inter,system-ui,sans-serif);isolation:isolate}
-.frontier-page__bar{position:absolute;z-index:2;inset:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:var(--frontier-bar-height);padding:0 clamp(18px,4vw,64px);border-bottom:1px solid rgba(23,19,15,.2);background:linear-gradient(180deg,rgba(247,244,238,.97),rgba(247,244,238,.9));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.frontier-page__brand{display:inline-flex;align-items:center;gap:11px;width:max-content;color:#17130f;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.14em}
-.frontier-page__brand>span{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:0;background:#17130f;color:#f7f4ee;font:700 15px/1 var(--mono,monospace)}
-.frontier-page__title{display:grid;gap:4px;text-align:center}.frontier-page__title strong{font-size:11px;font-weight:700;line-height:1.2;letter-spacing:.16em;color:#17130f}.frontier-page__title small{font:9px/1.3 var(--mono,monospace);letter-spacing:.12em;color:#7c7367}
-.frontier-page__exit{justify-self:end;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid rgba(23,19,15,.28);border-radius:999px;background:rgba(255,255,255,.6);color:#4f483f;text-decoration:none;font:10px/1 var(--mono,monospace);letter-spacing:.08em;transition:border-color .18s ease,color .18s ease,background .18s ease}
-.frontier-page__exit:hover{border-color:#17130f;background:#17130f;color:#f7f4ee}
-.frontier-page__exit span{color:inherit}
-.frontier-page__game{position:absolute;inset:var(--frontier-bar-height) 0 0;width:100%;height:calc(100% - var(--frontier-bar-height));border:0;background:#17130f}
-@media(max-width:600px){.frontier-page{--frontier-bar-height:64px}.frontier-page__bar{grid-template-columns:1fr auto;gap:8px;padding-inline:12px}.frontier-page__brand{gap:7px;font-size:8px}.frontier-page__brand>span{width:28px;height:28px}.frontier-page__title{display:none}.frontier-page__exit{min-height:34px;padding-inline:12px;font-size:8px}}
-@media(prefers-reduced-motion:reduce){.frontier-page__exit{transition:none}}
+.breachline-page {
+  --bar-height: var(--nav-h, 76px);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: #e8ecea;
+  background: #0c1214;
+  font-family: var(--sans, Inter, system-ui, sans-serif);
+}
+
+.breachline-page__bar {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: var(--bar-height);
+  padding: 0 clamp(18px, 4vw, 64px);
+  border-bottom: 1px solid rgba(217, 232, 224, .16);
+  background: linear-gradient(180deg, rgba(12, 18, 20, .98), rgba(12, 18, 20, .88));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.breachline-page__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  width: max-content;
+  color: #e8ecea;
+  text-decoration: none;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.breachline-page__brand > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #c1ee62;
+  color: #c1ee62;
+  font: 700 15px/1 var(--mono, ui-monospace, monospace);
+}
+
+.breachline-page__title { display: grid; gap: 4px; text-align: center; }
+.breachline-page__title strong { color: #eef2ee; font-size: 11px; font-weight: 750; line-height: 1.2; letter-spacing: .16em; }
+.breachline-page__title small { color: #9aa8a3; font: 9px/1.3 var(--mono, ui-monospace, monospace); letter-spacing: .12em; }
+
+.breachline-page__exit {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid rgba(217, 232, 224, .28);
+  border-radius: 999px;
+  color: #c8d2ce;
+  background: rgba(255, 255, 255, .025);
+  text-decoration: none;
+  font: 10px/1 var(--mono, ui-monospace, monospace);
+  letter-spacing: .08em;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+
+.breachline-page__exit:hover { border-color: #c1ee62; color: #0c1214; background: #c1ee62; }
+.breachline-page__brand:focus-visible, .breachline-page__exit:focus-visible { outline: 2px solid #c1ee62; outline-offset: 4px; }
+
+.breachline-page__game {
+  position: absolute;
+  inset: var(--bar-height) 0 0;
+  width: 100%;
+  height: calc(100% - var(--bar-height));
+  border: 0;
+  background: #080d0f;
+}
+
+@media (max-width: 600px) {
+  .breachline-page { --bar-height: 62px; }
+  .breachline-page__bar { grid-template-columns: 1fr auto; gap: 8px; padding-inline: 12px; }
+  .breachline-page__brand { gap: 7px; font-size: 8px; }
+  .breachline-page__brand > span { width: 28px; height: 28px; }
+  .breachline-page__title { display: none; }
+  .breachline-page__exit { min-height: 34px; padding-inline: 12px; font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breachline-page__exit { transition: none; }
+}

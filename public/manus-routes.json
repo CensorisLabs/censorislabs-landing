@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "CensorisLabs home" },
+    { "path": "/apps", "title": "Privacy-first apps" },
+    { "path": "/apps/:id", "title": "App details" },
+    { "path": "/puffwork", "title": "Puffwork" },
+    { "path": "/puffwork/bundle/:slug", "title": "Puffwork bundle" },
+    { "path": "/puffwork/:slug", "title": "Puffwork asset" },
+    { "path": "/reviews", "title": "Reviews and comments" },
+    { "path": "/reviews/moderation", "title": "Review moderation" },
+    { "path": "/about", "title": "About CensorisLabs" },
+    { "path": "/request", "title": "Request software" },
+    { "path": "/donate", "title": "Donate" },
+    { "path": "/atlas", "title": "World Atlas" },
+    { "path": "/game", "title": "Breachline: Last Port" }
+  ]
+}

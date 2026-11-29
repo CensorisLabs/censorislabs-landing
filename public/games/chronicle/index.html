@@ -3,26 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#263553" />
-    <script>
-      try {
-        const params = new URLSearchParams(location.search)
-        const saved = params.get('siteTheme') || localStorage.getItem('censorislabs-site-theme')
-        const theme = saved === 'imperial' ? 'obsidian' : saved === 'violet' ? 'amethyst' : saved
-        document.documentElement.dataset.siteTheme = ['obsidian', 'amethyst', 'ocean', 'ember'].includes(theme) ? theme : 'obsidian'
-      } catch {
-        document.documentElement.dataset.siteTheme = 'obsidian'
-      }
-    </script>
-    <title>Chronicle Frontier · CensorisLabs</title>
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="preload" href="./fonts/ManusCC0-Bold.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="./fonts/ManusCC0-Regular.ttf" as="font" type="font/ttf" crossorigin />
-    <script type="module" crossorigin src="./assets/index-BRVNDjIz.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CHnDp4WF.css">
+    <meta name="theme-color" content="#0a1113" />
+    <meta name="description" content="An offline sci-fi arena FPS. Hold the industrial port through eight escalating waves, equip local operator skins, and face the three-phase Warden." />
+    <title>Breachline: Last Port · CensorisLabs</title>
+    <script type="module" crossorigin src="./assets/index-CYUJzJ7t.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BeY5Uziw.css">
   </head>
   <body>
-    <canvas id="game"></canvas>
+    <canvas id="game" aria-hidden="true"></canvas>
     <div id="ui"></div>
   </body>
 </html>

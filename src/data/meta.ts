@@ -4,7 +4,7 @@
  */
 
 export const TITLES: Record<string, string> = {
-  '#/game': 'Chronicle Frontier',
+  '#/game': 'Breachline: Last Port',
   '#/atlas': 'World Atlas',
   '#/puffwork': 'Puffwork — inflatable 3D illustrations',
   '#/about': 'About me',
@@ -29,5 +29,5 @@ export const DESCRIPTIONS: Record<string, string> = {
   '#/puffwork':
     'Puffwork: soft inflatable 3D illustration packs with commercial licence options, made by CensorisLabs.',
   '#/atlas': 'The living world atlas — an interactive globe of places, conflicts and sources.',
-  '#/game': 'Chronicle Frontier, an original voxel first-person shooter playable in the browser.',
+  '#/game': 'Breachline: Last Port is an offline sci-fi browser FPS: survive eight escalating waves, face a multi-phase boss, and equip original operator skins saved on your device.',
 }

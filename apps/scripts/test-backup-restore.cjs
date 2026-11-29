@@ -202,6 +202,10 @@ async function main() {
       throw new Error('Pass --electron <electron executable> when the app has no electron dependency installed')
     }
   }
+  // The app is launched with its own working directory, and Windows resolves a
+  // relative executable against that directory, not this one.
+  electron = path.resolve(electron)
+  if (!fs.existsSync(electron)) throw new Error(`Electron is not installed at ${electron}`)
 
   const appId = JSON.parse(fs.readFileSync(path.join(appDir, 'package.json'), 'utf8')).name || path.basename(appDir)
   log(`Restoring a backup into a fresh profile: ${path.basename(appDir)}`)

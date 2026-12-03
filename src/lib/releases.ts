@@ -46,7 +46,10 @@ export async function getReleases(force = false): Promise<Release[]> {
 
   if (inflight && !force) return inflight
 
-  inflight = fetch(ENDPOINT, { headers: { Accept: 'application/vnd.github+json' } })
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 12_000)
+
+  inflight = fetch(ENDPOINT, { headers: { Accept: 'application/vnd.github+json' }, signal: controller.signal })
     .then(response => {
       if (!response.ok) throw new Error(`Release lookup returned ${response.status}`)
       return response.json() as Promise<Release[]>
@@ -62,6 +65,7 @@ export async function getReleases(force = false): Promise<Release[]> {
       return list
     })
     .finally(() => {
+      clearTimeout(timeout)
       inflight = null
     })
 

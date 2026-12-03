@@ -69,7 +69,10 @@ export default function ReleaseStatus() {
   const filteredRows = rows.filter(row => filter === 'all' || (filter === 'published' ? row.status !== 'NOT PUBLISHED' : row.status === 'NOT PUBLISHED'))
 
   const exportCsv = () => {
-    const escape = (value: string) => `"${value.replaceAll('"', '""')}"`
+    const escape = (value: string) => {
+      const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+      return `"${safe.replaceAll('"', '""')}"`
+    }
     const lines = [
       ['App', 'Windows', 'Android', 'Latest', 'Built', 'Status', 'Downloads'],
       ...rows.map(row => [row.name, row.windows, row.android, row.latest, row.built, row.status, String(row.downloads)]),
@@ -104,8 +107,8 @@ export default function ReleaseStatus() {
           </div>
         </div>
 
-        {failed && <p className="bp-status__error">{t('The release API is unreachable right now. Status is unknown; check GitHub directly.', 'रिलीज़ API अभी उपलब्ध नहीं है। स्थिति अज्ञात है; GitHub पर सीधे देखें।')}</p>}
-        {!releases && !failed && <p className="bp-status__loading">{t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>}
+        {failed && <p className="bp-status__error" role="alert">{t('The release API is unreachable right now. Status is unknown; check GitHub directly.', 'रिलीज़ API अभी उपलब्ध नहीं है। स्थिति अज्ञात है; GitHub पर सीधे देखें।')}</p>}
+        {!releases && !failed && <p className="bp-status__loading" role="status">{t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>}
 
         {releases && (
           <div className="bp-table-wrap">

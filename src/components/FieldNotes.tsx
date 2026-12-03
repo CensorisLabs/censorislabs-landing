@@ -7,16 +7,26 @@ export default function FieldNotes({ slug }: { slug?: string }) {
   const note = NOTES.find(item => item.slug === slug)
   if (note) {
     const copy = lang === 'hi' && note.hi ? note.hi : note
+    const index = NOTES.findIndex(item => item.slug === note.slug)
+    const newer = index > 0 ? NOTES[index - 1] : undefined
+    const older = index >= 0 && index < NOTES.length - 1 ? NOTES[index + 1] : undefined
+    const words = copy.body.join(' ').trim().split(/\s+/).filter(Boolean).length
+    const minutes = Math.max(1, Math.round(words / 200))
+    const titleFor = (item: typeof note) => lang === 'hi' && item.hi ? item.hi.title : item.title
     return (
       <section className="section suite-page" aria-labelledby="note-title">
         <div className="container">
           <a className="suite-back" href="#/notes">← All field notes</a>
-          <p className="eyebrow">{t('FIELD NOTE', 'फ़ील्ड नोट')} · {note.date}</p>
+          <p className="eyebrow">{t('FIELD NOTE', 'फ़ील्ड नोट')} · {note.date} · {minutes} {t('MIN READ', 'मिनट पढ़ें')}</p>
           <h1 className="suite-page-title" id="note-title">{copy.title}</h1>
           <p className="suite-lede">{copy.summary}</p>
           <div className="bp-note__body">
             {copy.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
+          <nav className="bp-note__foot" aria-label={t('More field notes', 'और फ़ील्ड नोट्स')}>
+            {older && <a className="bp-btn" href={`#/notes/${older.slug}`}>← {t('OLDER', 'पुराना')} · {titleFor(older)}</a>}
+            {newer && <a className="bp-btn" href={`#/notes/${newer.slug}`}>{t('NEWER', 'नया')} · {titleFor(newer)} →</a>}
+          </nav>
           <div className="bp-note__foot">
             <a className="bp-btn" href="/feed.xml">{t('RSS FEED', 'RSS फ़ीड')} ↗</a>
             <a className="bp-btn" href="#/notes">{t('MORE NOTES', 'और नोट्स')}</a>

@@ -5,8 +5,10 @@ import { createRoot } from 'react-dom/client'
 // No Google Fonts CDN request, no third-party IP logging.
 
 import './index.css'
-import './blueprint.css'
+import './blueprint.css'
+
 import App from './App.tsx'
+import ErrorBoundary from './components/ErrorBoundary.tsx'
 
 const savedSiteTheme = localStorage.getItem('censorislabs-site-theme')
 const themeMap: Record<string, string> = { imperial: 'lime', obsidian: 'lime', ocean: 'teal', violet: 'mint', amethyst: 'mint', ember: 'sand' }
@@ -23,6 +25,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

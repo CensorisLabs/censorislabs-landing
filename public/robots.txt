@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /reading-tracker/
 
 Sitemap: https://censorislabs.online/sitemap.xml

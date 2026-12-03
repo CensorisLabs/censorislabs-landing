@@ -16,6 +16,7 @@ import { LegalSection } from './components/Legal'
 import LocalHistory from './components/LocalHistory'
 import Manifesto from './components/Manifesto'
 import Nav from './components/Nav'
+import NotFound from './components/NotFound'
 import ReleaseStatus from './components/ReleaseStatus'
 import Roadmap from './components/Roadmap'
 import Security from './components/Security'
@@ -93,6 +94,8 @@ export default function App() {
           <AccessibilityPage />
         ) : route === '#/roadmap' ? (
           <Roadmap />
+        ) : route.startsWith('#/') ? (
+          <NotFound route={route} />
         ) : (
           <>
             <Blueprint />

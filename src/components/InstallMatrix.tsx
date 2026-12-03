@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { PRODUCTS } from '../data/products'
 import { useLanguage } from '../i18n'
+import ChecksumVerifier from './ChecksumVerifier'
 import { findAsset, getReleases, type Release } from '../lib/releases'
 
 const DEVICE_TESTS = [
@@ -62,6 +63,8 @@ export default function InstallMatrix() {
             </table>
           </div>
         )}
+
+        <ChecksumVerifier releases={releases ?? []} />
 
         <div className="bp-doc">
           <h2>{t('Real-device installs', 'असली डिवाइस इंस्टॉल')}</h2>

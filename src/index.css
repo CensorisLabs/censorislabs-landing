@@ -1802,3 +1802,67 @@ main#main:focus { outline: none; }
 .bp-release-tools .bp-btn { min-height: 34px; padding: 6px 10px; font-size: 9px; }
 .bp-release-filters { display: flex; gap: 6px; flex-wrap: wrap; }
 .bp-release-filters .bp-btn { min-height: 30px; padding: 4px 8px; font-size: 8px; }
+
+/* Checksum verifier */
+.bp-verify {
+  margin-top: 30px;
+  padding: 22px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 14px;
+  background: rgba(16, 185, 129, 0.03);
+}
+.bp-verify h2 { margin: 6px 0 8px; font-size: clamp(20px, 3vw, 28px); }
+.bp-verify > p { max-width: 760px; color: #9AA3AF; line-height: 1.7; }
+.bp-verify__controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+.bp-verify__controls label {
+  display: grid;
+  gap: 6px;
+  color: #7E8691;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bp-verify__controls select,
+.bp-verify__controls input {
+  min-height: 38px;
+  padding: 7px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: #0A0B0D;
+  color: #F2F4F7;
+  font: inherit;
+  font-size: 12px;
+}
+.bp-verify__controls input[type="file"] { padding: 5px; }
+.bp-verify__expected {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: #0A0B0D;
+}
+.bp-verify__expected span {
+  color: #7E8691;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.bp-verify__expected code { color: #10B981; font-size: 11px; overflow-wrap: anywhere; }
+.bp-verify__note { color: #7E8691; font-size: 12px; }
+.bp-verify__result {
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.bp-verify__result--ok { color: #10B981; }
+.bp-verify__result--bad { color: #FF5A1F; }
+@media (max-width: 760px) { .bp-verify__controls { grid-template-columns: 1fr; } }

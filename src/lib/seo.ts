@@ -16,6 +16,11 @@ const PAGES: Record<string, Page> = {
   '#/playground': { title: 'Data playground', description: 'Export and import a local JSON file. No account and no server-side copy.' },
 }
 
+const NOT_FOUND: Page = {
+  title: 'Page not found',
+  description: 'No page matches that address. Browse the app suite, field notes or release status.',
+}
+
 const DEFAULT: Page = {
   title: 'CensorisLabs — Local-First Software',
   description: 'Free, account-free, local-first software for money, health, reading and everyday work. Works offline. Your data stays on your device.',
@@ -25,13 +30,16 @@ export function applySeo(route: string) {
   const base = route.split('/').slice(0, 2).join('/')
   const note = route.startsWith('#/notes/') ? NOTES.find(item => item.slug === route.split('/')[2]) : undefined
   const comparison = route.startsWith('#/compare/') ? COMPARISONS.find(item => item.slug === route.split('/')[2]) : undefined
+  const app = route.startsWith('#/apps/') ? PRODUCTS.find(item => item.id === route.split('/')[2]) : undefined
   const page = note
     ? { title: note.title, description: note.summary }
     : comparison
       ? { title: comparison.title, description: comparison.lede }
-      : route.startsWith('#/apps/')
-        ? { title: 'App details', description: 'Free local-first app details, versions, checksums and downloads from CensorisLabs.' }
-        : PAGES[base] ?? DEFAULT
+      : app
+        ? { title: app.name, description: app.description }
+        : route.startsWith('#/apps/')
+          ? { title: 'App details', description: 'Free local-first app details, versions, checksums and downloads from CensorisLabs.' }
+          : PAGES[base] ?? (route.startsWith('#/') ? NOT_FOUND : DEFAULT)
   const url = `${window.location.origin}${window.location.pathname}${route || ''}`
   document.title = page.title === DEFAULT.title ? page.title : `${page.title} · CensorisLabs`
 

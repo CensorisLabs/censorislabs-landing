@@ -57,6 +57,12 @@ export default function CommandPalette() {
         event.preventDefault()
         setOpen(value => !value)
       }
+      const target = event.target instanceof HTMLElement ? event.target : null
+      const typing = !!target?.closest('input, textarea, select, [contenteditable="true"]')
+      if (event.key === '/' && !typing && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.preventDefault()
+        setOpen(true)
+      }
       if (event.key === 'Escape') setOpen(false)
     }
     const onOpen = () => setOpen(true)
@@ -120,7 +126,7 @@ export default function CommandPalette() {
               if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(i - 1, 0)) }
               if (event.key === 'Enter') { event.preventDefault(); go(results[active]) }
             }}
-            placeholder="Search apps, sections, pages…"
+            placeholder="Search apps, sections, pages…  /"
             aria-label="Search"
           />
           <button type="button" className="bp-palette__close" onClick={() => setOpen(false)} aria-label="Close">✕</button>

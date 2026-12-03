@@ -45,9 +45,12 @@ export default function ReleaseStatus() {
     const date = newest ? new Date(newest.asset.updated_at || newest.release.published_at || 0).toLocaleDateString() : '—'
     const status = newest ? 'PUBLISHED' : product.id === 'reading-tracker' ? 'WEB ONLY' : 'NOT PUBLISHED'
     return {
+      id: product.id,
       name: product.name,
       windows: win?.release.tag_name ?? '—',
+      windowsHref: win?.asset.browser_download_url,
       android: android?.release.tag_name ?? '—',
+      androidHref: android?.asset.browser_download_url,
       latest: newest?.release.tag_name ?? '—',
       built: date,
       status,
@@ -104,9 +107,9 @@ export default function ReleaseStatus() {
                 {filteredRows.length === 0 && <tr><td colSpan={7}>{t('No apps match this filter.', 'इस फ़िल्टर से कोई ऐप नहीं मिलता।')}</td></tr>}
                 {filteredRows.map(row => (
                   <tr key={row.name}>
-                    <td className="bp-table__name">{row.name}</td>
-                    <td>{row.windows}</td>
-                    <td>{row.android}</td>
+                    <td className="bp-table__name"><a className="bp-link" href={`#/apps/${row.id}`}>{row.name}</a></td>
+                    <td>{row.windowsHref ? <a className="bp-link" href={row.windowsHref} target="_blank" rel="noreferrer noopener" aria-label={`${row.name} Windows ${row.windows} download`}>{row.windows} ↓</a> : row.windows}</td>
+                    <td>{row.androidHref ? <a className="bp-link" href={row.androidHref} target="_blank" rel="noreferrer noopener" aria-label={`${row.name} Android ${row.android} download`}>{row.android} ↓</a> : row.android}</td>
                     <td>{row.latest}</td>
                     <td>{row.built}</td>
                     <td>{t(row.status, row.status === 'PUBLISHED' ? 'प्रकाशित' : row.status === 'WEB ONLY' ? 'सिर्फ़ वेब' : 'प्रकाशित नहीं')}</td>
@@ -115,6 +118,7 @@ export default function ReleaseStatus() {
                 ))}
               </tbody>
             </table>
+            <p className="suite-checkout-note">{t('App names open the local detail page. Version links download that published asset from GitHub in a new tab.', 'ऐप नाम स्थानीय विवरण पेज खोलते हैं। वर्ज़न लिंक वह प्रकाशित एसेट GitHub से नए टैब में डाउनलोड करते हैं।')}</p>
           </div>
         )}
 

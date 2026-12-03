@@ -76,8 +76,8 @@ export default function Nav() {
         </nav>
 
         <div className="bp-nav__right">
-          <button type="button" className="bp-btn bp-search-btn" onClick={search} aria-label="Search the site">
-            {t('SEARCH', 'खोजें')} <span aria-hidden="true">⌘K</span>
+          <button type="button" className="bp-btn bp-search-btn" onClick={search} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K /">
+            {t('SEARCH', 'खोजें')} <span aria-hidden="true">⌘K /</span>
           </button>
           <a className="bp-btn bp-btn--solid" href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">
             GITHUB ↗

@@ -111,7 +111,7 @@ export default function Security() {
                 : <ul>{section.items.map(item => <li key={item}>{item}</li>)}</ul>}
             </div>
           ))}
-          <p className="suite-checkout-note">{copy.note}</p>
+          <p className="suite-checkout-note">{copy.note} <a className="bp-link" href="/.well-known/security.txt">security.txt</a>.</p>
         </div>
       </div>
     </section>

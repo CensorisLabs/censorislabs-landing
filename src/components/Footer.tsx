@@ -16,6 +16,12 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           </div>
           <div className="bp-footer__links">
             <a href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">GITHUB</a>
+            <a href="#/compare">COMPARE</a>
+            <a href="#/notes">NOTES</a>
+            <a href="#/status">STATUS</a>
+            <a href="#/security">SECURITY</a>
+            <a href="#/accessibility">ACCESSIBILITY</a>
+            <a href="#/roadmap">ROADMAP</a>
             <a href="mailto:hello@censorislabs.online">CONTACT</a>
             <button type="button" onClick={() => onOpenLegal('terms')}>TERMS</button>
             <button type="button" onClick={() => onOpenLegal('privacy')}>PRIVACY</button>

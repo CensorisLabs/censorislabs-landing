@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { useLanguage } from '../i18n'
+
 type ZoneId = 'core' | 'airgap' | 'sync' | 'products'
 
 type Zone = {
@@ -47,6 +49,7 @@ const ZONES: Zone[] = [
 ]
 
 export default function Blueprint() {
+  const { t } = useLanguage()
   const [hovered, setHovered] = useState<ZoneId | null>(null)
   const [active, setActive] = useState<ZoneId | null>(null)
   const [view, setView] = useState<'schematic' | 'flow' | 'spec'>('schematic')
@@ -75,9 +78,9 @@ export default function Blueprint() {
     <section className="bp-section" id="architecture" aria-labelledby="bp-title">
       <div className="bp-hud">
         <div>
-          <p className="bp-eyebrow">ARCHITECTURAL BLUEPRINT · LOCAL-FIRST SYSTEM</p>
+          <p className="bp-eyebrow">{t('ARCHITECTURAL BLUEPRINT · LOCAL-FIRST SYSTEM', 'आर्किटेक्चरल ब्लूप्रिंट · लोकल-फ़र्स्ट सिस्टम')}</p>
           <h2 className="bp-title" id="bp-title">
-            Software that lives on your machine. Not someone else's server.
+            {t("Software that lives on your machine. Not someone else's server.", 'सॉफ़्टवेयर आपकी मशीन पर रहता है, किसी और के सर्वर पर नहीं।')}
           </h2>
         </div>
         <div className="bp-readout">

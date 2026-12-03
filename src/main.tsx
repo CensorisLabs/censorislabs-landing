@@ -13,6 +13,14 @@ const themeMap: Record<string, string> = { imperial: 'lime', obsidian: 'lime', o
 document.documentElement.dataset.theme = (savedSiteTheme && themeMap[savedSiteTheme]) || (['lime', 'mint', 'teal', 'sand'].includes(savedSiteTheme || '') ? savedSiteTheme! : 'lime')
 document.documentElement.dataset.performance = localStorage.getItem('censorislabs-site-performance') === 'low' ? 'low' : 'full'
 
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      // The site works normally without the offline shell.
+    })
+  })
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

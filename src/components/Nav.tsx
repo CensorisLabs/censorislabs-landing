@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { useLanguage } from '../i18n'
+
 function getSavedTheme() {
   const saved = localStorage.getItem('censorislabs-site-theme')
   if (saved === 'imperial' || saved === 'obsidian') return 'lime'
@@ -9,11 +11,21 @@ function getSavedTheme() {
   return ['lime', 'mint', 'teal', 'sand'].includes(saved || '') ? saved! : 'lime'
 }
 
+const MORE = [
+  ['#/compare', 'COMPARE'],
+  ['#/notes', 'NOTES'],
+  ['#/status', 'STATUS'],
+  ['#/security', 'SECURITY'],
+  ['#/accessibility', 'ACCESSIBILITY'],
+  ['#/roadmap', 'ROADMAP'],
+] as const
+
 export default function Nav() {
   const [open, setOpen] = useState(false)
   const [route, setRoute] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash))
   const [theme, setTheme] = useState(getSavedTheme)
   const [lowPerformance, setLowPerformance] = useState(() => localStorage.getItem('censorislabs-site-performance') === 'low')
+  const { lang, setLanguage, t } = useLanguage()
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash)
@@ -27,6 +39,8 @@ export default function Nav() {
     localStorage.setItem('censorislabs-site-performance', lowPerformance ? 'low' : 'full')
   }, [theme, lowPerformance])
 
+  const search = () => window.dispatchEvent(new Event('open-command-palette'))
+
   return (
     <header className="bp-nav">
       <div className="bp-nav__inner">
@@ -37,20 +51,34 @@ export default function Nav() {
         </a>
 
         <nav className="bp-nav__tabs" aria-label="Primary">
-          <a href="#architecture" aria-current={route === '#architecture' ? 'page' : undefined}>ARCHITECTURE</a>
-          <a href="#software" aria-current={route === '#software' ? 'page' : undefined}>SOFTWARE</a>
-          <a href="#manifesto" aria-current={route === '#manifesto' ? 'page' : undefined}>MANIFESTO</a>
+          <a href="#architecture" aria-current={route === '#architecture' ? 'page' : undefined}>{t('ARCHITECTURE', 'आर्किटेक्चर')}</a>
+          <a href="#software" aria-current={route === '#software' ? 'page' : undefined}>{t('SOFTWARE', 'सॉफ़्टवेयर')}</a>
+          <a href="#manifesto" aria-current={route === '#manifesto' ? 'page' : undefined}>{t('MANIFESTO', 'घोषणापत्र')}</a>
+          <a href="#history" aria-current={route === '#history' ? 'page' : undefined}>{t('HISTORY', 'इतिहास')}</a>
+          <a href="#what-if" aria-current={route === '#what-if' ? 'page' : undefined}>{t('WHAT IF', 'क्या हो अगर')}</a>
+          <a href="#audit" aria-current={route === '#audit' ? 'page' : undefined}>{t('AUDIT', 'ऑडिट')}</a>
+          <a href="#arcade" aria-current={route === '#arcade' ? 'page' : undefined}>{t('ARCADE', 'आर्केड')}</a>
+          <details className="bp-more">
+            <summary>{t('MORE', 'और')}</summary>
+            <div className="bp-more__panel">
+              {MORE.map(([href, label]) => <a key={href} href={href}>{t(label)}</a>)}
+            </div>
+          </details>
         </nav>
 
         <div className="bp-nav__right">
+          <button type="button" className="bp-btn bp-search-btn" onClick={search} aria-label="Search the site">
+            {t('SEARCH', 'खोजें')} <span aria-hidden="true">⌘K</span>
+          </button>
           <a className="bp-btn bp-btn--solid" href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">
             GITHUB ↗
           </a>
           <details className="bp-appearance">
-            <summary>APPEARANCE</summary>
+            <summary>{t('APPEARANCE', 'रूप')}</summary>
             <div className="bp-appearance__panel">
-              <label>Accent<select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Accent theme"><option value="lime">Lime</option><option value="mint">Mint</option><option value="teal">Teal</option><option value="sand">Sand</option></select></label>
-              <label><input type="checkbox" checked={lowPerformance} onChange={(e) => setLowPerformance(e.target.checked)} /> Low-end mode</label>
+              <label>{t('Accent', 'रंग')}<select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Accent theme"><option value="lime">Lime</option><option value="mint">Mint</option><option value="teal">Teal</option><option value="sand">Sand</option></select></label>
+              <label>{t('Language', 'भाषा')}<select value={lang} onChange={(e) => setLanguage(e.target.value as 'en' | 'hi')} aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option></select></label>
+              <label><input type="checkbox" checked={lowPerformance} onChange={(e) => setLowPerformance(e.target.checked)} /> {t('Low-end mode', 'लो-एंड मोड')}</label>
             </div>
           </details>
           <button type="button" className="bp-menu" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
@@ -60,9 +88,15 @@ export default function Nav() {
       </div>
       {open && (
         <div className="bp-mobile">
-          <a href="#architecture" onClick={() => setOpen(false)} aria-current={route === '#architecture' ? 'page' : undefined}>ARCHITECTURE</a>
-          <a href="#software" onClick={() => setOpen(false)} aria-current={route === '#software' ? 'page' : undefined}>SOFTWARE</a>
-          <a href="#manifesto" onClick={() => setOpen(false)} aria-current={route === '#manifesto' ? 'page' : undefined}>MANIFESTO</a>
+          <button type="button" className="bp-mobile__search" onClick={() => { setOpen(false); search() }}>{t('SEARCH SITE', 'साइट खोजें')} ⌘K</button>
+          <a href="#architecture" onClick={() => setOpen(false)} aria-current={route === '#architecture' ? 'page' : undefined}>{t('ARCHITECTURE', 'आर्किटेक्चर')}</a>
+          <a href="#software" onClick={() => setOpen(false)} aria-current={route === '#software' ? 'page' : undefined}>{t('SOFTWARE', 'सॉफ़्टवेयर')}</a>
+          <a href="#manifesto" onClick={() => setOpen(false)} aria-current={route === '#manifesto' ? 'page' : undefined}>{t('MANIFESTO', 'घोषणापत्र')}</a>
+          <a href="#history" onClick={() => setOpen(false)} aria-current={route === '#history' ? 'page' : undefined}>{t('HISTORY', 'इतिहास')}</a>
+          <a href="#what-if" onClick={() => setOpen(false)} aria-current={route === '#what-if' ? 'page' : undefined}>{t('WHAT IF', 'क्या हो अगर')}</a>
+          <a href="#audit" onClick={() => setOpen(false)} aria-current={route === '#audit' ? 'page' : undefined}>{t('AUDIT', 'ऑडिट')}</a>
+          <a href="#arcade" onClick={() => setOpen(false)} aria-current={route === '#arcade' ? 'page' : undefined}>{t('ARCADE', 'आर्केड')}</a>
+          {MORE.map(([href, label]) => <a key={href} href={href} onClick={() => setOpen(false)}>{t(label)}</a>)}
           <a href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">GITHUB ↗</a>
         </div>
       )}

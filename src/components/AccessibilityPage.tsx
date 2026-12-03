@@ -2,6 +2,7 @@ import { useLanguage } from '../i18n'
 
 const SHORTCUTS: [string, string, string][] = [
   ['Ctrl / ⌘ + K', 'Open site search', 'साइट खोज खोलें'],
+  ['/', 'Open search when not typing in a field', 'फ़ील्ड में न लिखते समय खोज खोलें'],
   ['Esc', 'Close search or menu', 'खोज या मेन्यू बंद करें'],
   ['Tab / Shift + Tab', 'Move focus forward or back', 'फ़ोकस आगे या पीछे ले जाएँ'],
   ['Enter / Space', 'Activate the focused control', 'फ़ोकस किए नियंत्रण को सक्रिय करें'],

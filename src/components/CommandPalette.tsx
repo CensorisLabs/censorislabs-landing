@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { COMPARISONS } from '../data/comparisons'
 import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
+import { useLanguage } from '../i18n'
 import { readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
 
 const PAGES: Entry[] = [
@@ -24,6 +25,34 @@ const PAGES: Entry[] = [
   { label: 'Roadmap', hint: 'Vote locally', href: '#/roadmap', group: 'PAGES' },
 ]
 
+const PAGE_HI: Record<string, { label: string; hint: string }> = {
+  '#architecture': { label: 'आर्किटेक्चर', hint: 'ब्लूप्रिंट' },
+  '#software': { label: 'सॉफ़्टवेयर', hint: 'रिलीज़ सूची' },
+  '#manifesto': { label: 'घोषणापत्र', hint: 'लोकल-फ़र्स्ट क्यों' },
+  '#history': { label: 'इतिहास', hint: 'आर्काइव दराज़' },
+  '#what-if': { label: 'क्या हो अगर', hint: 'विफलता सिम्युलेटर' },
+  '#audit': { label: 'स्टैक ऑडिट', hint: 'संप्रभुता स्कोर' },
+  '#arcade': { label: 'आर्केड', hint: 'पैकेट स्नेक' },
+  '#/apps': { label: 'सभी ऐप', hint: 'निर्देशिका' },
+  '#/compare': { label: 'तुलना', hint: 'क्लाउड बनाम लोकल' },
+  '#/notes': { label: 'फ़ील्ड नोट्स', hint: 'चेंजलॉग और लेखन' },
+  '#/status': { label: 'रिलीज़ स्थिति', hint: 'बिल्ड डैशबोर्ड' },
+  '#/matrix': { label: 'इंस्टॉल मैट्रिक्स', hint: 'एसेट और डिवाइस जाँच' },
+  '#/playground': { label: 'डेटा प्लेग्राउंड', hint: 'JSON निर्यात और आयात' },
+  '#/security': { label: 'सुरक्षा और ख़तरा मॉडल', hint: 'नेटवर्क क्या देखता है' },
+  '#/accessibility': { label: 'सुगम्यता', hint: 'वक्तव्य और शॉर्टकट' },
+  '#/roadmap': { label: 'रोडमैप', hint: 'स्थानीय वोट' },
+}
+
+const GROUPS_HI: Record<string, string> = {
+  RECENT: 'हाल के',
+  SECTIONS: 'सेक्शन',
+  PAGES: 'पेज',
+  NOTES: 'नोट्स',
+  COMPARISONS: 'तुलनाएँ',
+  APPS: 'ऐप',
+}
+
 const ENTRIES: Entry[] = [
   ...PAGES,
   ...NOTES.map(note => ({ label: note.title, hint: note.date, href: `#/notes/${note.slug}`, group: 'NOTES' })),
@@ -32,6 +61,7 @@ const ENTRIES: Entry[] = [
 ]
 
 export default function CommandPalette() {
+  const { lang, t } = useLanguage()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -103,6 +133,17 @@ export default function CommandPalette() {
     return ENTRIES.filter(entry => `${entry.label} ${entry.hint} ${entry.group}`.toLowerCase().includes(needle))
   }, [query, recent])
 
+  const localize = (entry: Entry): Entry => {
+    if (lang !== 'hi') return entry
+    const page = PAGE_HI[entry.href]
+    if (page) return { ...entry, ...page }
+    const note = NOTES.find(item => `#/notes/${item.slug}` === entry.href)
+    if (note?.hi) return { ...entry, label: note.hi.title }
+    const comparison = COMPARISONS.find(item => `#/compare/${item.slug}` === entry.href)
+    if (comparison) return { ...entry, label: comparison.hi.title, hint: 'क्लाउड बनाम लोकल' }
+    return entry
+  }
+
   const go = (entry?: Entry) => {
     if (!entry) return
     setOpen(false)
@@ -112,8 +153,8 @@ export default function CommandPalette() {
   if (!open) return null
 
   return (
-    <div className="bp-palette" role="dialog" aria-modal="true" aria-label="Search the site">
-      <button type="button" className="bp-palette__backdrop" aria-label="Close search" onClick={() => setOpen(false)} />
+    <div className="bp-palette" role="dialog" aria-modal="true" aria-label={t('Search the site', 'साइट खोजें')}>
+      <button type="button" className="bp-palette__backdrop" aria-label={t('Close search', 'खोज बंद करें')} onClick={() => setOpen(false)} />
       <div className="bp-palette__panel" ref={panelRef} onKeyDown={trapFocus}>
         <div className="bp-palette__input-row">
           <span aria-hidden="true">⌘K</span>
@@ -126,14 +167,16 @@ export default function CommandPalette() {
               if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(i - 1, 0)) }
               if (event.key === 'Enter') { event.preventDefault(); go(results[active]) }
             }}
-            placeholder="Search apps, sections, pages…  /"
-            aria-label="Search"
+            placeholder={t('Search apps, sections, pages…  /', 'ऐप, सेक्शन, पेज खोजें…  /')}
+            aria-label={t('Search', 'खोजें')}
           />
-          <button type="button" className="bp-palette__close" onClick={() => setOpen(false)} aria-label="Close">✕</button>
+          <button type="button" className="bp-palette__close" onClick={() => setOpen(false)} aria-label={t('Close', 'बंद करें')}>✕</button>
         </div>
-        <div className="bp-palette__results" role="listbox" aria-label="Results">
-          {results.length === 0 && <p className="bp-palette__empty">No matches. Try “audit”, “status”, or an app name.</p>}
-          {results.map((entry, index) => (
+        <div className="bp-palette__results" role="listbox" aria-label={t('Results', 'परिणाम')}>
+          {results.length === 0 && <p className="bp-palette__empty">{t('No matches. Try “audit”, “status”, or an app name.', 'कोई मेल नहीं। “ऑडिट”, “स्थिति”, या ऐप का नाम आज़माएँ।')}</p>}
+          {results.map((rawEntry, index) => {
+            const entry = localize(rawEntry)
+            return (
             <button
               key={`${entry.group}-${entry.label}-${entry.href}`}
               type="button"
@@ -143,11 +186,12 @@ export default function CommandPalette() {
               onMouseEnter={() => setActive(index)}
               onClick={() => go(entry)}
             >
-              <span className="bp-palette__group">{entry.group}</span>
+              <span className="bp-palette__group">{lang === 'hi' ? GROUPS_HI[entry.group] ?? entry.group : entry.group}</span>
               <span className="bp-palette__label">{entry.label}</span>
               <span className="bp-palette__hint">{entry.hint}</span>
             </button>
-          ))}
+            )
+          })}
         </div>
       </div>
     </div>

@@ -19,17 +19,36 @@ export default function DataPlayground() {
   })
   const [draft, setDraft] = useState('')
   const [message, setMessage] = useState('')
+  const [clearArmed, setClearArmed] = useState(false)
+  const clearTimer = useRef<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(notes))
   }, [notes])
 
+  useEffect(() => () => {
+    if (clearTimer.current) window.clearTimeout(clearTimer.current)
+  }, [])
+
+  const clearNotes = () => {
+    if (!clearArmed) {
+      setClearArmed(true)
+      clearTimer.current = window.setTimeout(() => setClearArmed(false), 4000)
+      return
+    }
+    if (clearTimer.current) window.clearTimeout(clearTimer.current)
+    setClearArmed(false)
+    setNotes([])
+    setMessage(t('Cleared this browser copy.', 'इस ब्राउज़र की प्रति साफ़ कर दी।'))
+  }
+
   const add = () => {
     const text = draft.trim()
     if (!text) return
     setNotes(current => [{ id: crypto.randomUUID(), text }, ...current])
     setDraft('')
+    setClearArmed(false)
     setMessage(t('Saved to this browser only.', 'सिर्फ़ इस ब्राउज़र में सहेजा गया।'))
   }
 
@@ -77,7 +96,7 @@ export default function DataPlayground() {
               <button type="button" className="bp-btn" onClick={exportData} disabled={!notes.length}>[ {t('EXPORT JSON', 'JSON निर्यात')} ]</button>
               <button type="button" className="bp-btn" onClick={() => fileRef.current?.click()}>[ {t('IMPORT JSON', 'JSON आयात')} ]</button>
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event.target.files?.[0])} />
-              <button type="button" className="bp-btn" onClick={() => { setNotes([]); setMessage(t('Cleared this browser copy.', 'इस ब्राउज़र की प्रति साफ़ कर दी।')) }}>[ {t('CLEAR', 'साफ़ करें')} ]</button>
+              <button type="button" className={`bp-btn ${clearArmed ? 'bp-btn--solid' : ''}`} onClick={clearNotes} disabled={!notes.length} aria-label={clearArmed ? t('Clear all local notes now', 'सभी स्थानीय नोट अभी साफ़ करें') : t('Clear all local notes', 'सभी स्थानीय नोट साफ़ करें')}>[ {clearArmed ? t('CONFIRM CLEAR', 'साफ़ करने की पुष्टि') : t('CLEAR', 'साफ़ करें')} ]</button>
             </div>
             {message && <p className="bp-playground__message" role="status">{message}</p>}
           </div>

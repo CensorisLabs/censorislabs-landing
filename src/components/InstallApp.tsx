@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { useLanguage } from '../i18n'
+
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 
 function isStandalone() {
@@ -8,6 +10,7 @@ function isStandalone() {
 }
 
 export default function InstallApp() {
+  const { t } = useLanguage()
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null)
   const [installed, setInstalled] = useState(isStandalone)
 
@@ -29,7 +32,7 @@ export default function InstallApp() {
     }
   }, [])
 
-  if (installed) return <span className="bp-install-state">● SITE INSTALLED</span>
+  if (installed) return <span className="bp-install-state">● {t('SITE INSTALLED', 'साइट इंस्टॉल है')}</span>
   if (!prompt) return null
 
   return (
@@ -42,7 +45,7 @@ export default function InstallApp() {
         setPrompt(null)
       }}
     >
-      INSTALL SITE
+      {t('INSTALL SITE', 'साइट इंस्टॉल करें')}
     </button>
   )
 }

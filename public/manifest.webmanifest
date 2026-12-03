@@ -1,17 +1,46 @@
 {
+  "id": "/",
   "name": "CensorisLabs — Local-First Software",
   "short_name": "CensorisLabs",
   "description": "Free, account-free, local-first software. Works offline.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0A0B0D",
   "theme_color": "#0A0B0D",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "All apps",
+      "short_name": "Apps",
+      "description": "Browse the CensorisLabs app suite",
+      "url": "/#/apps"
+    },
+    {
+      "name": "Release status",
+      "short_name": "Status",
+      "description": "See published versions and installer checks",
+      "url": "/#/status"
+    },
+    {
+      "name": "Install matrix",
+      "short_name": "Matrix",
+      "description": "Verify installers and device test status",
+      "url": "/#/matrix"
+    },
+    {
+      "name": "Data playground",
+      "short_name": "Data",
+      "description": "Export and import a local JSON file",
+      "url": "/#/playground"
     }
   ]
 }

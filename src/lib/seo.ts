@@ -1,3 +1,5 @@
+import { PRODUCTS } from '../data/products'
+
 type Page = { title: string; description: string }
 
 const PAGES: Record<string, Page> = {
@@ -49,4 +51,52 @@ export function applySeo(route: string) {
     document.head.appendChild(canonical)
   }
   canonical.href = url
+  applyStructuredData(route)
+}
+
+function applyStructuredData(route: string) {
+  const origin = window.location.origin
+  const graph: Record<string, unknown>[] = [
+    {
+      '@type': 'Organization',
+      '@id': `${origin}/#organization`,
+      name: 'CensorisLabs',
+      url: origin,
+      logo: `${origin}/icon.svg`,
+      sameAs: ['https://github.com/censorislabs'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${origin}/#website`,
+      name: 'CensorisLabs',
+      url: origin,
+      publisher: { '@id': `${origin}/#organization` },
+    },
+  ]
+
+  if (route.startsWith('#/apps/')) {
+    const product = PRODUCTS.find(item => item.id === route.split('/')[2])
+    if (product) {
+      graph.push({
+        '@type': 'SoftwareApplication',
+        name: product.name,
+        description: product.description,
+        applicationCategory: product.kind,
+        operatingSystem: product.id === 'reading-tracker' ? 'Web, Android' : 'Windows, Android, Web',
+        url: `${origin}${window.location.pathname}#/apps/${product.id}`,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+        isAccessibleForFree: true,
+        publisher: { '@id': `${origin}/#organization` },
+      })
+    }
+  }
+
+  let script = document.getElementById('site-jsonld') as HTMLScriptElement | null
+  if (!script) {
+    script = document.createElement('script')
+    script.id = 'site-jsonld'
+    script.type = 'application/ld+json'
+    document.head.appendChild(script)
+  }
+  script.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 }

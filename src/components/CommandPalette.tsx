@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { PRODUCTS } from '../data/products'
-
-type Entry = { label: string; hint: string; href: string; group: string }
+import { readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
 
 const PAGES: Entry[] = [
   { label: 'Architecture', hint: 'Blueprint', href: '#architecture', group: 'SECTIONS' },
@@ -32,9 +31,21 @@ export default function CommandPalette() {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
+  const [recent, setRecent] = useState<Entry[]>(() => readRecents())
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const record = () => {
+      const href = window.location.hash
+      const entry = ENTRIES.find(item => item.href === href)
+      if (entry) setRecent(rememberRecent(entry))
+    }
+    record()
+    window.addEventListener('hashchange', record)
+    return () => window.removeEventListener('hashchange', record)
+  }, [])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -75,9 +86,12 @@ export default function CommandPalette() {
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase()
-    if (!needle) return ENTRIES
+    if (!needle) {
+      const seen = new Set(recent.map(entry => entry.href))
+      return [...recent, ...ENTRIES.filter(entry => !seen.has(entry.href))]
+    }
     return ENTRIES.filter(entry => `${entry.label} ${entry.hint} ${entry.group}`.toLowerCase().includes(needle))
-  }, [query])
+  }, [query, recent])
 
   const go = (entry?: Entry) => {
     if (!entry) return

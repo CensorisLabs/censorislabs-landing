@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 
 import { LegalDialog, type LegalDocId } from './components/Legal'
 import AccessibilityPage from './components/AccessibilityPage'
@@ -31,12 +31,30 @@ const Apps = lazy(() => import('./components/Apps'))
 export default function App() {
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
   const [route, setRoute] = useState(() => window.location.hash)
+  const mainRef = useRef<HTMLElement>(null)
+  const previousRoute = useRef(route)
 
   useEffect(() => {
-    const syncRoute = () => { setRoute(window.location.hash); window.scrollTo(0, 0) }
+    const syncRoute = () => setRoute(window.location.hash)
     window.addEventListener('hashchange', syncRoute)
     return () => window.removeEventListener('hashchange', syncRoute)
   }, [])
+
+  useEffect(() => {
+    if (previousRoute.current === route) return
+    previousRoute.current = route
+    if (route.startsWith('#/')) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+      mainRef.current?.focus({ preventScroll: true })
+      return
+    }
+    if (!route || route === '#top') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+      return
+    }
+    const target = document.getElementById(decodeURIComponent(route.slice(1)))
+    target?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
+  }, [route])
 
   useEffect(() => {
     applySeo(route)
@@ -54,7 +72,7 @@ export default function App() {
       <CommandPalette />
       <UpdatePrompt />
 
-      <main id="main">
+      <main id="main" ref={mainRef} tabIndex={-1}>
         {isAppPage ? (
           <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
             <Apps appId={segment} />

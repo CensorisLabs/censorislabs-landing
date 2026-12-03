@@ -1,4 +1,5 @@
 import { useLanguage } from '../i18n'
+import ShareButton from './ShareButton'
 
 type Row = { criterion: string; local: string; cloud: string; edge?: 'local' | 'cloud' | 'tie' }
 type Comparison = {
@@ -168,6 +169,7 @@ function ComparisonPage({ comparison }: { comparison: Comparison }) {
           <p className="bp-eyebrow">{t('WHERE THE CLOUD WINS', 'क्लाउड कहाँ जीतता है')}</p>
           <p>{copy.cloudEdge}</p>
           <a className="bp-btn" href={`#/apps/${comparison.appId}`}>{t('VIEW', 'देखें')} {comparison.app.toUpperCase()} ↗</a>
+          <ShareButton title={copy.title} label={t('SHARE COMPARISON', 'तुलना साझा करें')} />
         </div>
       </div>
     </section>

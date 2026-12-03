@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 
 import { PRODUCTS } from '../data/products'
+import { useLanguage } from '../i18n'
 import { findAsset, getReleases, type Release } from '../lib/releases'
 
 export default function ReleaseStatus() {
+  const { t } = useLanguage()
   const [releases, setReleases] = useState<Release[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [updated, setUpdated] = useState(0)
@@ -73,33 +75,33 @@ export default function ReleaseStatus() {
   return (
     <section className="section suite-page" aria-labelledby="status-title">
       <div className="container">
-        <a className="suite-back" href="#/apps">← All apps</a>
-        <p className="eyebrow">RELEASE STATUS · VERIFIED ARTIFACTS</p>
-        <h1 className="suite-page-title" id="status-title">What is actually published.</h1>
-        <p className="suite-lede">Live from the public GitHub release API. An app without a matching asset is shown as not published — never as a dead download button.</p>
+        <a className="suite-back" href="#/apps">← {t('All apps', 'सभी ऐप')}</a>
+        <p className="eyebrow">{t('RELEASE STATUS · VERIFIED ARTIFACTS', 'रिलीज़ स्थिति · सत्यापित आर्टिफ़ैक्ट')}</p>
+        <h1 className="suite-page-title" id="status-title">{t('What is actually published.', 'असल में क्या प्रकाशित है।')}</h1>
+        <p className="suite-lede">{t('Live from the public GitHub release API. An app without a matching asset is shown as not published — never as a dead download button.', 'सार्वजनिक GitHub रिलीज़ API से लाइव। जिस ऐप की मिलती एसेट नहीं है वह प्रकाशित नहीं दिखता — कभी भी मृत डाउनलोड बटन के रूप में नहीं।')}</p>
 
         <div className="bp-release-tools">
-          <p>{updated ? `Updated ${new Date(updated).toLocaleTimeString()}. Cached for five minutes.` : 'Reading release metadata…'}</p>
+          <p>{updated ? t(`Updated ${new Date(updated).toLocaleTimeString()}. Cached for five minutes.`, `${new Date(updated).toLocaleTimeString()} पर अपडेट हुआ। पाँच मिनट के लिए कैश।`) : t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>
           <div>
-            <button type="button" className="bp-btn" onClick={() => load(true)} disabled={refreshing}>{refreshing ? 'REFRESHING…' : 'REFRESH NOW'}</button>
-            <button type="button" className="bp-btn" onClick={exportCsv} disabled={!releases || !rows.length}>EXPORT CSV</button>
+            <button type="button" className="bp-btn" onClick={() => load(true)} disabled={refreshing}>{refreshing ? t('REFRESHING…', 'रीफ़्रेश हो रहा है…') : t('REFRESH NOW', 'अभी रीफ़्रेश करें')}</button>
+            <button type="button" className="bp-btn" onClick={exportCsv} disabled={!releases || !rows.length}>{t('EXPORT CSV', 'CSV निर्यात')}</button>
           </div>
-          <div className="bp-release-filters" role="group" aria-label="Filter release rows">
-            {([['all', 'ALL'], ['published', 'PUBLISHED'], ['missing', 'MISSING']] as const).map(([value, label]) => (
-              <button key={value} type="button" className={`bp-btn ${filter === value ? 'bp-btn--solid' : ''}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+          <div className="bp-release-filters" role="group" aria-label={t('Filter release rows', 'रिलीज़ पंक्तियाँ छाँटें')}>
+            {([['all', 'ALL', 'सभी'], ['published', 'PUBLISHED', 'प्रकाशित'], ['missing', 'MISSING', 'अनुपलब्ध']] as const).map(([value, label, hindi]) => (
+              <button key={value} type="button" className={`bp-btn ${filter === value ? 'bp-btn--solid' : ''}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(label, hindi)}</button>
             ))}
           </div>
         </div>
 
-        {failed && <p className="bp-status__error">The release API is unreachable right now. Status is unknown; check GitHub directly.</p>}
-        {!releases && !failed && <p className="bp-status__loading">Reading release metadata…</p>}
+        {failed && <p className="bp-status__error">{t('The release API is unreachable right now. Status is unknown; check GitHub directly.', 'रिलीज़ API अभी उपलब्ध नहीं है। स्थिति अज्ञात है; GitHub पर सीधे देखें।')}</p>}
+        {!releases && !failed && <p className="bp-status__loading">{t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>}
 
         {releases && (
           <div className="bp-table-wrap">
             <table className="bp-table" aria-label="Release status by app">
-              <thead><tr><th>APP</th><th>WINDOWS</th><th>ANDROID</th><th>LATEST</th><th>BUILT</th><th>STATUS</th><th>DOWNLOADS</th></tr></thead>
+              <thead><tr><th>{t('APP', 'ऐप')}</th><th>{t('WINDOWS', 'विंडोज़')}</th><th>{t('ANDROID', 'एंड्रॉइड')}</th><th>{t('LATEST', 'नवीनतम')}</th><th>{t('BUILT', 'बिल्ड')}</th><th>{t('STATUS', 'स्थिति')}</th><th>{t('DOWNLOADS', 'डाउनलोड')}</th></tr></thead>
               <tbody>
-                {filteredRows.length === 0 && <tr><td colSpan={7}>No apps match this filter.</td></tr>}
+                {filteredRows.length === 0 && <tr><td colSpan={7}>{t('No apps match this filter.', 'इस फ़िल्टर से कोई ऐप नहीं मिलता।')}</td></tr>}
                 {filteredRows.map(row => (
                   <tr key={row.name}>
                     <td className="bp-table__name">{row.name}</td>
@@ -107,7 +109,7 @@ export default function ReleaseStatus() {
                     <td>{row.android}</td>
                     <td>{row.latest}</td>
                     <td>{row.built}</td>
-                    <td>{row.status}</td>
+                    <td>{t(row.status, row.status === 'PUBLISHED' ? 'प्रकाशित' : row.status === 'WEB ONLY' ? 'सिर्फ़ वेब' : 'प्रकाशित नहीं')}</td>
                     <td>{row.downloads ? row.downloads.toLocaleString() : '—'}</td>
                   </tr>
                 ))}
@@ -117,9 +119,9 @@ export default function ReleaseStatus() {
         )}
 
         <div className="bp-status__notes">
-          <p className="bp-eyebrow">KNOWN ISSUES</p>
-          <p>No crash or data-loss reports are currently tracked on this page. Installer warnings are expected for a new publisher and are explained on each app page.</p>
-          <p className="suite-checkout-note">Status reflects release assets, not whether a build has been manually tested on every device.</p>
+          <p className="bp-eyebrow">{t('KNOWN ISSUES', 'ज्ञात समस्याएँ')}</p>
+          <p>{t('No crash or data-loss reports are currently tracked on this page. Installer warnings are expected for a new publisher and are explained on each app page.', 'इस पेज पर अभी कोई क्रैश या डेटा-हानि रिपोर्ट दर्ज नहीं है। नए प्रकाशक के लिए इंस्टॉलर चेतावनियाँ अपेक्षित हैं और हर ऐप पेज पर समझाई गई हैं।')}</p>
+          <p className="suite-checkout-note">{t('Status reflects release assets, not whether a build has been manually tested on every device.', 'स्थिति रिलीज़ एसेट दिखाती है, यह नहीं कि बिल्ड को हर डिवाइस पर मैन्युअल रूप से परखा गया है।')}</p>
         </div>
       </div>
     </section>

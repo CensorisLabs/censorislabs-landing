@@ -16,6 +16,8 @@
       main { max-width: 560px; padding: 32px; border: 1px solid rgba(255,255,255,.1); background: #121417; }
       p { color: #9AA3AF; line-height: 1.7; }
       a { color: #FF5A1F; }
+      nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      nav a { border: 1px solid rgba(255,90,31,.4); padding: 8px 10px; text-decoration: none; font-size: 11px; letter-spacing: .08em; }
       .badge { color: #10B981; font-size: 11px; letter-spacing: .14em; }
     </style>
   </head>
@@ -23,8 +25,14 @@
     <main>
       <p class="badge">● OFFLINE · LOCAL SHELL</p>
       <h1>The network is gone. This page is not.</h1>
-      <p>The site shell is cached on your device. Reconnect to load pages that have not been visited yet, or return to the cached home page.</p>
-      <p><a href="/">Open cached home</a></p>
+      <p>The site shell is cached on your device. Reconnect to load pages that have not been visited yet, or use a section that is already in the local cache.</p>
+      <nav aria-label="Cached pages">
+        <a href="/">HOME</a>
+        <a href="/#/apps">APPS</a>
+        <a href="/#/status">RELEASE STATUS</a>
+        <a href="/#/security">SECURITY</a>
+        <a href="/#/accessibility">ACCESSIBILITY</a>
+      </nav>
     </main>
   </body>
 </html>

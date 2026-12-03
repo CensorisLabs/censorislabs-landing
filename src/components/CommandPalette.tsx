@@ -68,6 +68,7 @@ export default function CommandPalette() {
   const [recent, setRecent] = useState<Entry[]>(() => readRecents())
   const inputRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
   const previousFocus = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -113,6 +114,10 @@ export default function CommandPalette() {
       return () => previousFocus.current?.focus()
     }
   }, [open])
+
+  useEffect(() => {
+    if (open) itemRefs.current[active]?.scrollIntoView({ block: 'nearest' })
+  }, [active, open])
 
   const trapFocus = (event: ReactKeyboardEvent) => {
     if (event.key !== 'Tab') return
@@ -182,6 +187,7 @@ export default function CommandPalette() {
               type="button"
               role="option"
               aria-selected={index === active}
+              ref={element => { itemRefs.current[index] = element }}
               className={`bp-palette__item ${index === active ? 'bp-palette__item--active' : ''}`}
               onMouseEnter={() => setActive(index)}
               onClick={() => go(entry)}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { PRODUCTS } from '../data/products'
 import { useLanguage } from '../i18n'
@@ -12,7 +12,7 @@ export default function ReleaseStatus() {
   const [refreshing, setRefreshing] = useState(false)
   const [filter, setFilter] = useState<'all' | 'published' | 'missing'>('all')
 
-  const load = async (force: boolean) => {
+  const load = useCallback(async (force: boolean) => {
     setRefreshing(true)
     try {
       const data = await getReleases(force)
@@ -24,7 +24,7 @@ export default function ReleaseStatus() {
     } finally {
       setRefreshing(false)
     }
-  }
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -33,6 +33,14 @@ export default function ReleaseStatus() {
       .catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [])
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && updated && Date.now() - updated > 5 * 60 * 1000) void load(true)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [load, updated])
 
   const latest = (appId: string, platform: 'windows' | 'android') => findAsset(releases ?? [], appId, platform)
 

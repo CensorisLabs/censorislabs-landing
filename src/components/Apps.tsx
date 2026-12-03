@@ -9,6 +9,7 @@ import InstallAssistant from './InstallAssistant'
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 
 function CopyButton({ value }: { value: string }) {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
@@ -19,7 +20,7 @@ function CopyButton({ value }: { value: string }) {
       setCopied(false)
     }
   }
-  return <button type="button" className="bp-btn bp-btn--tiny" onClick={copy}>{copied ? 'COPIED' : 'COPY HASH'}</button>
+  return <button type="button" className="bp-btn bp-btn--tiny" onClick={copy}>{copied ? t('COPIED', 'कॉपी हुआ') : t('COPY HASH', 'हैश कॉपी करें')}</button>
 }
 
 function ProductCard({ product }: { product: Product }) {

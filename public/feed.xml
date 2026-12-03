@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>CensorisLabs Field Notes</title>
     <link>https://censorislabs.online/#/notes</link>
+    <atom:link href="https://censorislabs.online/feed.xml" rel="self" type="application/rss+xml" />
     <description>Release decisions and local-first trade-offs from CensorisLabs.</description>
     <language>en</language>
+    <lastBuildDate>Sat, 28 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <generator>CensorisLabs</generator>
     <item>
       <title>Why every feature became free</title>
       <link>https://censorislabs.online/#/notes/why-free</link>

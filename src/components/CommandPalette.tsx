@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 
+import { COMPARISONS } from '../data/comparisons'
+import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
 import { readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
 
@@ -24,6 +26,8 @@ const PAGES: Entry[] = [
 
 const ENTRIES: Entry[] = [
   ...PAGES,
+  ...NOTES.map(note => ({ label: note.title, hint: note.date, href: `#/notes/${note.slug}`, group: 'NOTES' })),
+  ...COMPARISONS.map(item => ({ label: item.title, hint: 'Cloud vs local', href: `#/compare/${item.slug}`, group: 'COMPARISONS' })),
   ...PRODUCTS.map(product => ({ label: product.name, hint: product.kind, href: `#/apps/${product.id}`, group: 'APPS' })),
 ]
 

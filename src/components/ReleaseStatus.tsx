@@ -8,6 +8,7 @@ export default function ReleaseStatus() {
   const [failed, setFailed] = useState(false)
   const [updated, setUpdated] = useState(0)
   const [refreshing, setRefreshing] = useState(false)
+  const [filter, setFilter] = useState<'all' | 'published' | 'missing'>('all')
 
   const load = async (force: boolean) => {
     setRefreshing(true)
@@ -48,14 +49,17 @@ export default function ReleaseStatus() {
       latest: newest?.release.tag_name ?? '—',
       built: date,
       status,
+      downloads: (win?.asset.download_count ?? 0) + (android?.asset.download_count ?? 0),
     }
   })
+
+  const filteredRows = rows.filter(row => filter === 'all' || (filter === 'published' ? row.status !== 'NOT PUBLISHED' : row.status === 'NOT PUBLISHED'))
 
   const exportCsv = () => {
     const escape = (value: string) => `"${value.replaceAll('"', '""')}"`
     const lines = [
-      ['App', 'Windows', 'Android', 'Latest', 'Built', 'Status'],
-      ...rows.map(row => [row.name, row.windows, row.android, row.latest, row.built, row.status]),
+      ['App', 'Windows', 'Android', 'Latest', 'Built', 'Status', 'Downloads'],
+      ...rows.map(row => [row.name, row.windows, row.android, row.latest, row.built, row.status, String(row.downloads)]),
     ]
     const blob = new Blob([lines.map(line => line.map(escape).join(',')).join('\n')], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
@@ -80,6 +84,11 @@ export default function ReleaseStatus() {
             <button type="button" className="bp-btn" onClick={() => load(true)} disabled={refreshing}>{refreshing ? 'REFRESHING…' : 'REFRESH NOW'}</button>
             <button type="button" className="bp-btn" onClick={exportCsv} disabled={!releases || !rows.length}>EXPORT CSV</button>
           </div>
+          <div className="bp-release-filters" role="group" aria-label="Filter release rows">
+            {([['all', 'ALL'], ['published', 'PUBLISHED'], ['missing', 'MISSING']] as const).map(([value, label]) => (
+              <button key={value} type="button" className={`bp-btn ${filter === value ? 'bp-btn--solid' : ''}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>
+            ))}
+          </div>
         </div>
 
         {failed && <p className="bp-status__error">The release API is unreachable right now. Status is unknown; check GitHub directly.</p>}
@@ -88,9 +97,10 @@ export default function ReleaseStatus() {
         {releases && (
           <div className="bp-table-wrap">
             <table className="bp-table" aria-label="Release status by app">
-              <thead><tr><th>APP</th><th>WINDOWS</th><th>ANDROID</th><th>LATEST</th><th>BUILT</th><th>STATUS</th></tr></thead>
+              <thead><tr><th>APP</th><th>WINDOWS</th><th>ANDROID</th><th>LATEST</th><th>BUILT</th><th>STATUS</th><th>DOWNLOADS</th></tr></thead>
               <tbody>
-                {rows.map(row => (
+                {filteredRows.length === 0 && <tr><td colSpan={7}>No apps match this filter.</td></tr>}
+                {filteredRows.map(row => (
                   <tr key={row.name}>
                     <td className="bp-table__name">{row.name}</td>
                     <td>{row.windows}</td>
@@ -98,6 +108,7 @@ export default function ReleaseStatus() {
                     <td>{row.latest}</td>
                     <td>{row.built}</td>
                     <td>{row.status}</td>
+                    <td>{row.downloads ? row.downloads.toLocaleString() : '—'}</td>
                   </tr>
                 ))}
               </tbody>

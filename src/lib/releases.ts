@@ -4,6 +4,7 @@ export type ReleaseAsset = {
   browser_download_url: string
   digest?: string
   updated_at?: string
+  download_count?: number
 }
 
 export type Release = {

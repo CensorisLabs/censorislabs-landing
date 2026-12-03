@@ -1,3 +1,5 @@
+import { COMPARISONS } from '../data/comparisons'
+import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
 
 type Page = { title: string; description: string }
@@ -21,9 +23,15 @@ const DEFAULT: Page = {
 
 export function applySeo(route: string) {
   const base = route.split('/').slice(0, 2).join('/')
-  const page = route.startsWith('#/apps/')
-    ? { title: 'App details', description: 'Free local-first app details, versions, checksums and downloads from CensorisLabs.' }
-    : PAGES[base] ?? DEFAULT
+  const note = route.startsWith('#/notes/') ? NOTES.find(item => item.slug === route.split('/')[2]) : undefined
+  const comparison = route.startsWith('#/compare/') ? COMPARISONS.find(item => item.slug === route.split('/')[2]) : undefined
+  const page = note
+    ? { title: note.title, description: note.summary }
+    : comparison
+      ? { title: comparison.title, description: comparison.lede }
+      : route.startsWith('#/apps/')
+        ? { title: 'App details', description: 'Free local-first app details, versions, checksums and downloads from CensorisLabs.' }
+        : PAGES[base] ?? DEFAULT
   const url = `${window.location.origin}${window.location.pathname}${route || ''}`
   document.title = page.title === DEFAULT.title ? page.title : `${page.title} · CensorisLabs`
 
@@ -38,6 +46,7 @@ export function applySeo(route: string) {
   }
 
   setMeta('meta[name="description"]', 'name', 'description', page.description)
+  setMeta('meta[property="og:type"]', 'property', 'og:type', note || comparison ? 'article' : 'website')
   setMeta('meta[property="og:title"]', 'property', 'og:title', document.title)
   setMeta('meta[property="og:description"]', 'property', 'og:description', page.description)
   setMeta('meta[property="og:url"]', 'property', 'og:url', url)

@@ -1800,3 +1800,5 @@ main#main:focus { outline: none; }
 }
 .bp-release-tools > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .bp-release-tools .bp-btn { min-height: 34px; padding: 6px 10px; font-size: 9px; }
+.bp-release-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.bp-release-filters .bp-btn { min-height: 30px; padding: 4px 8px; font-size: 8px; }

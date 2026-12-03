@@ -15,6 +15,8 @@ const MORE = [
   ['#/compare', 'COMPARE'],
   ['#/notes', 'NOTES'],
   ['#/status', 'STATUS'],
+  ['#/matrix', 'MATRIX'],
+  ['#/playground', 'PLAYGROUND'],
   ['#/security', 'SECURITY'],
   ['#/accessibility', 'ACCESSIBILITY'],
   ['#/roadmap', 'ROADMAP'],
@@ -25,12 +27,19 @@ export default function Nav() {
   const [route, setRoute] = useState(() => (typeof window === 'undefined' ? '' : window.location.hash))
   const [theme, setTheme] = useState(getSavedTheme)
   const [lowPerformance, setLowPerformance] = useState(() => localStorage.getItem('censorislabs-site-performance') === 'low')
+  const [online, setOnline] = useState(() => navigator.onLine)
   const { lang, setLanguage, t } = useLanguage()
 
   useEffect(() => {
     const sync = () => setRoute(window.location.hash)
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
+  }, [])
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine)
+    window.addEventListener('online', sync)
+    window.addEventListener('offline', sync)
+    return () => { window.removeEventListener('online', sync); window.removeEventListener('offline', sync) }
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -47,7 +56,7 @@ export default function Nav() {
         <a className="bp-brand" href="#top" aria-label="CensorisLabs home">
           <span className="bp-brand__mark">C</span>
           <span className="bp-brand__name">CENSORISLABS // LOCAL-FIRST SOFTWARE</span>
-          <span className="bp-status-pill">● SYSTEM: 100% LOCAL | LATENCY: 0.4ms</span>
+          <span className={online ? 'bp-status-pill' : 'bp-status-pill bp-status-pill--offline'}>{online ? '● SYSTEM: 100% LOCAL | LATENCY: 0.4ms' : '● OFFLINE · LOCAL SHELL'}</span>
         </a>
 
         <nav className="bp-nav__tabs" aria-label="Primary">

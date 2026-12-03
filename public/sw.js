@@ -1,4 +1,4 @@
-const CACHE = 'censorislabs-shell-v1'
+const CACHE = 'censorislabs-shell-__CACHE_VERSION__'
 const SHELL = ['/', '/index.html', '/offline.html', '/manifest.webmanifest', '/icon.svg']
 
 self.addEventListener('install', event => {

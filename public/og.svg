@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0A0B0D"/>
+  <g stroke="#ffffff" stroke-opacity="0.045">
+    <path d="M0 48H1200M0 96H1200M0 144H1200M0 192H1200M0 240H1200M0 288H1200M0 336H1200M0 384H1200M0 432H1200M0 480H1200M0 528H1200M0 576H1200"/>
+    <path d="M48 0V630M96 0V630M144 0V630M192 0V630M240 0V630M288 0V630M336 0V630M384 0V630M432 0V630M480 0V630M528 0V630M576 0V630M624 0V630M672 0V630M720 0V630M768 0V630M816 0V630M864 0V630M912 0V630M960 0V630M1008 0V630M1056 0V630M1104 0V630M1152 0V630"/>
+  </g>
+  <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#FF5A1F" stroke-width="2" stroke-dasharray="14 10"/>
+  <text x="96" y="132" fill="#10B981" font-family="monospace" font-size="20" letter-spacing="4">CENSORISLABS // LOCAL-FIRST SOFTWARE</text>
+  <text x="96" y="250" fill="#F2F4F7" font-family="sans-serif" font-weight="700" font-size="64">Software that lives</text>
+  <text x="96" y="326" fill="#F2F4F7" font-family="sans-serif" font-weight="700" font-size="64">on your machine.</text>
+  <text x="96" y="402" fill="#FF5A1F" font-family="sans-serif" font-weight="700" font-size="64">Not someone else's server.</text>
+  <text x="96" y="500" fill="#9AA3AF" font-family="monospace" font-size="22">FREE · NO ACCOUNT · ZERO TELEMETRY · OFFLINE</text>
+  <rect x="96" y="530" width="240" height="4" fill="#FF5A1F"/>
+</svg>

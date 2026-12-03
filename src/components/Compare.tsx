@@ -1,3 +1,5 @@
+import { useLanguage } from '../i18n'
+
 type Row = { criterion: string; local: string; cloud: string; edge?: 'local' | 'cloud' | 'tie' }
 type Comparison = {
   slug: string
@@ -7,6 +9,7 @@ type Comparison = {
   lede: string
   rows: Row[]
   cloudEdge: string
+  hi: { title: string; lede: string; rows: Row[]; cloudEdge: string }
 }
 
 const COMPARISONS: Comparison[] = [
@@ -26,6 +29,20 @@ const COMPARISONS: Comparison[] = [
       { criterion: 'Shared household budget', local: 'Export and share a file', cloud: 'Real-time multi-user access', edge: 'cloud' },
     ],
     cloudEdge: 'Cloud apps win on live bank aggregation and real-time shared budgets. If those are non-negotiable, use one — and export regularly.',
+    hi: {
+      title: 'ArthaSetu बनाम क्लाउड बजट ऐप',
+      lede: 'दोनों खर्च ट्रैक करते हैं। फ़र्क़ यह है कि बहीखाता किसके पास है, कौन पढ़ सकता है, और सेवा अपना मन बदले तो क्या होता है।',
+      rows: [
+        { criterion: 'बहीखाता कहाँ रहता है', local: 'आपके डिवाइस पर एन्क्रिप्टेड फ़ाइल', cloud: 'विक्रेता का डेटाबेस', edge: 'local' },
+        { criterion: 'ऑफ़लाइन चलता है', local: 'हाँ, पूरी तरह', cloud: 'आम तौर पर सिर्फ़ पढ़ने योग्य या बिल्कुल नहीं', edge: 'local' },
+        { criterion: 'खाता ज़रूरी', local: 'नहीं', cloud: 'हाँ', edge: 'local' },
+        { criterion: 'कीमत', local: 'मुफ़्त, हर सुविधा', cloud: 'सदस्यता या फ़ीचर टियर', edge: 'local' },
+        { criterion: 'निर्यात', local: 'आपके नियंत्रण वाला JSON बैकअप', cloud: 'आम तौर पर CSV, कभी-कभी बंद', edge: 'local' },
+        { criterion: 'लाइव बैंक सिंक', local: 'मैन्युअल एंट्री / आयात', cloud: 'स्वचालित एग्रीगेशन', edge: 'cloud' },
+        { criterion: 'साझा घरेलू बजट', local: 'फ़ाइल निर्यात कर साझा करें', cloud: 'रीयल-टाइम बहु-उपयोगकर्ता पहुँच', edge: 'cloud' },
+      ],
+      cloudEdge: 'क्लाउड ऐप्स लाइव बैंक एग्रीगेशन और रीयल-टाइम साझा बजट में जीतते हैं। अगर ये अनिवार्य हैं, तो क्लाउड इस्तेमाल करें — और नियमित निर्यात करें।',
+    },
   },
   {
     slug: 'health',
@@ -43,6 +60,20 @@ const COMPARISONS: Comparison[] = [
       { criterion: 'Cross-device sync', local: 'Manual backup and restore', cloud: 'Automatic', edge: 'cloud' },
     ],
     cloudEdge: 'Cloud apps win on social accountability and automatic multi-device sync. Local-first wins on privacy, price and offline use.',
+    hi: {
+      title: 'AbsoluteCal बनाम क्लाउड फ़िटनेस ऐप',
+      lede: 'खाना, गतिविधि और नींद इंसान की सबसे संवेदनशील लॉग में हैं। लोकल-फ़र्स्ट बदलता है कि इन्हें कौन खनन कर सकता है।',
+      rows: [
+        { criterion: 'लॉग कहाँ रहते हैं', local: 'डिवाइस पर डेटाबेस', cloud: 'विक्रेता के सर्वर', edge: 'local' },
+        { criterion: 'ऑफ़लाइन चलता है', local: 'हाँ, GPS वॉक सहित', cloud: 'सीमित या नहीं', edge: 'local' },
+        { criterion: 'खाता ज़रूरी', local: 'नहीं', cloud: 'हाँ', edge: 'local' },
+        { criterion: 'कीमत', local: 'मुफ़्त, कोई Pro टियर नहीं', cloud: 'ट्रेंड और कोचिंग के लिए सदस्यता', edge: 'local' },
+        { criterion: 'Health Connect आयात', local: 'वैकल्पिक, सिर्फ़ पढ़ने योग्य', cloud: 'अक्सर ज़रूरी और दो-तरफ़ा', edge: 'local' },
+        { criterion: 'सोशल चैलेंज', local: 'शामिल नहीं', cloud: 'दोस्त, लीडरबोर्ड, कोचिंग', edge: 'cloud' },
+        { criterion: 'कई डिवाइस सिंक', local: 'मैन्युअल बैकअप और रिस्टोर', cloud: 'स्वचालित', edge: 'cloud' },
+      ],
+      cloudEdge: 'क्लाउड ऐप्स सामाजिक जवाबदेही और अपने-आप कई डिवाइस सिंक में जीतते हैं। लोकल-फ़र्स्ट निजता, कीमत और ऑफ़लाइन उपयोग में जीतता है।',
+    },
   },
   {
     slug: 'reading',
@@ -60,6 +91,20 @@ const COMPARISONS: Comparison[] = [
       { criterion: 'Cross-device sync', local: 'Manual transfer', cloud: 'Automatic', edge: 'cloud' },
     ],
     cloudEdge: 'Cloud reading apps win on recommendations and automatic sync. Local-first wins on ownership, offline reading and no account.',
+    hi: {
+      title: 'Reading Tracker बनाम क्लाउड रीडिंग ऐप',
+      lede: 'पढ़ने का इतिहास रुचियाँ, दिनचर्या और ध्यान दिखाता है। इसे स्थानीय रखना चुपचाप लेकिन सार्थक चुनाव है।',
+      rows: [
+        { criterion: 'लाइब्रेरी कहाँ रहती है', local: 'ब्राउज़र या डिवाइस स्टोरेज', cloud: 'विक्रेता खाता', edge: 'local' },
+        { criterion: 'ऑफ़लाइन चलता है', local: 'हाँ, इंस्टॉल करने योग्य', cloud: 'आम तौर पर सिर्फ़ कैश', edge: 'local' },
+        { criterion: 'खाता ज़रूरी', local: 'नहीं', cloud: 'हाँ', edge: 'local' },
+        { criterion: 'कीमत', local: 'मुफ़्त, हर सुविधा', cloud: 'सदस्यता या विज्ञापन', edge: 'local' },
+        { criterion: 'बैकअप', local: 'आपके नियंत्रण वाला एन्क्रिप्टेड निर्यात', cloud: 'प्रबंधित, विक्रेता के पास', edge: 'tie' },
+        { criterion: 'सिफ़ारिशें', local: 'कोई नहीं', cloud: 'व्यक्तिगत खोज', edge: 'cloud' },
+        { criterion: 'कई डिवाइस सिंक', local: 'मैन्युअल स्थानांतरण', cloud: 'स्वचालित', edge: 'cloud' },
+      ],
+      cloudEdge: 'क्लाउड रीडिंग ऐप्स सिफ़ारिशों और अपने-आप सिंक में जीतते हैं। लोकल-फ़र्स्ट स्वामित्व, ऑफ़लाइन पढ़ाई और बिना खाते में जीतता है।',
+    },
   },
   {
     slug: 'notes',
@@ -77,36 +122,52 @@ const COMPARISONS: Comparison[] = [
       { criterion: 'Long-term readability', local: 'Plain files, decades of tools', cloud: 'Depends on export quality', edge: 'local' },
     ],
     cloudEdge: 'SaaS notes win on real-time collaboration and managed backups. Local-first wins on permanence, price and offline access.',
+    hi: {
+      title: 'लोकल नोट्स स्टैक बनाम SaaS नोट्स',
+      lede: 'सोच नोट्स में होती है। लोकल स्टैक सेट करना कम आसान है, लेकिन विक्रेता के भटकने पर यह गायब नहीं होता।',
+      rows: [
+        { criterion: 'नोट्स कहाँ रहते हैं', local: 'डिस्क पर Markdown या SQLite', cloud: 'विक्रेता कार्यक्षेत्र', edge: 'local' },
+        { criterion: 'ऑफ़लाइन चलता है', local: 'हाँ', cloud: 'अक्सर आंशिक', edge: 'local' },
+        { criterion: 'खाता ज़रूरी', local: 'नहीं', cloud: 'हाँ', edge: 'local' },
+        { criterion: 'कीमत', local: 'मुफ़्त या एकमुश्त', cloud: 'प्रति-सीट सदस्यता', edge: 'local' },
+        { criterion: 'रीयल-टाइम सहयोग', local: 'Git या फ़ाइल सिंक', cloud: 'लाइव मल्टीप्लेयर एडिटिंग', edge: 'cloud' },
+        { criterion: 'प्रबंधित बैकअप', local: 'आप चलाते हैं', cloud: 'विक्रेता चलाता है', edge: 'cloud' },
+        { criterion: 'दीर्घकालिक पठनीयता', local: 'सादी फ़ाइलें, दशकों के औज़ार', cloud: 'निर्यात की गुणवत्ता पर निर्भर', edge: 'local' },
+      ],
+      cloudEdge: 'SaaS नोट्स रीयल-टाइम सहयोग और प्रबंधित बैकअप में जीतते हैं। लोकल-फ़र्स्ट स्थायित्व, कीमत और ऑफ़लाइन पहुँच में जीतता है।',
+    },
   },
 ]
 
 function ComparisonPage({ comparison }: { comparison: Comparison }) {
+  const { lang, t } = useLanguage()
+  const copy = lang === 'hi' ? comparison.hi : comparison
   return (
     <section className="section suite-page" aria-labelledby="compare-title">
       <div className="container">
-        <a className="suite-back" href="#/compare">← All comparisons</a>
-        <p className="eyebrow">HONEST COMPARISON · NO STRAW MEN</p>
-        <h1 className="suite-page-title" id="compare-title">{comparison.title}</h1>
-        <p className="suite-lede">{comparison.lede}</p>
+        <a className="suite-back" href="#/compare">← {t('All comparisons', 'सभी तुलनाएँ')}</a>
+        <p className="eyebrow">{t('HONEST COMPARISON · NO STRAW MEN', 'ईमानदार तुलना · कोई बनावटी विरोधी नहीं')}</p>
+        <h1 className="suite-page-title" id="compare-title">{copy.title}</h1>
+        <p className="suite-lede">{copy.lede}</p>
         <div className="bp-table-wrap">
-          <table className="bp-table" aria-label={`${comparison.title} comparison`}>
-            <thead><tr><th>CRITERION</th><th>LOCAL-FIRST</th><th>CLOUD APP</th><th>EDGE</th></tr></thead>
+          <table className="bp-table" aria-label={`${copy.title} ${t('comparison', 'तुलना')}`}>
+            <thead><tr><th>{t('CRITERION', 'मानदंड')}</th><th>{t('LOCAL-FIRST', 'लोकल-फ़र्स्ट')}</th><th>{t('CLOUD APP', 'क्लाउड ऐप')}</th><th>{t('EDGE', 'बढ़त')}</th></tr></thead>
             <tbody>
-              {comparison.rows.map(row => (
+              {copy.rows.map(row => (
                 <tr key={row.criterion}>
                   <td className="bp-table__name">{row.criterion}</td>
                   <td>{row.local}</td>
                   <td>{row.cloud}</td>
-                  <td>{row.edge === 'local' ? 'LOCAL' : row.edge === 'cloud' ? 'CLOUD' : 'TIE'}</td>
+                  <td>{row.edge === 'local' ? t('LOCAL', 'लोकल') : row.edge === 'cloud' ? t('CLOUD', 'क्लाउड') : t('TIE', 'बराबर')}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <div className="bp-compare__verdict">
-          <p className="bp-eyebrow">WHERE THE CLOUD WINS</p>
-          <p>{comparison.cloudEdge}</p>
-          <a className="bp-btn" href={`#/apps/${comparison.appId}`}>VIEW {comparison.app.toUpperCase()} ↗</a>
+          <p className="bp-eyebrow">{t('WHERE THE CLOUD WINS', 'क्लाउड कहाँ जीतता है')}</p>
+          <p>{copy.cloudEdge}</p>
+          <a className="bp-btn" href={`#/apps/${comparison.appId}`}>{t('VIEW', 'देखें')} {comparison.app.toUpperCase()} ↗</a>
         </div>
       </div>
     </section>
@@ -114,23 +175,27 @@ function ComparisonPage({ comparison }: { comparison: Comparison }) {
 }
 
 export default function Compare({ slug }: { slug?: string }) {
+  const { lang, t } = useLanguage()
   const selected = COMPARISONS.find(item => item.slug === slug)
   if (selected) return <ComparisonPage comparison={selected} />
   return (
     <section className="section suite-directory" aria-labelledby="compare-index-title">
       <div className="container">
-        <p className="eyebrow">COMPARISONS · CLOUD VS LOCAL</p>
-        <h1 className="suite-page-title" id="compare-index-title">What you gain. What you give up.</h1>
-        <p className="suite-lede">Local-first is not automatically better at everything. These pages name the trade-offs, including where a cloud app genuinely wins.</p>
+        <p className="eyebrow">{t('COMPARISONS · CLOUD VS LOCAL', 'तुलनाएँ · क्लाउड बनाम लोकल')}</p>
+        <h1 className="suite-page-title" id="compare-index-title">{t('What you gain. What you give up.', 'क्या मिलता है। क्या छोड़ना पड़ता है।')}</h1>
+        <p className="suite-lede">{t('Local-first is not automatically better at everything. These pages name the trade-offs, including where a cloud app genuinely wins.', 'लोकल-फ़र्स्ट हर चीज़ में अपने-आप बेहतर नहीं है। ये पेज सौदे साफ़ बताते हैं, जिनमें वे जगहें भी हैं जहाँ क्लाउड ऐप सचमुच जीतता है।')}</p>
         <div className="suite-grid" style={{ marginTop: 34 }}>
-          {COMPARISONS.map(item => (
-            <article className="suite-card" key={item.slug}>
-              <div className="suite-card__top"><span className="suite-card__kind">{item.app}</span><span className="suite-card__badge">TRADE-OFFS</span></div>
-              <h3>{item.title}</h3>
-              <p>{item.lede}</p>
-              <a className="suite-card__link" href={`#/compare/${item.slug}`}>Read comparison <span aria-hidden="true">↗</span></a>
-            </article>
-          ))}
+          {COMPARISONS.map(item => {
+            const copy = lang === 'hi' ? item.hi : item
+            return (
+              <article className="suite-card" key={item.slug}>
+                <div className="suite-card__top"><span className="suite-card__kind">{item.app}</span><span className="suite-card__badge">{t('TRADE-OFFS', 'सौदे')}</span></div>
+                <h3>{copy.title}</h3>
+                <p>{copy.lede}</p>
+                <a className="suite-card__link" href={`#/compare/${item.slug}`}>{t('Read comparison', 'तुलना पढ़ें')} <span aria-hidden="true">↗</span></a>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

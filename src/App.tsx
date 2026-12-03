@@ -9,6 +9,8 @@ import Compare from './components/Compare'
 import Ecosystem from './components/Ecosystem'
 import FieldNotes from './components/FieldNotes'
 import Footer from './components/Footer'
+import DataPlayground from './components/DataPlayground'
+import InstallMatrix from './components/InstallMatrix'
 import LatencySimulator from './components/LatencySimulator'
 import { LegalSection } from './components/Legal'
 import LocalHistory from './components/LocalHistory'
@@ -21,18 +23,10 @@ import SoftwareBay from './components/SoftwareBay'
 import Sovereignty from './components/Sovereignty'
 import StackAudit from './components/StackAudit'
 import TechnicalLedger from './components/TechnicalLedger'
+import UpdatePrompt from './components/UpdatePrompt'
 import WhatIf from './components/WhatIf'
+import { applySeo } from './lib/seo'
 const Apps = lazy(() => import('./components/Apps'))
-
-const TITLES: Record<string, string> = {
-  '#/apps': 'Apps',
-  '#/compare': 'Comparisons',
-  '#/notes': 'Field notes',
-  '#/status': 'Release status',
-  '#/security': 'Security & threat model',
-  '#/accessibility': 'Accessibility',
-  '#/roadmap': 'Roadmap',
-}
 
 export default function App() {
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
@@ -45,9 +39,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const base = route.split('/').slice(0, 2).join('/')
-    const pageTitle = route.startsWith('#/apps/') ? 'App details' : TITLES[base]
-    document.title = pageTitle ? `${pageTitle} · CensorisLabs` : 'CensorisLabs — Local-First Software'
+    applySeo(route)
   }, [route])
 
   const segment = route.split('/')[2]
@@ -60,6 +52,7 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Nav />
       <CommandPalette />
+      <UpdatePrompt />
 
       <main id="main">
         {isAppPage ? (
@@ -72,6 +65,10 @@ export default function App() {
           <FieldNotes slug={segment} />
         ) : route === '#/status' ? (
           <ReleaseStatus />
+        ) : route === '#/matrix' ? (
+          <InstallMatrix />
+        ) : route === '#/playground' ? (
+          <DataPlayground />
         ) : route === '#/security' ? (
           <Security />
         ) : route === '#/accessibility' ? (

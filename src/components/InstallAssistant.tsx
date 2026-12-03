@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
-type Asset = { name: string; digest?: string }
-type Release = { tag_name: string; assets: Asset[] }
+import { findAsset, getReleases } from '../lib/releases'
 
 type Platform = 'windows' | 'android'
 
@@ -12,16 +11,11 @@ export default function InstallAssistant({ appId, appName, androidOnly = false }
 
   useEffect(() => {
     let alive = true
-    fetch('https://api.github.com/repos/CensorisLabs/censorislabs-landing/releases?per_page=20', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json() as Promise<Release[]> })
+    getReleases()
       .then(data => {
         if (!alive) return
-        const suffix = `${appId}-${platform}.${platform === 'windows' ? 'exe' : 'apk'}`
-        for (const release of data) {
-          const asset = release.assets?.find(item => item.name.toLowerCase() === suffix)
-          if (asset?.digest) { setDigest(asset.digest); return }
-        }
-        setDigest('')
+        const match = findAsset(data, appId, platform)
+        setDigest(match?.asset.digest || '')
       })
       .catch(() => { if (alive) setDigest('') })
     return () => { alive = false }

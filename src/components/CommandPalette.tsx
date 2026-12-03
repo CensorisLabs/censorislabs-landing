@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 import { PRODUCTS } from '../data/products'
 
@@ -16,6 +16,8 @@ const PAGES: Entry[] = [
   { label: 'Compare', hint: 'Cloud vs local', href: '#/compare', group: 'PAGES' },
   { label: 'Field notes', hint: 'Changelog and writing', href: '#/notes', group: 'PAGES' },
   { label: 'Release status', hint: 'Build dashboard', href: '#/status', group: 'PAGES' },
+  { label: 'Install matrix', hint: 'Asset and device checks', href: '#/matrix', group: 'PAGES' },
+  { label: 'Data playground', hint: 'Export and import JSON', href: '#/playground', group: 'PAGES' },
   { label: 'Security & threat model', hint: 'What the network sees', href: '#/security', group: 'PAGES' },
   { label: 'Accessibility', hint: 'Statement and shortcuts', href: '#/accessibility', group: 'PAGES' },
   { label: 'Roadmap', hint: 'Vote locally', href: '#/roadmap', group: 'PAGES' },
@@ -31,6 +33,8 @@ export default function CommandPalette() {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const previousFocus = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -51,11 +55,23 @@ export default function CommandPalette() {
 
   useEffect(() => {
     if (open) {
+      previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
       setQuery('')
       setActive(0)
       window.setTimeout(() => inputRef.current?.focus(), 20)
+      return () => previousFocus.current?.focus()
     }
   }, [open])
+
+  const trapFocus = (event: ReactKeyboardEvent) => {
+    if (event.key !== 'Tab') return
+    const nodes = [...(panelRef.current?.querySelectorAll<HTMLElement>('input, button, [href]') ?? [])].filter(node => !node.hasAttribute('disabled'))
+    if (!nodes.length) return
+    const first = nodes[0]
+    const last = nodes[nodes.length - 1]
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+  }
 
   const results = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -74,7 +90,7 @@ export default function CommandPalette() {
   return (
     <div className="bp-palette" role="dialog" aria-modal="true" aria-label="Search the site">
       <button type="button" className="bp-palette__backdrop" aria-label="Close search" onClick={() => setOpen(false)} />
-      <div className="bp-palette__panel">
+      <div className="bp-palette__panel" ref={panelRef} onKeyDown={trapFocus}>
         <div className="bp-palette__input-row">
           <span aria-hidden="true">⌘K</span>
           <input

@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { PRODUCTS } from '../data/products'
-
-type Asset = { name: string; size: number; updated_at: string }
-type Release = { tag_name: string; published_at: string; assets: Asset[] }
+import { findAsset, getReleases, type Release } from '../lib/releases'
 
 export default function ReleaseStatus() {
   const [releases, setReleases] = useState<Release[] | null>(null)
@@ -11,21 +9,13 @@ export default function ReleaseStatus() {
 
   useEffect(() => {
     let alive = true
-    fetch('https://api.github.com/repos/CensorisLabs/censorislabs-landing/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json() as Promise<Release[]> })
-      .then(data => { if (alive) setReleases(Array.isArray(data) ? data : []) })
+    getReleases()
+      .then(data => { if (alive) setReleases(data) })
       .catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [])
 
-  const latest = (appId: string, platform: 'windows' | 'android') => {
-    const suffix = `${appId}-${platform}.${platform === 'windows' ? 'exe' : 'apk'}`
-    for (const release of releases ?? []) {
-      const asset = release.assets?.find(item => item.name.toLowerCase() === suffix)
-      if (asset) return { release, asset }
-    }
-    return null
-  }
+  const latest = (appId: string, platform: 'windows' | 'android') => findAsset(releases ?? [], appId, platform)
 
   return (
     <section className="section suite-page" aria-labelledby="status-title">

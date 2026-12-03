@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react'
 
 import { PRODUCTS, type Product } from '../data/products'
 import { useLanguage } from '../i18n'
+import { getReleases, type Release, type ReleaseAsset } from '../lib/releases'
 import AppDemo from './AppDemo'
 import InstallAssistant from './InstallAssistant'
-
-type ReleaseAsset = { name: string; size: number; browser_download_url: string; digest?: string; updated_at?: string }
-type Release = { tag_name: string; assets: ReleaseAsset[]; body?: string; published_at?: string }
 
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 
@@ -36,9 +34,8 @@ function useReleases(appId?: string) {
     if (!appId) return
     let alive = true
     setState('loading')
-    fetch('https://api.github.com/repos/CensorisLabs/censorislabs-landing/releases', { headers: { Accept: 'application/vnd.github+json' } })
-      .then(response => { if (!response.ok) throw new Error(`Release lookup returned ${response.status}`); return response.json() as Promise<Release[]> })
-      .then(data => { if (alive) { const list = Array.isArray(data) ? data : []; setReleases(list); setTag(list[0]?.tag_name || ''); setState(list.length ? 'ready' : 'empty') } })
+    getReleases()
+      .then(list => { if (alive) { setReleases(list); setTag(list[0]?.tag_name || ''); setState(list.length ? 'ready' : 'empty') } })
       .catch(() => { if (alive) setState('error') })
     return () => { alive = false }
   }, [appId])

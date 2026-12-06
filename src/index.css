@@ -1765,6 +1765,10 @@ body {
 }
 .bp-playground__empty { color: #7E8691; font-size: 13px; }
 .bp-playground__note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
   margin: 0 0 8px;
   padding: 10px 12px;
   border-left: 2px solid #FF5A1F;
@@ -1772,8 +1776,10 @@ body {
   color: #F2F4F7;
   font-size: 13px;
   line-height: 1.6;
-  white-space: pre-wrap;
 }
+.bp-playground__note span { white-space: pre-wrap; }
+.bp-playground__note button { flex: none; background: transparent; border: 0; color: #7E8691; padding: 0 2px; cursor: pointer; font-size: 13px; }
+.bp-playground__note button:hover { color: #FF5A1F; }
 @media (max-width: 760px) {
   .bp-playground { grid-template-columns: 1fr; }
   .bp-update { left: 12px; right: 12px; bottom: 12px; }
@@ -1843,6 +1849,9 @@ main#main:focus { outline: none; }
   font-size: 12px;
 }
 .bp-verify__controls input[type="file"] { padding: 5px; }
+.bp-verify__file { border: 1px dashed transparent; border-radius: 8px; padding: 4px; transition: border-color 120ms ease, background 120ms ease; }
+.bp-verify__file--active { border-color: #FF5A1F; background: rgba(255, 90, 31, 0.06); }
+.bp-verify__drop { color: #7E8691; font-size: 8px; letter-spacing: 0.06em; text-transform: none; }
 .bp-verify__expected {
   display: grid;
   gap: 6px;

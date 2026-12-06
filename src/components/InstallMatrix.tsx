@@ -50,7 +50,7 @@ export default function InstallMatrix() {
                   const ready = valid(win?.asset) && valid(apk?.asset)
                   return (
                     <tr key={product.id}>
-                      <td className="bp-table__name">{product.name}</td>
+                      <td className="bp-table__name"><a className="bp-link" href={`#/apps/${product.id}`}>{product.name}</a></td>
                       <td>{win?.release.tag_name ?? '—'}</td>
                       <td>{apk?.release.tag_name ?? '—'}</td>
                       <td>{win?.asset.digest ? 'YES' : 'NO'}</td>

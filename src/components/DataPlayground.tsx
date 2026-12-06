@@ -61,6 +61,11 @@ export default function DataPlayground() {
     setPendingImport(null)
   }
 
+  const removeNote = (id: string) => {
+    setNotes(current => current.filter(note => note.id !== id))
+    setMessage(t('Removed one local note.', 'एक स्थानीय नोट हटा दिया।'))
+  }
+
   const exportData = () => {
     const blob = new Blob([JSON.stringify({ format: 'censorislabs-playground', version: 1, notes }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -127,7 +132,12 @@ export default function DataPlayground() {
           <div className="bp-playground__list">
             <p className="bp-eyebrow">{t('LOCAL NOTES', 'स्थानीय नोट्स')} · {notes.length}</p>
             {notes.length === 0 && <p className="bp-playground__empty">{t('No notes yet. Add one and export it.', 'अभी कोई नोट नहीं। एक जोड़ें और निर्यात करें।')}</p>}
-            {notes.map(note => <p key={note.id} className="bp-playground__note">{note.text}</p>)}
+            {notes.map(note => (
+              <div key={note.id} className="bp-playground__note">
+                <span>{note.text}</span>
+                <button type="button" onClick={() => removeNote(note.id)} aria-label={`${t('Remove note', 'नोट हटाएँ')}: ${note.text.slice(0, 60)}`}>✕</button>
+              </div>
+            ))}
           </div>
         </div>
 

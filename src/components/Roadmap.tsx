@@ -27,6 +27,7 @@ export default function Roadmap() {
   }
 
   const sorted = [...ITEMS].sort((a, b) => (votes[b.id] || 0) - (votes[a.id] || 0))
+  const hasVotes = Object.values(votes).some(Boolean)
 
   return (
     <section className="section suite-page" aria-labelledby="roadmap-title">
@@ -53,6 +54,11 @@ export default function Roadmap() {
           })}
         </div>
 
+        {hasVotes && (
+          <div className="bp-note__foot">
+            <button type="button" className="bp-btn" onClick={() => setVotes({})}>{t('CLEAR MY VOTES', 'मेरे वोट साफ़ करें')}</button>
+          </div>
+        )}
         <p className="suite-checkout-note">{t('This page is a lightweight signal, not a binding plan. Local votes do not reach the maintainers unless you send them.', 'यह पेज हल्का संकेत है, बाध्यकारी योजना नहीं। स्थानीय वोट तब तक मेंटेनर तक नहीं पहुँचते जब तक आप उन्हें भेजें नहीं।')}</p>
       </div>
     </section>

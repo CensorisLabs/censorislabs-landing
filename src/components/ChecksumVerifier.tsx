@@ -17,6 +17,7 @@ export default function ChecksumVerifier({ releases }: { releases: Release[] }) 
   const [status, setStatus] = useState<Status>('idle')
   const [actual, setActual] = useState('')
   const [fileName, setFileName] = useState('')
+  const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   const match = findAsset(releases, appId, platform)
@@ -26,6 +27,7 @@ export default function ChecksumVerifier({ releases }: { releases: Release[] }) 
     setStatus('idle')
     setActual('')
     setFileName('')
+    setDragging(false)
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -74,8 +76,19 @@ export default function ChecksumVerifier({ releases }: { releases: Release[] }) 
             <option value="android">Android (.apk)</option>
           </select>
         </label>
-        <label className="bp-verify__file">{t('Installer file', 'इंस्टॉलर फ़ाइल')}
+        <label
+          className={`bp-verify__file ${dragging ? 'bp-verify__file--active' : ''}`}
+          onDragOver={event => { event.preventDefault(); if (expected) setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={event => {
+            event.preventDefault()
+            setDragging(false)
+            if (expected) void verify(event.dataTransfer.files[0])
+          }}
+        >
+          {t('Installer file', 'इंस्टॉलर फ़ाइल')}
           <input ref={inputRef} type="file" accept=".exe,.apk,application/octet-stream" disabled={!expected} onChange={event => verify(event.target.files?.[0])} />
+          {expected && <span className="bp-verify__drop">{t('or drop the installer here', 'या इंस्टॉलर यहाँ छोड़ें')}</span>}
         </label>
       </div>
 

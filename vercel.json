@@ -1,20 +1,20 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/__routes/home" },
-    { "source": "/apps", "destination": "/__routes/apps" },
-    { "source": "/compare", "destination": "/__routes/compare" },
-    { "source": "/notes", "destination": "/__routes/notes" },
-    { "source": "/status", "destination": "/__routes/status" },
-    { "source": "/matrix", "destination": "/__routes/matrix" },
-    { "source": "/security", "destination": "/__routes/security" },
-    { "source": "/accessibility", "destination": "/__routes/accessibility" },
-    { "source": "/roadmap", "destination": "/__routes/roadmap" },
-    { "source": "/playground", "destination": "/__routes/playground" },
-    { "source": "/data", "destination": "/__routes/data" },
-    { "source": "/help", "destination": "/__routes/help" },
-    { "source": "/apps/:id", "destination": "/__routes/apps/:id" },
-    { "source": "/notes/:slug", "destination": "/__routes/notes/:slug" },
-    { "source": "/compare/:slug", "destination": "/__routes/compare/:slug" }
+    { "source": "/", "destination": "/route-pages/home" },
+    { "source": "/apps", "destination": "/route-pages/apps" },
+    { "source": "/compare", "destination": "/route-pages/compare" },
+    { "source": "/notes", "destination": "/route-pages/notes" },
+    { "source": "/status", "destination": "/route-pages/status" },
+    { "source": "/matrix", "destination": "/route-pages/matrix" },
+    { "source": "/security", "destination": "/route-pages/security" },
+    { "source": "/accessibility", "destination": "/route-pages/accessibility" },
+    { "source": "/roadmap", "destination": "/route-pages/roadmap" },
+    { "source": "/playground", "destination": "/route-pages/playground" },
+    { "source": "/data", "destination": "/route-pages/data" },
+    { "source": "/help", "destination": "/route-pages/help" },
+    { "source": "/apps/:id", "destination": "/route-pages/apps/:id" },
+    { "source": "/notes/:slug", "destination": "/route-pages/notes/:slug" },
+    { "source": "/compare/:slug", "destination": "/route-pages/compare/:slug" }
   ],
   "headers": [
     {

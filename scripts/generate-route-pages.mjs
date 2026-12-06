@@ -75,17 +75,17 @@ function renderPage(path, { status = 200 } = {}) {
   return html
 }
 
-rmSync(join(dist, '__routes'), { recursive: true, force: true })
-mkdirSync(join(dist, '__routes'), { recursive: true })
+rmSync(join(dist, 'route-pages'), { recursive: true, force: true })
+mkdirSync(join(dist, 'route-pages'), { recursive: true })
 
 for (const route of ALL_ROUTES) {
   const relative = route === '/' ? 'home' : route.replace(/^\//, '')
-  const target = join(dist, '__routes', `${relative}.html`)
+  const target = join(dist, 'route-pages', `${relative}.html`)
   mkdirSync(dirname(target), { recursive: true })
   writeFileSync(target, renderPage(route), 'utf8')
 }
 
-writeFileSync(join(dist, '__routes', '404.html'), renderPage('/404-not-found', { status: 404 }), 'utf8')
+writeFileSync(join(dist, 'route-pages', '404.html'), renderPage('/404-not-found', { status: 404 }), 'utf8')
 writeFileSync(join(dist, '404.html'), renderPage('/404-not-found', { status: 404 }), 'utf8')
 
 writeFileSync(join(dist, 'routes.json'), `${JSON.stringify(ALL_ROUTES.sort(), null, 2)}\n`, 'utf8')

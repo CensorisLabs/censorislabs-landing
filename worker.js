@@ -111,7 +111,7 @@ export default {
     }
     const routes = await knownRoutes(env, url)
     if (routes?.has(url.pathname)) {
-      const assetPath = url.pathname === '/' ? '/__routes/home' : `/__routes${url.pathname}`
+      const assetPath = url.pathname === '/' ? '/route-pages/home' : `/route-pages${url.pathname}`
       const response = await env.ASSETS.fetch(new Request(new URL(assetPath, url), request))
       if (response.ok) return secure(response)
     }

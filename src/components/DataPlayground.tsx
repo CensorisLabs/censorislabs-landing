@@ -20,6 +20,7 @@ export default function DataPlayground() {
   const [draft, setDraft] = useState('')
   const [message, setMessage] = useState('')
   const [clearArmed, setClearArmed] = useState(false)
+  const [pendingImport, setPendingImport] = useState<Note[] | null>(null)
   const clearTimer = useRef<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -39,6 +40,7 @@ export default function DataPlayground() {
     }
     if (clearTimer.current) window.clearTimeout(clearTimer.current)
     setClearArmed(false)
+    setPendingImport(null)
     setNotes([])
     setMessage(t('Cleared this browser copy.', 'इस ब्राउज़र की प्रति साफ़ कर दी।'))
   }
@@ -50,6 +52,13 @@ export default function DataPlayground() {
     setDraft('')
     setClearArmed(false)
     setMessage(t('Saved to this browser only.', 'सिर्फ़ इस ब्राउज़र में सहेजा गया।'))
+  }
+
+  const confirmImport = () => {
+    if (!pendingImport) return
+    setNotes(pendingImport)
+    setMessage(t(`Replaced this browser copy with ${pendingImport.length} imported note${pendingImport.length === 1 ? '' : 's'}.`, `इस ब्राउज़र की प्रति ${pendingImport.length} आयातित नोट से बदल दी।`))
+    setPendingImport(null)
   }
 
   const exportData = () => {
@@ -69,8 +78,13 @@ export default function DataPlayground() {
       const parsed = JSON.parse(await file.text()) as { notes?: Note[] }
       if (!Array.isArray(parsed.notes)) throw new Error('No notes array')
       const clean = parsed.notes.filter(note => typeof note?.text === 'string').map(note => ({ id: crypto.randomUUID(), text: note.text }))
-      setNotes(clean)
-      setMessage(t(`Imported ${clean.length} note${clean.length === 1 ? '' : 's'} from your file.`, `आपकी फ़ाइल से ${clean.length} नोट आयात हुए।`))
+      if (notes.length > 0) {
+        setPendingImport(clean)
+        setMessage('')
+      } else {
+        setNotes(clean)
+        setMessage(t(`Imported ${clean.length} note${clean.length === 1 ? '' : 's'} from your file.`, `आपकी फ़ाइल से ${clean.length} नोट आयात हुए।`))
+      }
     } catch {
       setMessage(t('That file is not a playground export.', 'यह फ़ाइल प्लेग्राउंड निर्यात नहीं है।'))
     }
@@ -98,6 +112,15 @@ export default function DataPlayground() {
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={event => importData(event.target.files?.[0])} />
               <button type="button" className={`bp-btn ${clearArmed ? 'bp-btn--solid' : ''}`} onClick={clearNotes} disabled={!notes.length} aria-label={clearArmed ? t('Clear all local notes now', 'सभी स्थानीय नोट अभी साफ़ करें') : t('Clear all local notes', 'सभी स्थानीय नोट साफ़ करें')}>[ {clearArmed ? t('CONFIRM CLEAR', 'साफ़ करने की पुष्टि') : t('CLEAR', 'साफ़ करें')} ]</button>
             </div>
+            {pendingImport && (
+              <div className="bp-playground__confirm" role="alert">
+                <p>{t(`Replace ${notes.length} local note${notes.length === 1 ? '' : 's'} with ${pendingImport.length} imported note${pendingImport.length === 1 ? '' : 's'}?`, `${notes.length} स्थानीय नोट को ${pendingImport.length} आयातित नोट से बदलें?`)}</p>
+                <div className="bp-playground__actions">
+                  <button type="button" className="bp-btn bp-btn--solid" onClick={confirmImport}>{t('REPLACE NOTES', 'नोट बदलें')}</button>
+                  <button type="button" className="bp-btn" onClick={() => setPendingImport(null)}>{t('CANCEL', 'रद्द करें')}</button>
+                </div>
+              </div>
+            )}
             {message && <p className="bp-playground__message" role="status">{message}</p>}
           </div>
 

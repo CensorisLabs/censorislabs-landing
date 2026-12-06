@@ -1751,6 +1751,9 @@ body {
 .bp-playground__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .bp-playground__actions .bp-btn { min-height: 36px; padding: 7px 10px; font-size: 9px; }
 .bp-playground__message { margin-top: 12px; color: #10B981; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+.bp-playground__confirm { margin-top: 12px; padding: 12px; border: 1px solid rgba(255, 90, 31, 0.4); background: rgba(255, 90, 31, 0.06); }
+.bp-playground__confirm p { margin: 0; color: #F2F4F7; font-size: 13px; line-height: 1.6; }
+.bp-playground__confirm .bp-playground__actions { margin-top: 10px; }
 .bp-playground__list {
   min-height: 220px;
   max-height: 420px;

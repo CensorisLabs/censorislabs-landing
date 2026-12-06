@@ -20,8 +20,10 @@ const CONTENT: Record<'en' | 'hi', { eyebrow: string; title: string; lede: strin
       {
         heading: 'Local data',
         items: [
-          'Theme, low-end mode, language, arcade high score, stack audit and roadmap votes are stored in this browser only.',
-          'Clearing site data removes them. There is no server-side copy and no account to delete.',
+          'Theme, low-end mode, language, arcade high score, stack audit, roadmap votes and page preferences are stored in this browser only.',
+          'Search keeps the names of recently viewed pages, and the data playground keeps any notes you add, in this browser. Clear recent pages from search and clear playground notes with its two-step button.',
+          'Release metadata is cached in sessionStorage for five minutes and disappears when the tab closes.',
+          'Clearing site data removes all of it. There is no server-side copy and no account to delete.',
           'App data lives in the app’s own storage or database. The site cannot read it.',
         ],
       },
@@ -63,8 +65,10 @@ const CONTENT: Record<'en' | 'hi', { eyebrow: string; title: string; lede: strin
       {
         heading: 'स्थानीय डेटा',
         items: [
-          'थीम, लो-एंड मोड, भाषा, आर्केड हाई स्कोर, स्टैक ऑडिट और रोडमैप वोट सिर्फ़ इस ब्राउज़र में रहते हैं।',
-          'साइट डेटा साफ़ करने पर वे हट जाते हैं। कोई सर्वर-साइड प्रति नहीं और हटाने के लिए कोई खाता नहीं।',
+          'थीम, लो-एंड मोड, भाषा, आर्केड हाई स्कोर, स्टैक ऑडिट, रोडमैप वोट और पेज प्राथमिकताएँ सिर्फ़ इस ब्राउज़र में रहते हैं।',
+          'खोज हाल में देखे पेजों के नाम रखती है, और डेटा प्लेग्राउंड आपके जोड़े नोट रखता है — इसी ब्राउज़र में। खोज से हाल के पेज साफ़ करें और प्लेग्राउंड के दो-चरणीय बटन से नोट साफ़ करें।',
+          'रिलीज़ मेटाडेटा पाँच मिनट के लिए sessionStorage में कैश होता है और टैब बंद होने पर चला जाता है।',
+          'साइट डेटा साफ़ करने पर यह सब हट जाता है। कोई सर्वर-साइड प्रति नहीं और हटाने के लिए कोई खाता नहीं।',
           'ऐप डेटा ऐप के अपने स्टोरेज या डेटाबेस में रहता है। साइट उसे नहीं पढ़ सकती।',
         ],
       },

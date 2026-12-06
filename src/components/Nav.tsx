@@ -36,6 +36,12 @@ export default function Nav() {
     return () => window.removeEventListener('hashchange', sync)
   }, [])
   useEffect(() => {
+    if (!open) return
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  useEffect(() => {
     const sync = () => setOnline(navigator.onLine)
     window.addEventListener('online', sync)
     window.addEventListener('offline', sync)
@@ -90,7 +96,7 @@ export default function Nav() {
               <label><input type="checkbox" checked={lowPerformance} onChange={(e) => setLowPerformance(e.target.checked)} /> {t('Low-end mode', 'लो-एंड मोड')}</label>
             </div>
           </details>
-          <button type="button" className="bp-menu" onClick={() => setOpen((v) => !v)} aria-label="Menu" aria-expanded={open}>
+          <button type="button" className="bp-menu" onClick={() => setOpen((v) => !v)} aria-label={open ? t('Close menu', 'मेन्यू बंद करें') : t('Menu', 'मेन्यू')} aria-expanded={open}>
             {open ? '✕' : '☰'}
           </button>
         </div>

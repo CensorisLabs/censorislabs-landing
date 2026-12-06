@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { COMPARISONS } from '../data/comparisons'
 import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
-import { useLanguage } from '../i18n'
+import { useLanguage, type Lang } from '../i18n'
 import { clearRecents, readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
 
 const PAGES: Entry[] = [
@@ -59,6 +59,17 @@ const ENTRIES: Entry[] = [
   ...COMPARISONS.map(item => ({ label: item.title, hint: 'Cloud vs local', href: `#/compare/${item.slug}`, group: 'COMPARISONS' })),
   ...PRODUCTS.map(product => ({ label: product.name, hint: product.kind, href: `#/apps/${product.id}`, group: 'APPS' })),
 ]
+
+function localizeEntry(entry: Entry, lang: Lang): Entry {
+  if (lang !== 'hi') return entry
+  const page = PAGE_HI[entry.href]
+  if (page) return { ...entry, ...page }
+  const note = NOTES.find(item => `#/notes/${item.slug}` === entry.href)
+  if (note?.hi) return { ...entry, label: note.hi.title }
+  const comparison = COMPARISONS.find(item => `#/compare/${item.slug}` === entry.href)
+  if (comparison) return { ...entry, label: comparison.hi.title, hint: 'क्लाउड बनाम लोकल' }
+  return entry
+}
 
 export default function CommandPalette() {
   const { lang, t } = useLanguage()
@@ -135,19 +146,13 @@ export default function CommandPalette() {
       const seen = new Set(recent.map(entry => entry.href))
       return [...recent, ...ENTRIES.filter(entry => !seen.has(entry.href))]
     }
-    return ENTRIES.filter(entry => `${entry.label} ${entry.hint} ${entry.group}`.toLowerCase().includes(needle))
-  }, [query, recent])
-
-  const localize = (entry: Entry): Entry => {
-    if (lang !== 'hi') return entry
-    const page = PAGE_HI[entry.href]
-    if (page) return { ...entry, ...page }
-    const note = NOTES.find(item => `#/notes/${item.slug}` === entry.href)
-    if (note?.hi) return { ...entry, label: note.hi.title }
-    const comparison = COMPARISONS.find(item => `#/compare/${item.slug}` === entry.href)
-    if (comparison) return { ...entry, label: comparison.hi.title, hint: 'क्लाउड बनाम लोकल' }
-    return entry
-  }
+    const tokens = needle.split(/\s+/).filter(Boolean)
+    return ENTRIES.filter(entry => {
+      const shown = localizeEntry(entry, lang)
+      const haystack = `${entry.label} ${entry.hint} ${entry.group} ${shown.label} ${shown.hint}`.toLowerCase()
+      return tokens.every(token => haystack.includes(token))
+    })
+  }, [lang, query, recent])
 
   const go = (entry?: Entry) => {
     if (!entry) return
@@ -183,7 +188,7 @@ export default function CommandPalette() {
         <div className="bp-palette__results" role="listbox" aria-label={t('Results', 'परिणाम')}>
           {results.length === 0 && <p className="bp-palette__empty">{t('No matches. Try “audit”, “status”, or an app name.', 'कोई मेल नहीं। “ऑडिट”, “स्थिति”, या ऐप का नाम आज़माएँ।')}</p>}
           {results.map((rawEntry, index) => {
-            const entry = localize(rawEntry)
+            const entry = localizeEntry(rawEntry, lang)
             return (
             <button
               key={`${entry.group}-${entry.label}-${entry.href}`}

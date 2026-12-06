@@ -59,7 +59,7 @@ function notFoundHeaders() {
 
 async function notFound(env, url) {
   try {
-    const response = await env.ASSETS.fetch(new Request(new URL('/404.html', url)))
+    const response = await env.ASSETS.fetch(new Request(new URL('/404', url)))
     if (response.ok) {
       return new Response(response.body, { status: 404, headers: notFoundHeaders() })
     }
@@ -111,7 +111,7 @@ export default {
     }
     const routes = await knownRoutes(env, url)
     if (routes?.has(url.pathname)) {
-      const assetPath = url.pathname === '/' ? '/__routes/home.html' : `/__routes${url.pathname}.html`
+      const assetPath = url.pathname === '/' ? '/__routes/home' : `/__routes${url.pathname}`
       const response = await env.ASSETS.fetch(new Request(new URL(assetPath, url), request))
       if (response.ok) return secure(response)
     }

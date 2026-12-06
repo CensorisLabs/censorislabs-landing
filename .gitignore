@@ -32,3 +32,6 @@ apps/*/node_modules/
 *.njsproj
 *.sln
 *.sw?
+
+# Archived duplicate trees
+.archive/

@@ -1,0 +1,9 @@
+{
+  "name": "ArthaSetu",
+  "slug": "arthasetu",
+  "version": "2.0.0",
+  "description": "Private, offline-first Indian personal finance tracker with statement import, planning, investing and markets",
+  "android": {
+    "package": "in.arthasetu.mobile"
+  }
+}

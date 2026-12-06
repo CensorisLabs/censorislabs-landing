@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ArthaSetu">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16382c"/>
+      <stop offset="0.6" stop-color="#1d4b39"/>
+      <stop offset="1" stop-color="#277251"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0d39b"/>
+      <stop offset="1" stop-color="#d6a65b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#9bc4a8" stroke-opacity="0.45" stroke-width="6"/>
+  <path d="M256 118 L344 386 H296 L256 268 L216 386 H168 Z" fill="url(#gold)"/>
+  <path d="M256 118 L344 386 H296 L256 268 Z" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="214" y="318" width="84" height="16" rx="8" fill="#eaf2e6" fill-opacity="0.92"/>
+</svg>

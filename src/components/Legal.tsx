@@ -22,8 +22,9 @@ function Terms() {
 
       <h3>1. Software is licensed, not sold</h3>
       <p>
-        Censoris, Vesper and any other CensorisLabs software are governed by the
-        licence terms shipped with each release. Where a release does not ship
+        Censoris, Vesper, ArthaSetu, AbsoluteCal, Reading Tracker and any other
+        CensorisLabs software are governed by the licence terms shipped with
+        each release. Where a release does not ship
         separate terms, you receive a limited, revocable, non-exclusive licence
         to install and use the software for its intended purpose. Site text,
         branding and the CensorisLabs wordmark remain the property of
@@ -115,6 +116,8 @@ function Privacy() {
       <ul>
         <li>No analytics, advertising, fingerprinting or tracking scripts are loaded.</li>
         <li>No cookies are set by this site.</li>
+        <li>Theme, language and page preferences, recent page names and playground notes stay in your browser and can be cleared there.</li>
+        <li>Release metadata is cached in session storage for five minutes and disappears when the tab closes.</li>
         <li>Fonts and assets are served from this domain — no third-party font or CDN requests.</li>
         <li>
           Our hosting provider may keep standard server logs (such as IP
@@ -299,9 +302,8 @@ export function LegalDialog({ doc, onClose }: LegalDialogProps) {
 
         <div className="dialog__body">
           <p className="draft-banner">
-            Draft for launch review. These notices must be checked by qualified
-            legal counsel for the governing jurisdiction before this site goes
-            live.
+            Plain-language notice of current practice. It is not a substitute
+            for advice from qualified legal counsel.
           </p>
           <Body />
         </div>

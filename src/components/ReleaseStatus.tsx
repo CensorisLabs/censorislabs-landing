@@ -57,8 +57,10 @@ export default function ReleaseStatus() {
       name: product.name,
       windows: win?.release.tag_name ?? '—',
       windowsHref: win?.asset.browser_download_url,
+      windowsDigest: win?.asset.digest ?? '',
       android: android?.release.tag_name ?? '—',
       androidHref: android?.asset.browser_download_url,
+      androidDigest: android?.asset.digest ?? '',
       latest: newest?.release.tag_name ?? '—',
       built: date,
       status,
@@ -74,8 +76,8 @@ export default function ReleaseStatus() {
       return `"${safe.replaceAll('"', '""')}"`
     }
     const lines = [
-      ['App', 'Windows', 'Android', 'Latest', 'Built', 'Status', 'Downloads'],
-      ...rows.map(row => [row.name, row.windows, row.android, row.latest, row.built, row.status, String(row.downloads)]),
+      ['App', 'Windows', 'Windows URL', 'Windows SHA-256', 'Android', 'Android URL', 'Android SHA-256', 'Latest', 'Built', 'Status', 'Downloads'],
+      ...rows.map(row => [row.name, row.windows, row.windowsHref ?? '', row.windowsDigest, row.android, row.androidHref ?? '', row.androidDigest, row.latest, row.built, row.status, String(row.downloads)]),
     ]
     const blob = new Blob([lines.map(line => line.map(escape).join(',')).join('\n')], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)

@@ -173,6 +173,13 @@ export default function CommandPalette() {
             value={query}
             onChange={event => { setQuery(event.target.value); setActive(0) }}
             onKeyDown={event => {
+              if (event.key === 'Escape' && query) {
+                event.preventDefault()
+                event.stopPropagation()
+                setQuery('')
+                setActive(0)
+                return
+              }
               if (event.key === 'ArrowDown') { event.preventDefault(); setActive(i => Math.min(i + 1, results.length - 1)) }
               if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(i - 1, 0)) }
               if (event.key === 'Home') { event.preventDefault(); setActive(0) }

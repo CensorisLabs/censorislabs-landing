@@ -97,19 +97,25 @@ export default function Arcade() {
     setRunning(true)
   }
 
+  const steer = (next: Dir) => {
+    turn(next)
+    if (!over) setRunning(true)
+  }
+
   return (
     <section className="bp-section" id="arcade" aria-labelledby="arcade-title">
       <div className="container">
         <p className="bp-eyebrow">{t('OFFLINE ARCADE · PACKET SNAKE', 'ऑफ़लाइन आर्केड · पैकेट स्नेक')}</p>
         <h2 className="bp-title bp-title--sm" id="arcade-title">{t('A small game that never asks for a connection.', 'एक छोटा खेल जो कभी कनेक्शन नहीं माँगता।')}</h2>
         <div className="bp-arcade">
-          <div className="bp-arcade__stage" tabIndex={0} onKeyDown={onKeyDown} aria-label="Packet Snake game. Focus here and use arrow keys or WASD.">
+          <div className="bp-arcade__stage" tabIndex={0} onKeyDown={onKeyDown} aria-label={t('Packet Snake game. Focus here and use arrow keys or WASD.', 'पैकेट स्नेक खेल। यहाँ फ़ोकस करें और तीर कुंजियाँ या WASD इस्तेमाल करें।')}>
             <div className="bp-arcade__hud">
-              <span>SCORE {String(score).padStart(3, '0')}</span>
-              <span>BEST {String(best).padStart(3, '0')}</span>
-              <span className={running ? 'bp-online' : 'bp-offline'}>{running ? '● LOCAL LOOP' : over ? '● COLLISION' : '● STANDBY'}</span>
+              <span>{t('SCORE', 'स्कोर')} {String(score).padStart(3, '0')}</span>
+              <span>{t('BEST', 'सर्वश्रेष्ठ')} {String(best).padStart(3, '0')}</span>
+              <span className={running ? 'bp-online' : 'bp-offline'}>{running ? `● ${t('LOCAL LOOP', 'लोकल लूप')}` : over ? `● ${t('COLLISION', 'टकराव')}` : `● ${t('STANDBY', 'स्टैंडबाय')}`}</span>
             </div>
-            <div className="bp-arcade__grid" style={{ gridTemplateColumns: `repeat(${GRID}, 1fr)` }} role="img" aria-label={`Packet Snake grid. Score ${score}.`}>
+            <span className="sr-only" role="status" aria-live="polite">{running ? t('Game running', 'खेल चल रहा है') : over ? t('Game over. Collision.', 'खेल ख़त्म। टकराव।') : t('Game ready', 'खेल तैयार')}</span>
+            <div className="bp-arcade__grid" style={{ gridTemplateColumns: `repeat(${GRID}, 1fr)` }} role="img" aria-label={`${t('Packet Snake grid', 'पैकेट स्नेक ग्रिड')}. ${t('Score', 'स्कोर')} ${score}.`}>
               {Array.from({ length: GRID * GRID }, (_, index) => {
                 const x = index % GRID
                 const y = Math.floor(index / GRID)
@@ -121,22 +127,22 @@ export default function Arcade() {
             </div>
             <div className="bp-arcade__actions">
               <button type="button" className="bp-btn bp-btn--solid" onClick={running ? () => setRunning(false) : start}>
-                {running ? '[ PAUSE ]' : over ? '[ RESTART ]' : '[ START ]'}
+                {running ? `[ ${t('PAUSE', 'रोकें')} ]` : over ? `[ ${t('RESTART', 'फिर शुरू')} ]` : `[ ${t('START', 'शुरू')} ]`}
               </button>
-              <button type="button" className="bp-btn" onClick={reset}>[ RESET ]</button>
+              <button type="button" className="bp-btn" onClick={reset}>[ {t('RESET', 'रीसेट')} ]</button>
             </div>
           </div>
 
           <div className="bp-arcade__pad">
-            <p className="bp-eyebrow">CONTROLS</p>
-            <p className="bp-arcade__help">Arrow keys or WASD. Collect amber packets. Do not hit the walls or yourself. High score stays on this device.</p>
-            <div className="bp-arcade__dpad" aria-label="Touch controls">
-              <button type="button" className="bp-arcade__key bp-arcade__key--up" onClick={() => turn('up')} aria-label="Move up">▲</button>
-              <button type="button" className="bp-arcade__key bp-arcade__key--left" onClick={() => turn('left')} aria-label="Move left">◀</button>
-              <button type="button" className="bp-arcade__key bp-arcade__key--down" onClick={() => turn('down')} aria-label="Move down">▼</button>
-              <button type="button" className="bp-arcade__key bp-arcade__key--right" onClick={() => turn('right')} aria-label="Move right">▶</button>
+            <p className="bp-eyebrow">{t('CONTROLS', 'नियंत्रण')}</p>
+            <p className="bp-arcade__help">{t('Arrow keys or WASD. Collect amber packets. Do not hit the walls or yourself. High score stays on this device.', 'तीर कुंजियाँ या WASD। एम्बर पैकेट इकट्ठा करें। दीवार या खुद से न टकराएँ। हाई स्कोर इसी डिवाइस पर रहता है।')}</p>
+            <div className="bp-arcade__dpad" aria-label={t('Touch controls', 'टच नियंत्रण')}>
+              <button type="button" className="bp-arcade__key bp-arcade__key--up" onClick={() => steer('up')} aria-label={t('Move up', 'ऊपर चलें')}>▲</button>
+              <button type="button" className="bp-arcade__key bp-arcade__key--left" onClick={() => steer('left')} aria-label={t('Move left', 'बाएँ चलें')}>◀</button>
+              <button type="button" className="bp-arcade__key bp-arcade__key--down" onClick={() => steer('down')} aria-label={t('Move down', 'नीचे चलें')}>▼</button>
+              <button type="button" className="bp-arcade__key bp-arcade__key--right" onClick={() => steer('right')} aria-label={t('Move right', 'दाएँ चलें')}>▶</button>
             </div>
-            <p className="bp-arcade__note">No ads. No sign-in. No telemetry. The score is a localStorage string and nothing else.</p>
+            <p className="bp-arcade__note">{t('No ads. No sign-in. No telemetry. The score is a localStorage string and nothing else.', 'कोई विज्ञापन नहीं। कोई साइन-इन नहीं। कोई टेलीमेट्री नहीं। स्कोर बस localStorage की एक स्ट्रिंग है और कुछ नहीं।')}</p>
           </div>
         </div>
       </div>

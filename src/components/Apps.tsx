@@ -155,7 +155,7 @@ export default function Apps({ appId }: { appId?: string }) {
   const selected = PRODUCTS.find(product => product.id === appId)
   if (appId && selected) {
     const readingTracker = selected.id === 'reading-tracker'
-    const features = [...selected.free, ...selected.pro]
+    const features = [...selected.free.map((feature, index) => (lang === 'hi' ? selected.freeHi?.[index] ?? feature : feature)), ...selected.pro]
     return <section className="section suite-page" aria-labelledby="suite-page-title"><div className="container">
       <a className="suite-back" href="#/apps">← {t('All apps', 'सभी ऐप')}</a>
       <div className="suite-detail-head"><p className="eyebrow">CENSORISLABS APP SUITE · {selected.kind}</p><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div>

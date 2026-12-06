@@ -114,15 +114,15 @@ export default function ReleaseStatus() {
 
         {releases && (
           <div className="bp-table-wrap">
-            <table className="bp-table" aria-label="Release status by app">
+            <table className="bp-table" aria-label={t('Release status by app', 'ऐप के अनुसार रिलीज़ स्थिति')}>
               <thead><tr><th>{t('APP', 'ऐप')}</th><th>{t('WINDOWS', 'विंडोज़')}</th><th>{t('ANDROID', 'एंड्रॉइड')}</th><th>{t('LATEST', 'नवीनतम')}</th><th>{t('BUILT', 'बिल्ड')}</th><th>{t('STATUS', 'स्थिति')}</th><th>{t('DOWNLOADS', 'डाउनलोड')}</th></tr></thead>
               <tbody>
                 {filteredRows.length === 0 && <tr><td colSpan={7}>{t('No apps match this filter.', 'इस फ़िल्टर से कोई ऐप नहीं मिलता।')}</td></tr>}
                 {filteredRows.map(row => (
                   <tr key={row.name}>
                     <td className="bp-table__name"><a className="bp-link" href={`#/apps/${row.id}`}>{row.name}</a></td>
-                    <td>{row.windowsHref ? <a className="bp-link" href={row.windowsHref} target="_blank" rel="noreferrer noopener" aria-label={`${row.name} Windows ${row.windows} download`}>{row.windows} ↓</a> : row.windows}</td>
-                    <td>{row.androidHref ? <a className="bp-link" href={row.androidHref} target="_blank" rel="noreferrer noopener" aria-label={`${row.name} Android ${row.android} download`}>{row.android} ↓</a> : row.android}</td>
+                    <td>{row.windowsHref ? <a className="bp-link" href={row.windowsHref} target="_blank" rel="noreferrer noopener" aria-label={t(`${row.name} Windows ${row.windows} download`, `${row.name} Windows ${row.windows} डाउनलोड`)}>{row.windows} ↓</a> : row.windows}</td>
+                    <td>{row.androidHref ? <a className="bp-link" href={row.androidHref} target="_blank" rel="noreferrer noopener" aria-label={t(`${row.name} Android ${row.android} download`, `${row.name} Android ${row.android} डाउनलोड`)}>{row.android} ↓</a> : row.android}</td>
                     <td>{row.latest}</td>
                     <td>{row.built}</td>
                     <td>{t(row.status, row.status === 'PUBLISHED' ? 'प्रकाशित' : row.status === 'WEB ONLY' ? 'सिर्फ़ वेब' : 'प्रकाशित नहीं')}</td>

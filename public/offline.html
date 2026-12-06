@@ -24,17 +24,33 @@
   </head>
   <body>
     <main>
-      <p class="badge">● OFFLINE · LOCAL SHELL</p>
-      <h1>The network is gone. This page is not.</h1>
-      <p>The site shell is cached on your device. Reconnect to load pages that have not been visited yet, or use a section that is already in the local cache.</p>
-      <nav aria-label="Cached pages and retry">
-        <button type="button" onclick="location.reload()">TRY AGAIN</button>
-        <a href="/">HOME</a>
-        <a href="/#/apps">APPS</a>
-        <a href="/#/status">RELEASE STATUS</a>
-        <a href="/#/security">SECURITY</a>
-        <a href="/#/accessibility">ACCESSIBILITY</a>
+      <p class="badge" data-hi="● ऑफ़लाइन · लोकल शेल">● OFFLINE · LOCAL SHELL</p>
+      <h1 data-hi="नेटवर्क गया। यह पेज नहीं।">The network is gone. This page is not.</h1>
+      <p data-hi="साइट शेल आपके डिवाइस पर कैश है। जो पेज अभी नहीं खोले उन्हें देखने के लिए फिर कनेक्ट करें, या पहले से कैश में मौजूद किसी सेक्शन का इस्तेमाल करें।">The site shell is cached on your device. Reconnect to load pages that have not been visited yet, or use a section that is already in the local cache.</p>
+      <nav aria-label="Cached pages and retry" data-aria-hi="कैश किए पेज और फिर कोशिश">
+        <button type="button" onclick="location.reload()" data-hi="फिर कोशिश करें">TRY AGAIN</button>
+        <a href="/" data-hi="होम">HOME</a>
+        <a href="/#/apps" data-hi="ऐप">APPS</a>
+        <a href="/#/status" data-hi="रिलीज़ स्थिति">RELEASE STATUS</a>
+        <a href="/#/security" data-hi="सुरक्षा">SECURITY</a>
+        <a href="/#/accessibility" data-hi="सुगम्यता">ACCESSIBILITY</a>
       </nav>
     </main>
+    <script>
+      try {
+        if (localStorage.getItem('censorislabs-language') === 'hi') {
+          document.documentElement.lang = 'hi'
+          document.title = 'ऑफ़लाइन · CensorisLabs'
+          document.querySelectorAll('[data-hi]').forEach(function (element) {
+            element.textContent = element.dataset.hi
+          })
+          document.querySelectorAll('[data-aria-hi]').forEach(function (element) {
+            element.setAttribute('aria-label', element.dataset.ariaHi)
+          })
+        }
+      } catch (error) {
+        // A blocked storage read leaves the English fallback in place.
+      }
+    </script>
   </body>
 </html>

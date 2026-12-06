@@ -91,6 +91,24 @@ function applyStructuredData(route: string) {
     },
   ]
 
+  if (route.startsWith('#/notes/')) {
+    const note = NOTES.find(item => item.slug === route.split('/')[2])
+    if (note) {
+      graph.push({
+        '@type': 'Article',
+        headline: note.title,
+        description: note.summary,
+        datePublished: note.date,
+        dateModified: note.date,
+        inLanguage: 'en',
+        image: `${origin}/og.png`,
+        author: { '@type': 'Organization', name: 'CensorisLabs', '@id': `${origin}/#organization` },
+        publisher: { '@id': `${origin}/#organization` },
+        mainEntityOfPage: `${origin}${window.location.pathname}#/notes/${note.slug}`,
+      })
+    }
+  }
+
   if (route.startsWith('#/apps/')) {
     const product = PRODUCTS.find(item => item.id === route.split('/')[2])
     if (product) {

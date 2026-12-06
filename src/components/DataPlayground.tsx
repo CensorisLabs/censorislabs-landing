@@ -79,6 +79,11 @@ export default function DataPlayground() {
 
   const importData = async (file?: File) => {
     if (!file) return
+    if (file.size > 1_000_000) {
+      setMessage(t('That file is larger than 1 MB. Playground exports are much smaller.', 'वह फ़ाइल 1 MB से बड़ी है। प्लेग्राउंड निर्यात इससे बहुत छोटे होते हैं।'))
+      if (fileRef.current) fileRef.current.value = ''
+      return
+    }
     try {
       const parsed = JSON.parse(await file.text()) as { notes?: Note[] }
       if (!Array.isArray(parsed.notes)) throw new Error('No notes array')
@@ -109,7 +114,7 @@ export default function DataPlayground() {
         <div className="bp-playground">
           <div>
             <label className="bp-playground__label" htmlFor="playground-draft">{t('NEW NOTE', 'नया नोट')}</label>
-            <textarea id="playground-draft" value={draft} onChange={event => setDraft(event.target.value)} placeholder={t('Something you want to keep on your own disk…', 'कुछ जो आप अपनी डिस्क पर रखना चाहें…')} rows={3} />
+            <textarea id="playground-draft" value={draft} maxLength={4000} onChange={event => setDraft(event.target.value)} placeholder={t('Something you want to keep on your own disk…', 'कुछ जो आप अपनी डिस्क पर रखना चाहें…')} rows={3} />
             <div className="bp-playground__actions">
               <button type="button" className="bp-btn bp-btn--solid" onClick={add}>[ {t('ADD NOTE', 'नोट जोड़ें')} ]</button>
               <button type="button" className="bp-btn" onClick={exportData} disabled={!notes.length}>[ {t('EXPORT JSON', 'JSON निर्यात')} ]</button>

@@ -4,7 +4,7 @@ import { PRODUCTS } from '../data/products'
 import { useLanguage } from '../i18n'
 import { findAsset, type Release } from '../lib/releases'
 
-type Status = 'idle' | 'hashing' | 'match' | 'mismatch' | 'error'
+type Status = 'idle' | 'hashing' | 'match' | 'mismatch' | 'error' | 'large'
 
 function expectedHex(digest?: string) {
   return digest ? digest.replace(/^sha256:/i, '').toLowerCase() : ''
@@ -45,6 +45,10 @@ export default function ChecksumVerifier({ releases }: { releases: Release[] }) 
     if (!file || !expected) return
     setFileName(file.name)
     setActual('')
+    if (file.size > 120 * 1024 * 1024) {
+      setStatus('large')
+      return
+    }
     setStatus('hashing')
     try {
       if (!crypto.subtle) throw new Error('Subtle crypto unavailable')
@@ -102,6 +106,7 @@ export default function ChecksumVerifier({ releases }: { releases: Release[] }) 
       {status === 'hashing' && <p className="bp-verify__note" role="status">{t('Hashing on this device…', 'इस डिवाइस पर हैश हो रहा है…')}</p>}
       {status === 'match' && <p className="bp-verify__result bp-verify__result--ok" role="status">● {t('MATCH', 'मेल खाता है')} · {fileName}</p>}
       {status === 'mismatch' && <p className="bp-verify__result bp-verify__result--bad" role="status">✕ {t('MISMATCH — do not run this file', 'मेल नहीं खाता — यह फ़ाइल न चलाएँ')} · {fileName}</p>}
+      {status === 'large' && <p className="bp-verify__result bp-verify__result--bad" role="status">{t('That file is larger than 120 MB. Check that you chose the installer.', 'वह फ़ाइल 120 MB से बड़ी है। जाँचें कि आपने इंस्टॉलर चुना है।')}</p>}
       {status === 'error' && <p className="bp-verify__result bp-verify__result--bad" role="status">{t('Could not hash this file in this browser.', 'यह ब्राउज़र इस फ़ाइल को हैश नहीं कर सका।')}</p>}
       {actual && <div className="bp-verify__expected"><span>{t('YOUR FILE SHA-256', 'आपकी फ़ाइल का SHA-256')}</span><code>{actual}</code></div>}
     </section>

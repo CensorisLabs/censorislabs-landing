@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+.route-data
 dist-ssr
 *.local
 release/

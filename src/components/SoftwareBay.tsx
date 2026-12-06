@@ -30,7 +30,7 @@ export default function SoftwareBay() {
                   <td>{t('ON-DEVICE', 'डिवाइस पर')}</td>
                   <td>{p.freeOnly ? t('FREE · ALL FEATURES', 'मुफ़्त · सभी सुविधाएँ') : 'FREE + PRO'}</td>
                   <td>
-                    <a className="bp-link bp-link--sm" href={`#/apps/${p.id}`}>
+                    <a className="bp-link bp-link--sm" href={`/apps/${p.id}`}>
                       {t('INSPECT', 'देखें')} ↗
                     </a>
                   </td>

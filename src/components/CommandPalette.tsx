@@ -5,6 +5,7 @@ import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
 import { useLanguage, type Lang } from '../i18n'
 import { clearRecents, readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
+import { NAVIGATE_EVENT, navigateTo } from '../lib/router'
 
 const PAGES: Entry[] = [
   { label: 'Architecture', hint: 'Blueprint', href: '#architecture', group: 'SECTIONS' },
@@ -14,17 +15,17 @@ const PAGES: Entry[] = [
   { label: 'What If', hint: 'Failure simulator', href: '#what-if', group: 'SECTIONS' },
   { label: 'Stack Audit', hint: 'Sovereignty score', href: '#audit', group: 'SECTIONS' },
   { label: 'Arcade', hint: 'Packet Snake', href: '#arcade', group: 'SECTIONS' },
-  { label: 'All apps', hint: 'Directory', href: '#/apps', group: 'PAGES' },
-  { label: 'Compare', hint: 'Cloud vs local', href: '#/compare', group: 'PAGES' },
-  { label: 'Field notes', hint: 'Changelog and writing', href: '#/notes', group: 'PAGES' },
-  { label: 'Release status', hint: 'Build dashboard', href: '#/status', group: 'PAGES' },
-  { label: 'Install matrix', hint: 'Asset and device checks', href: '#/matrix', group: 'PAGES' },
-  { label: 'Data playground', hint: 'Export and import JSON', href: '#/playground', group: 'PAGES' },
-  { label: 'Your browser data', hint: 'See, export or clear local data', href: '#/data', group: 'PAGES' },
-  { label: 'Help and troubleshooting', hint: 'Install warnings, checksums, backups', href: '#/help', group: 'PAGES' },
-  { label: 'Security & threat model', hint: 'What the network sees', href: '#/security', group: 'PAGES' },
-  { label: 'Accessibility', hint: 'Statement and shortcuts', href: '#/accessibility', group: 'PAGES' },
-  { label: 'Roadmap', hint: 'Vote locally', href: '#/roadmap', group: 'PAGES' },
+  { label: 'All apps', hint: 'Directory', href: '/apps', group: 'PAGES' },
+  { label: 'Compare', hint: 'Cloud vs local', href: '/compare', group: 'PAGES' },
+  { label: 'Field notes', hint: 'Changelog and writing', href: '/notes', group: 'PAGES' },
+  { label: 'Release status', hint: 'Build dashboard', href: '/status', group: 'PAGES' },
+  { label: 'Install matrix', hint: 'Asset and device checks', href: '/matrix', group: 'PAGES' },
+  { label: 'Data playground', hint: 'Export and import JSON', href: '/playground', group: 'PAGES' },
+  { label: 'Your browser data', hint: 'See, export or clear local data', href: '/data', group: 'PAGES' },
+  { label: 'Help and troubleshooting', hint: 'Install warnings, checksums, backups', href: '/help', group: 'PAGES' },
+  { label: 'Security & threat model', hint: 'What the network sees', href: '/security', group: 'PAGES' },
+  { label: 'Accessibility', hint: 'Statement and shortcuts', href: '/accessibility', group: 'PAGES' },
+  { label: 'Roadmap', hint: 'Vote locally', href: '/roadmap', group: 'PAGES' },
 ]
 
 const PAGE_HI: Record<string, { label: string; hint: string }> = {
@@ -35,17 +36,17 @@ const PAGE_HI: Record<string, { label: string; hint: string }> = {
   '#what-if': { label: 'क्या हो अगर', hint: 'विफलता सिम्युलेटर' },
   '#audit': { label: 'स्टैक ऑडिट', hint: 'संप्रभुता स्कोर' },
   '#arcade': { label: 'आर्केड', hint: 'पैकेट स्नेक' },
-  '#/apps': { label: 'सभी ऐप', hint: 'निर्देशिका' },
-  '#/compare': { label: 'तुलना', hint: 'क्लाउड बनाम लोकल' },
-  '#/notes': { label: 'फ़ील्ड नोट्स', hint: 'चेंजलॉग और लेखन' },
-  '#/status': { label: 'रिलीज़ स्थिति', hint: 'बिल्ड डैशबोर्ड' },
-  '#/matrix': { label: 'इंस्टॉल मैट्रिक्स', hint: 'एसेट और डिवाइस जाँच' },
-  '#/playground': { label: 'डेटा प्लेग्राउंड', hint: 'JSON निर्यात और आयात' },
-  '#/data': { label: 'आपका ब्राउज़र डेटा', hint: 'लोकल डेटा देखें, निर्यात या साफ़ करें' },
-  '#/help': { label: 'सहायता और समस्या-समाधान', hint: 'इंस्टॉल चेतावनी, चेकसम, बैकअप' },
-  '#/security': { label: 'सुरक्षा और ख़तरा मॉडल', hint: 'नेटवर्क क्या देखता है' },
-  '#/accessibility': { label: 'सुगम्यता', hint: 'वक्तव्य और शॉर्टकट' },
-  '#/roadmap': { label: 'रोडमैप', hint: 'स्थानीय वोट' },
+  '/apps': { label: 'सभी ऐप', hint: 'निर्देशिका' },
+  '/compare': { label: 'तुलना', hint: 'क्लाउड बनाम लोकल' },
+  '/notes': { label: 'फ़ील्ड नोट्स', hint: 'चेंजलॉग और लेखन' },
+  '/status': { label: 'रिलीज़ स्थिति', hint: 'बिल्ड डैशबोर्ड' },
+  '/matrix': { label: 'इंस्टॉल मैट्रिक्स', hint: 'एसेट और डिवाइस जाँच' },
+  '/playground': { label: 'डेटा प्लेग्राउंड', hint: 'JSON निर्यात और आयात' },
+  '/data': { label: 'आपका ब्राउज़र डेटा', hint: 'लोकल डेटा देखें, निर्यात या साफ़ करें' },
+  '/help': { label: 'सहायता और समस्या-समाधान', hint: 'इंस्टॉल चेतावनी, चेकसम, बैकअप' },
+  '/security': { label: 'सुरक्षा और ख़तरा मॉडल', hint: 'नेटवर्क क्या देखता है' },
+  '/accessibility': { label: 'सुगम्यता', hint: 'वक्तव्य और शॉर्टकट' },
+  '/roadmap': { label: 'रोडमैप', hint: 'स्थानीय वोट' },
 }
 
 const GROUPS_HI: Record<string, string> = {
@@ -62,21 +63,21 @@ const ENTRIES: Entry[] = [
   ...NOTES.map(note => ({
     label: note.title,
     hint: note.date,
-    href: `#/notes/${note.slug}`,
+    href: `/notes/${note.slug}`,
     group: 'NOTES',
     keywords: [note.summary, ...note.body, note.hi?.summary ?? '', ...(note.hi?.body ?? [])].join(' '),
   })),
   ...COMPARISONS.map(item => ({
     label: item.title,
     hint: 'Cloud vs local',
-    href: `#/compare/${item.slug}`,
+    href: `/compare/${item.slug}`,
     group: 'COMPARISONS',
     keywords: [item.lede, item.cloudEdge, ...item.rows.flatMap(row => [row.criterion, row.local, row.cloud]), item.hi.lede, item.hi.cloudEdge].join(' '),
   })),
   ...PRODUCTS.map(product => ({
     label: product.name,
     hint: product.kind,
-    href: `#/apps/${product.id}`,
+    href: `/apps/${product.id}`,
     group: 'APPS',
     keywords: [product.kind, product.kindHi ?? '', product.description, product.descriptionHi ?? '', ...product.free, ...(product.freeHi ?? [])].join(' '),
   })),
@@ -86,11 +87,11 @@ function localizeEntry(entry: Entry, lang: Lang): Entry {
   if (lang !== 'hi') return entry
   const page = PAGE_HI[entry.href]
   if (page) return { ...entry, ...page }
-  const note = NOTES.find(item => `#/notes/${item.slug}` === entry.href)
+  const note = NOTES.find(item => `/notes/${item.slug}` === entry.href)
   if (note?.hi) return { ...entry, label: note.hi.title }
-  const comparison = COMPARISONS.find(item => `#/compare/${item.slug}` === entry.href)
+  const comparison = COMPARISONS.find(item => `/compare/${item.slug}` === entry.href)
   if (comparison) return { ...entry, label: comparison.hi.title, hint: 'क्लाउड बनाम लोकल' }
-  const product = PRODUCTS.find(item => `#/apps/${item.id}` === entry.href)
+  const product = PRODUCTS.find(item => `/apps/${item.id}` === entry.href)
   if (product?.kindHi) return { ...entry, hint: product.kindHi }
   return entry
 }
@@ -108,13 +109,17 @@ export default function CommandPalette() {
 
   useEffect(() => {
     const record = () => {
-      const href = window.location.hash
+      const href = window.location.pathname
       const entry = ENTRIES.find(item => item.href === href)
       if (entry) setRecent(rememberRecent(entry))
     }
     record()
-    window.addEventListener('hashchange', record)
-    return () => window.removeEventListener('hashchange', record)
+    window.addEventListener(NAVIGATE_EVENT, record)
+    window.addEventListener('popstate', record)
+    return () => {
+      window.removeEventListener(NAVIGATE_EVENT, record)
+      window.removeEventListener('popstate', record)
+    }
   }, [])
 
   useEffect(() => {
@@ -181,7 +186,7 @@ export default function CommandPalette() {
   const go = (entry?: Entry) => {
     if (!entry) return
     setOpen(false)
-    window.location.hash = entry.href.replace(/^#/, '')
+    navigateTo(entry.href)
   }
 
   if (!open) return null

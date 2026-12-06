@@ -49,7 +49,7 @@ const TOOLS: ToolRow[] = [
     examplesHi: 'बजट, बैंकिंग, कर',
     recommendation: 'Use a local ledger and export a JSON backup monthly.',
     recommendationHi: 'लोकल लेजर इस्तेमाल करें और हर महीने JSON बैकअप निर्यात करें।',
-    href: '#/apps/arthasetu',
+    href: '/apps/arthasetu',
   },
   {
     id: 'health',
@@ -59,7 +59,7 @@ const TOOLS: ToolRow[] = [
     examplesHi: 'भोजन, वर्कआउट, नींद',
     recommendation: 'Prefer a tracker that works offline and does not require an account.',
     recommendationHi: 'ऐसा ट्रैकर चुनें जो ऑफ़लाइन चले और खाता न माँगे।',
-    href: '#/apps/calorie-calculator',
+    href: '/apps/calorie-calculator',
   },
   {
     id: 'reading',
@@ -69,7 +69,7 @@ const TOOLS: ToolRow[] = [
     examplesHi: 'लाइब्रेरी, हाइलाइट्स, प्रगति',
     recommendation: 'Keep your library and highlights exportable; try the offline Reading Tracker.',
     recommendationHi: 'अपनी लाइब्रेरी और हाइलाइट्स निर्यात योग्य रखें; ऑफ़लाइन Reading Tracker आज़माएँ।',
-    href: '#/apps/reading-tracker',
+    href: '/apps/reading-tracker',
   },
   {
     id: 'passwords',
@@ -97,7 +97,7 @@ const TOOLS: ToolRow[] = [
     examplesHi: 'रेपो, इश्यू, बिल्ड आर्टिफ़ैक्ट',
     recommendation: 'Keep a local Git mirror and test that you can build without the forge.',
     recommendationHi: 'लोकल Git मिरर रखें और बिना फ़ोर्ज के बिल्ड होना जाँचें।',
-    href: '#/apps',
+    href: '/apps',
   },
 ]
 

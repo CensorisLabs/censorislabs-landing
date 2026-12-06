@@ -12,7 +12,7 @@ function expectedHex(digest?: string) {
 
 function readTarget() {
   try {
-    const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '')
+    const params = new URLSearchParams(window.location.search || window.location.hash.split('?')[1] || '')
     const match = PRODUCTS.find(product => product.id === params.get('app'))
     return {
       appId: match?.id ?? PRODUCTS[0]?.id ?? '',

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/stamp-sw.mjs && node scripts/build-release-feed.mjs",
+    "build": "vite build && node scripts/stamp-sw.mjs && node scripts/build-release-feed.mjs && node scripts/generate-route-pages.mjs",
     "lint": "oxlint",
     "check:copy": "node scripts/check-copy.mjs",
     "preview": "vite preview"

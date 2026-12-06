@@ -37,7 +37,7 @@ function CopyButton({ value }: { value: string }) {
 
 function ProductCard({ product }: { product: Product }) {
   const { lang, t } = useLanguage()
-  return <article className="suite-card"><div className="suite-card__top"><span className="suite-card__kind">{lang === 'hi' && product.kindHi ? product.kindHi : product.kind}</span><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div><h3>{product.name}</h3><p>{lang === 'hi' && product.descriptionHi ? product.descriptionHi : product.description}</p><a className="suite-card__link" href={`#/apps/${product.id}`}>{t('View app and downloads', 'ऐप और डाउनलोड देखें')} <span aria-hidden="true">↗</span></a></article>
+  return <article className="suite-card"><div className="suite-card__top"><span className="suite-card__kind">{lang === 'hi' && product.kindHi ? product.kindHi : product.kind}</span><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div><h3>{product.name}</h3><p>{lang === 'hi' && product.descriptionHi ? product.descriptionHi : product.description}</p><a className="suite-card__link" href={`/apps/${product.id}`}>{t('View app and downloads', 'ऐप और डाउनलोड देखें')} <span aria-hidden="true">↗</span></a></article>
 }
 function useReleases(appId?: string) {
   const [releases, setReleases] = useState<Release[]>([])
@@ -96,9 +96,9 @@ function Downloads({ appId }: { appId: string }) {
       <details className="suite-version__more">
         <summary>{t('Checksums & release notes', 'चेकसम और रिलीज़ नोट्स')}</summary>
         {v.windows?.digest && <div className="suite-version__hash"><span>EXE SHA-256</span><code>{v.windows.digest}</code><CopyButton value={v.windows.digest} /></div>}
-        {v.windows?.digest && <a className="bp-link bp-link--sm" href={`#/matrix?app=${appId}&platform=windows`}>{t('VERIFY THIS EXE', 'इस EXE को सत्यापित करें')} ↗</a>}
+        {v.windows?.digest && <a className="bp-link bp-link--sm" href={`/matrix?app=${appId}&platform=windows`}>{t('VERIFY THIS EXE', 'इस EXE को सत्यापित करें')} ↗</a>}
         {v.android?.digest && <div className="suite-version__hash"><span>APK SHA-256</span><code>{v.android.digest}</code><CopyButton value={v.android.digest} /></div>}
-        {v.android?.digest && <a className="bp-link bp-link--sm" href={`#/matrix?app=${appId}&platform=android`}>{t('VERIFY THIS APK', 'इस APK को सत्यापित करें')} ↗</a>}
+        {v.android?.digest && <a className="bp-link bp-link--sm" href={`/matrix?app=${appId}&platform=android`}>{t('VERIFY THIS APK', 'इस APK को सत्यापित करें')} ↗</a>}
         {!v.windows?.digest && !v.android?.digest && <p className="suite-checkout-note">{t('No checksum has been published for this version yet.', 'इस वर्ज़न के लिए अभी चेकसम प्रकाशित नहीं हुआ है।')}</p>}
         {v.body && <div className="suite-version__body">{v.body}</div>}
       </details>
@@ -161,7 +161,7 @@ function InstallWarning({ androidOnly = false }: { androidOnly?: boolean }) {
       </article>
     </div>
     <p className="suite-checkout-note">{t('Only install files downloaded from this page or the official CensorisLabs GitHub releases. If an installer came from anywhere else, do not run it.', 'सिर्फ़ इस पेज या आधिकारिक CensorisLabs GitHub रिलीज़ से डाउनलोड फ़ाइलें इंस्टॉल करें। अगर इंस्टॉलर कहीं और से आया है, तो उसे न चलाएँ।')}</p>
-    <p className="suite-checkout-note"><a className="bp-link" href="#/help">{t('More install help and troubleshooting', 'और इंस्टॉल सहायता और समस्या-समाधान')} ↗</a></p>
+    <p className="suite-checkout-note"><a className="bp-link" href="/help">{t('More install help and troubleshooting', 'और इंस्टॉल सहायता और समस्या-समाधान')} ↗</a></p>
   </aside>
 }
 
@@ -174,7 +174,7 @@ export default function Apps({ appId }: { appId?: string }) {
     const readingTracker = selected.id === 'reading-tracker'
     const features = [...selected.free.map((feature, index) => (lang === 'hi' ? selected.freeHi?.[index] ?? feature : feature)), ...selected.pro]
     return <section className="section suite-page" aria-labelledby="suite-page-title"><div className="container">
-      <a className="suite-back" href="#/apps">← {t('All apps', 'सभी ऐप')}</a>
+      <a className="suite-back" href="/apps">← {t('All apps', 'सभी ऐप')}</a>
       <div className="suite-detail-head"><p className="eyebrow">CENSORISLABS APP SUITE · {lang === 'hi' && selected.kindHi ? selected.kindHi : selected.kind}</p><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div>
       <h1 className="suite-page-title" id="suite-page-title">{selected.name}</h1><p className="suite-lede">{lang === 'hi' && selected.descriptionHi ? selected.descriptionHi : selected.description}</p>
       <div className="suite-feature-columns suite-feature-columns--free-only">

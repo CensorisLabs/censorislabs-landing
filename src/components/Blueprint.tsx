@@ -241,7 +241,7 @@ export default function Blueprint() {
             </p>
           </div>
           {active === 'products' && (
-            <a className="bp-link" href="#/apps">{t('EXPLORE BUILDS', 'बिल्ड देखें')} ↗</a>
+            <a className="bp-link" href="/apps">{t('EXPLORE BUILDS', 'बिल्ड देखें')} ↗</a>
           )}
         </div>
       )}

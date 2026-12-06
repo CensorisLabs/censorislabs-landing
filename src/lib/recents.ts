@@ -7,7 +7,12 @@ export function readRecents(): RecentEntry[] {
   try {
     const raw = localStorage.getItem(KEY)
     const parsed = raw ? JSON.parse(raw) as RecentEntry[] : []
-    return Array.isArray(parsed) ? parsed.filter(item => item && typeof item.href === 'string').slice(0, LIMIT) : []
+    return Array.isArray(parsed)
+      ? parsed
+          .filter(item => item && typeof item.href === 'string')
+          .map(item => ({ ...item, href: item.href.startsWith('#/') ? item.href.slice(1) : item.href }))
+          .slice(0, LIMIT)
+      : []
   } catch {
     return []
   }

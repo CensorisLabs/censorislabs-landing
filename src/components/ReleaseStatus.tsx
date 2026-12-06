@@ -92,7 +92,7 @@ export default function ReleaseStatus() {
   return (
     <section className="section suite-page" aria-labelledby="status-title">
       <div className="container">
-        <a className="suite-back" href="#/apps">← {t('All apps', 'सभी ऐप')}</a>
+        <a className="suite-back" href="/apps">← {t('All apps', 'सभी ऐप')}</a>
         <p className="eyebrow">{t('RELEASE STATUS · VERIFIED ARTIFACTS', 'रिलीज़ स्थिति · सत्यापित आर्टिफ़ैक्ट')}</p>
         <h1 className="suite-page-title" id="status-title">{t('What is actually published.', 'असल में क्या प्रकाशित है।')}</h1>
         <p className="suite-lede">{t('Live from the public GitHub release API. An app without a matching asset is shown as not published — never as a dead download button.', 'सार्वजनिक GitHub रिलीज़ API से लाइव। जिस ऐप की मिलती एसेट नहीं है वह प्रकाशित नहीं दिखता — कभी भी मृत डाउनलोड बटन के रूप में नहीं।')}</p>
@@ -122,7 +122,7 @@ export default function ReleaseStatus() {
                 {filteredRows.length === 0 && <tr><td colSpan={7}>{t('No apps match this filter.', 'इस फ़िल्टर से कोई ऐप नहीं मिलता।')}</td></tr>}
                 {filteredRows.map(row => (
                   <tr key={row.name}>
-                    <td className="bp-table__name"><a className="bp-link" href={`#/apps/${row.id}`}>{row.name}</a></td>
+                    <td className="bp-table__name"><a className="bp-link" href={`/apps/${row.id}`}>{row.name}</a></td>
                     <td>{row.windowsHref ? <a className="bp-link" href={row.windowsHref} target="_blank" rel="noreferrer noopener" aria-label={t(`${row.name} Windows ${row.windows} download`, `${row.name} Windows ${row.windows} डाउनलोड`)}>{row.windows} ↓</a> : row.windows}</td>
                     <td>{row.androidHref ? <a className="bp-link" href={row.androidHref} target="_blank" rel="noreferrer noopener" aria-label={t(`${row.name} Android ${row.android} download`, `${row.name} Android ${row.android} डाउनलोड`)}>{row.android} ↓</a> : row.android}</td>
                     <td>{row.latest}</td>

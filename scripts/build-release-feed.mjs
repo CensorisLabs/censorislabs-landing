@@ -33,7 +33,7 @@ function feed(releases) {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>CensorisLabs releases</title>
-    <link>https://www.censorislabs.online/#/status</link>
+    <link>https://www.censorislabs.online/status</link>
     <atom:link href="https://www.censorislabs.online/releases.xml" rel="self" type="application/rss+xml" />
     <description>Published CensorisLabs installers and release notes, generated from the public release feed.</description>
     <language>en</language>

@@ -9,12 +9,15 @@ import './blueprint.css'
 
 import App from './App.tsx'
 import ErrorBoundary from './components/ErrorBoundary.tsx'
+import { migrateLegacyHash, navigateTo } from './lib/router.ts'
 
 try {
   sessionStorage.removeItem('censorislabs-releases-cache-v1')
 } catch {
   // Blocked session storage has nothing to migrate.
 }
+
+migrateLegacyHash()
 
 const savedSiteTheme = localStorage.getItem('censorislabs-site-theme')
 const themeMap: Record<string, string> = { imperial: 'lime', obsidian: 'lime', ocean: 'teal', violet: 'mint', amethyst: 'mint', ember: 'sand' }
@@ -33,7 +36,7 @@ if (launchWindow.launchQueue) {
       const file = await handle.getFile()
       if (!file.name.toLowerCase().endsWith('.json')) return
       sessionStorage.setItem('censorislabs-file-handoff', JSON.stringify({ name: file.name, text: await file.text() }))
-      window.location.hash = '/playground'
+      navigateTo('/playground')
     } catch {
       // A failed file handoff leaves normal navigation untouched.
     }

@@ -33,12 +33,48 @@ function secure(response) {
   })
 }
 
+let routeSet
+
+async function knownRoutes(env, url) {
+  if (routeSet) return routeSet
+  try {
+    const response = await env.ASSETS.fetch(new Request(new URL('/routes.json', url)))
+    if (!response.ok) return null
+    const list = await response.json()
+    if (!Array.isArray(list)) return null
+    routeSet = new Set(list)
+    return routeSet
+  } catch {
+    return null
+  }
+}
+
+function notFoundHeaders() {
+  return {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+  }
+}
+
+async function notFound(env, url) {
+  try {
+    const response = await env.ASSETS.fetch(new Request(new URL('/404.html', url)))
+    if (response.ok) {
+      return new Response(response.body, { status: 404, headers: notFoundHeaders() })
+    }
+  } catch {
+    // Fall through to the plain 404 below.
+  }
+  return new Response('<!doctype html><title>Page not found · CensorisLabs</title><h1>404</h1><p>No page matches that address.</p>', { status: 404, headers: notFoundHeaders() })
+}
+
 function fallbackFeed() {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>CensorisLabs releases</title>
-    <link>https://www.censorislabs.online/#/status</link>
+    <link>https://www.censorislabs.online/status</link>
     <description>Browse the release status page for the current installers.</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
@@ -54,6 +90,11 @@ export default {
       const asset = new URL('/security.txt', url)
       return secure(await env.ASSETS.fetch(new Request(asset, request)))
     }
+    if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
+      const target = new URL(url)
+      target.pathname = url.pathname.replace(/\/+$/, '')
+      return secure(Response.redirect(target.toString(), 301))
+    }
     if (url.pathname === '/releases.xml') {
       const response = await env.ASSETS.fetch(request)
       if (response.status !== 404) {
@@ -68,6 +109,19 @@ export default {
         },
       }))
     }
-    return secure(await env.ASSETS.fetch(request))
+    const routes = await knownRoutes(env, url)
+    if (routes?.has(url.pathname)) {
+      const assetPath = url.pathname === '/' ? '/__routes/home.html' : `/__routes${url.pathname}.html`
+      const response = await env.ASSETS.fetch(new Request(new URL(assetPath, url), request))
+      if (response.ok) return secure(response)
+    }
+
+    if (/\.[a-z0-9]+$/i.test(url.pathname)) {
+      const asset = await env.ASSETS.fetch(request)
+      if (asset.status !== 404) return secure(asset)
+    }
+
+    if (!routes) return secure(await env.ASSETS.fetch(request))
+    return secure(await notFound(env, url))
   },
 }

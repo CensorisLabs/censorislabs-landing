@@ -40,42 +40,42 @@
       "name": "All apps",
       "short_name": "Apps",
       "description": "Browse the CensorisLabs app suite",
-      "url": "/#/apps"
+      "url": "/apps"
     },
     {
       "name": "Release status",
       "short_name": "Status",
       "description": "See published versions and installer checks",
-      "url": "/#/status"
+      "url": "/status"
     },
     {
       "name": "Install matrix",
       "short_name": "Matrix",
       "description": "Verify installers and device test status",
-      "url": "/#/matrix"
+      "url": "/matrix"
     },
     {
       "name": "Data playground",
       "short_name": "Data",
       "description": "Export and import a local JSON file",
-      "url": "/#/playground"
+      "url": "/playground"
     },
     {
       "name": "Your browser data",
       "short_name": "My data",
       "description": "See, export or clear this site’s local browser data",
-      "url": "/#/data"
+      "url": "/data"
     },
     {
       "name": "Help",
       "short_name": "Help",
       "description": "Install warnings, checksums and backup answers",
-      "url": "/#/help"
+      "url": "/help"
     }
   ],
   "file_handlers": [
     {
-      "action": "/#/playground",
+      "action": "/playground",
       "accept": {
         "application/json": [".json"]
       }

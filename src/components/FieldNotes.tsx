@@ -16,7 +16,7 @@ export default function FieldNotes({ slug }: { slug?: string }) {
     return (
       <section className="section suite-page" aria-labelledby="note-title">
         <div className="container">
-          <a className="suite-back" href="#/notes">← All field notes</a>
+          <a className="suite-back" href="/notes">← All field notes</a>
           <p className="eyebrow">{t('FIELD NOTE', 'फ़ील्ड नोट')} · {note.date} · {minutes} {t('MIN READ', 'मिनट पढ़ें')}</p>
           <h1 className="suite-page-title" id="note-title">{copy.title}</h1>
           <p className="suite-lede">{copy.summary}</p>
@@ -24,13 +24,13 @@ export default function FieldNotes({ slug }: { slug?: string }) {
             {copy.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
           <nav className="bp-note__foot" aria-label={t('More field notes', 'और फ़ील्ड नोट्स')}>
-            {older && <a className="bp-btn" href={`#/notes/${older.slug}`}>← {t('OLDER', 'पुराना')} · {titleFor(older)}</a>}
-            {newer && <a className="bp-btn" href={`#/notes/${newer.slug}`}>{t('NEWER', 'नया')} · {titleFor(newer)} →</a>}
+            {older && <a className="bp-btn" href={`/notes/${older.slug}`}>← {t('OLDER', 'पुराना')} · {titleFor(older)}</a>}
+            {newer && <a className="bp-btn" href={`/notes/${newer.slug}`}>{t('NEWER', 'नया')} · {titleFor(newer)} →</a>}
           </nav>
           <div className="bp-note__foot">
             <a className="bp-btn" href="/feed.xml">{t('RSS FEED', 'RSS फ़ीड')} ↗</a>
             <a className="bp-btn" href="/releases.xml">{t('RELEASE FEED', 'रिलीज़ फ़ीड')} ↗</a>
-            <a className="bp-btn" href="#/notes">{t('MORE NOTES', 'और नोट्स')}</a>
+            <a className="bp-btn" href="/notes">{t('MORE NOTES', 'और नोट्स')}</a>
             <ShareButton title={copy.title} label={t('SHARE NOTE', 'नोट साझा करें')} />
           </div>
         </div>
@@ -50,9 +50,9 @@ export default function FieldNotes({ slug }: { slug?: string }) {
             return (
               <article className="bp-note" key={item.slug}>
                 <p className="bp-note__date">{item.date}</p>
-                <h2><a href={`#/notes/${item.slug}`}>{copy.title}</a></h2>
+                <h2><a href={`/notes/${item.slug}`}>{copy.title}</a></h2>
                 <p>{copy.summary}</p>
-                <a className="suite-card__link" href={`#/notes/${item.slug}`}>{t('Read note', 'नोट पढ़ें')} <span aria-hidden="true">↗</span></a>
+                <a className="suite-card__link" href={`/notes/${item.slug}`}>{t('Read note', 'नोट पढ़ें')} <span aria-hidden="true">↗</span></a>
               </article>
             )
           })}

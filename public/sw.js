@@ -24,13 +24,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then(response => {
-          if (response.ok) {
+          if (response.ok && response.type === 'basic') {
             const copy = response.clone()
-            caches.open(CACHE).then(cache => cache.put('/index.html', copy))
+            caches.open(CACHE).then(cache => cache.put(request, copy))
           }
           return response
         })
-        .catch(() => caches.match('/index.html').then(cached => cached || caches.match('/offline.html'))),
+        .catch(() => caches.match(request).then(cached => cached || caches.match('/') || caches.match('/offline.html'))),
     )
     return
   }

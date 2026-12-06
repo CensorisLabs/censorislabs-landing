@@ -27,7 +27,8 @@ import TechnicalLedger from './components/TechnicalLedger'
 import UpdatePrompt from './components/UpdatePrompt'
 import WhatIf from './components/WhatIf'
 import { useLanguage } from './i18n'
-import { applySeo } from './lib/seo'
+import { NAVIGATE_EVENT, navigateTo, readLocation } from './lib/router'
+import { applySeo, isKnownRoute } from './lib/seo'
 const Apps = lazy(() => import('./components/Apps'))
 const Help = lazy(() => import('./components/Help'))
 const LocalData = lazy(() => import('./components/LocalData'))
@@ -35,42 +36,66 @@ const LocalData = lazy(() => import('./components/LocalData'))
 export default function App() {
   const { t } = useLanguage()
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
-  const [route, setRoute] = useState(() => window.location.hash)
+  const [route, setRoute] = useState(readLocation)
   const mainRef = useRef<HTMLElement>(null)
-  const previousRoute = useRef(route)
+  const previousRoute = useRef(`${route.path}${route.search}`)
 
   useEffect(() => {
-    const syncRoute = () => setRoute(window.location.hash)
+    const syncRoute = () => setRoute(readLocation())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener(NAVIGATE_EVENT, syncRoute)
     window.addEventListener('hashchange', syncRoute)
-    return () => window.removeEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener(NAVIGATE_EVENT, syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
+    }
   }, [])
 
   useEffect(() => {
-    if (previousRoute.current === route) return
-    previousRoute.current = route
-    if (route.startsWith('#/')) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
-      mainRef.current?.focus({ preventScroll: true })
-      return
-    }
-    if (!route || route === '#top') {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
-      return
-    }
-    const target = document.getElementById(decodeURIComponent(route.slice(1)))
-    target?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
-  }, [route])
-
-  const routePath = route.split('?')[0]
+    const key = `${route.path}${route.search}`
+    if (previousRoute.current === key) return
+    previousRoute.current = key
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior })
+    mainRef.current?.focus({ preventScroll: true })
+  }, [route.path, route.search])
 
   useEffect(() => {
-    applySeo(routePath)
-  }, [routePath])
+    if (!route.hash || route.hash === '#top') return
+    const target = document.getElementById(decodeURIComponent(route.hash.slice(1)))
+    target?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
+  }, [route.hash, route.path])
 
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const anchor = event.target instanceof Element ? event.target.closest('a') : null
+      if (!anchor || anchor.target || anchor.hasAttribute('download')) return
+      const href = anchor.getAttribute('href')
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return
+      const url = new URL(anchor.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      if (/\.[a-z0-9]+$/i.test(url.pathname)) return
+      if (url.pathname === window.location.pathname && url.search === window.location.search) {
+        if (!url.hash) event.preventDefault()
+        return
+      }
+      event.preventDefault()
+      navigateTo(`${url.pathname}${url.search}${url.hash}`)
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
+
+  useEffect(() => {
+    applySeo(route.path)
+  }, [route.path])
+
+  const routePath = route.path
   const segment = routePath.split('/')[2]
-  const isAppPage = routePath === '#/apps' || routePath.startsWith('#/apps/')
-  const isCompare = routePath.startsWith('#/compare')
-  const isNotes = routePath.startsWith('#/notes')
+  const isAppPage = routePath === '/apps' || routePath.startsWith('/apps/')
+  const isCompare = routePath.startsWith('/compare')
+  const isNotes = routePath.startsWith('/notes')
 
   return (
     <>
@@ -90,7 +115,9 @@ export default function App() {
       <UpdatePrompt />
 
       <main id="main" ref={mainRef} tabIndex={-1}>
-        {isAppPage ? (
+        {!isKnownRoute(routePath) ? (
+          <NotFound route={`${route.path}${route.search}`} />
+        ) : isAppPage ? (
           <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
             <Apps appId={segment} />
           </Suspense>
@@ -98,28 +125,26 @@ export default function App() {
           <Compare slug={segment} />
         ) : isNotes ? (
           <FieldNotes slug={segment} />
-        ) : routePath === '#/status' ? (
+        ) : routePath === '/status' ? (
           <ReleaseStatus />
-        ) : routePath === '#/matrix' ? (
+        ) : routePath === '/matrix' ? (
           <InstallMatrix />
-        ) : routePath === '#/playground' ? (
+        ) : routePath === '/playground' ? (
           <DataPlayground />
-        ) : routePath === '#/data' ? (
+        ) : routePath === '/data' ? (
           <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
             <LocalData />
           </Suspense>
-        ) : routePath === '#/help' ? (
+        ) : routePath === '/help' ? (
           <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
             <Help />
           </Suspense>
-        ) : routePath === '#/security' ? (
+        ) : routePath === '/security' ? (
           <Security />
-        ) : routePath === '#/accessibility' ? (
+        ) : routePath === '/accessibility' ? (
           <AccessibilityPage />
-        ) : routePath === '#/roadmap' ? (
+        ) : routePath === '/roadmap' ? (
           <Roadmap />
-        ) : routePath.startsWith('#/') ? (
-          <NotFound route={route} />
         ) : (
           <>
             <Blueprint />

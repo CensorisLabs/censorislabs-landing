@@ -234,7 +234,7 @@ export default function LocalData() {
           {t('This page cannot see other sites’ storage, browser cookies, passwords or downloads. Clearing site data in browser settings removes the same keys.', 'यह पेज दूसरी साइटों का स्टोरेज, ब्राउज़र कुकीज़, पासवर्ड या डाउनलोड नहीं देख सकता। ब्राउज़र सेटिंग्स में साइट डेटा साफ़ करने से यही कुंजियाँ हटती हैं।')}
         </p>
         <p className="suite-checkout-note">
-          <a className="bp-link" href="#/playground">{t('Open the data playground', 'डेटा प्लेग्राउंड खोलें')} ↗</a>
+          <a className="bp-link" href="/playground">{t('Open the data playground', 'डेटा प्लेग्राउंड खोलें')} ↗</a>
         </p>
       </div>
     </section>

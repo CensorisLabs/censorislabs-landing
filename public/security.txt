@@ -2,4 +2,4 @@ Contact: https://github.com/CensorisLabs/censorislabs-landing/security/advisorie
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: en, hi
 Canonical: https://www.censorislabs.online/.well-known/security.txt
-Policy: https://www.censorislabs.online/#/security
+Policy: https://www.censorislabs.online/security

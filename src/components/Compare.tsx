@@ -8,7 +8,7 @@ function ComparisonPage({ comparison }: { comparison: Comparison }) {
   return (
     <section className="section suite-page" aria-labelledby="compare-title">
       <div className="container">
-        <a className="suite-back" href="#/compare">← {t('All comparisons', 'सभी तुलनाएँ')}</a>
+        <a className="suite-back" href="/compare">← {t('All comparisons', 'सभी तुलनाएँ')}</a>
         <p className="eyebrow">{t('HONEST COMPARISON · NO STRAW MEN', 'ईमानदार तुलना · कोई बनावटी विरोधी नहीं')}</p>
         <h1 className="suite-page-title" id="compare-title">{copy.title}</h1>
         <p className="suite-lede">{copy.lede}</p>
@@ -30,7 +30,7 @@ function ComparisonPage({ comparison }: { comparison: Comparison }) {
         <div className="bp-compare__verdict">
           <p className="bp-eyebrow">{t('WHERE THE CLOUD WINS', 'क्लाउड कहाँ जीतता है')}</p>
           <p>{copy.cloudEdge}</p>
-          <a className="bp-btn" href={`#/apps/${comparison.appId}`}>{t('VIEW', 'देखें')} {comparison.app.toUpperCase()} ↗</a>
+          <a className="bp-btn" href={`/apps/${comparison.appId}`}>{t('VIEW', 'देखें')} {comparison.app.toUpperCase()} ↗</a>
           <ShareButton title={copy.title} label={t('SHARE COMPARISON', 'तुलना साझा करें')} />
         </div>
       </div>
@@ -56,7 +56,7 @@ export default function Compare({ slug }: { slug?: string }) {
                 <div className="suite-card__top"><span className="suite-card__kind">{item.app}</span><span className="suite-card__badge">{t('TRADE-OFFS', 'सौदे')}</span></div>
                 <h3>{copy.title}</h3>
                 <p>{copy.lede}</p>
-                <a className="suite-card__link" href={`#/compare/${item.slug}`}>{t('Read comparison', 'तुलना पढ़ें')} <span aria-hidden="true">↗</span></a>
+                <a className="suite-card__link" href={`/compare/${item.slug}`}>{t('Read comparison', 'तुलना पढ़ें')} <span aria-hidden="true">↗</span></a>
               </article>
             )
           })}

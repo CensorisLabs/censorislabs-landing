@@ -20,16 +20,16 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           <div className="bp-footer__links">
             <InstallApp />
             <a href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">GITHUB</a>
-            <a href="#/compare">{t('COMPARE', 'तुलना')}</a>
-            <a href="#/notes">{t('NOTES', 'नोट्स')}</a>
-            <a href="#/status">{t('STATUS', 'स्थिति')}</a>
-            <a href="#/matrix">{t('MATRIX', 'मैट्रिक्स')}</a>
-            <a href="#/playground">{t('PLAYGROUND', 'प्लेग्राउंड')}</a>
-            <a href="#/data">{t('YOUR DATA', 'आपका डेटा')}</a>
-            <a href="#/help">{t('HELP', 'सहायता')}</a>
-            <a href="#/security">{t('SECURITY', 'सुरक्षा')}</a>
-            <a href="#/accessibility">{t('ACCESSIBILITY', 'सुगम्यता')}</a>
-            <a href="#/roadmap">{t('ROADMAP', 'रोडमैप')}</a>
+            <a href="/compare">{t('COMPARE', 'तुलना')}</a>
+            <a href="/notes">{t('NOTES', 'नोट्स')}</a>
+            <a href="/status">{t('STATUS', 'स्थिति')}</a>
+            <a href="/matrix">{t('MATRIX', 'मैट्रिक्स')}</a>
+            <a href="/playground">{t('PLAYGROUND', 'प्लेग्राउंड')}</a>
+            <a href="/data">{t('YOUR DATA', 'आपका डेटा')}</a>
+            <a href="/help">{t('HELP', 'सहायता')}</a>
+            <a href="/security">{t('SECURITY', 'सुरक्षा')}</a>
+            <a href="/accessibility">{t('ACCESSIBILITY', 'सुगम्यता')}</a>
+            <a href="/roadmap">{t('ROADMAP', 'रोडमैप')}</a>
             <a href="mailto:hello@censorislabs.online">{t('CONTACT', 'संपर्क')}</a>
             <button type="button" onClick={() => onOpenLegal('terms')}>{t('TERMS', 'शर्तें')}</button>
             <button type="button" onClick={() => onOpenLegal('privacy')}>{t('PRIVACY', 'निजता')}</button>

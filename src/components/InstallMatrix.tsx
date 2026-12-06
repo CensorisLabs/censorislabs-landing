@@ -28,7 +28,7 @@ export default function InstallMatrix() {
   return (
     <section className="section suite-page" aria-labelledby="matrix-title">
       <div className="container">
-        <a className="suite-back" href="#/status">← {t('Release status', 'रिलीज़ स्थिति')}</a>
+        <a className="suite-back" href="/status">← {t('Release status', 'रिलीज़ स्थिति')}</a>
         <p className="eyebrow">{t('INSTALL MATRIX · ASSET VERIFICATION', 'इंस्टॉल मैट्रिक्स · एसेट सत्यापन')}</p>
         <h1 className="suite-page-title" id="matrix-title">{t('What is published, and what is tested.', 'क्या प्रकाशित है, और क्या परखा गया है।')}</h1>
         <p className="suite-lede">
@@ -50,7 +50,7 @@ export default function InstallMatrix() {
                   const ready = valid(win?.asset) && valid(apk?.asset)
                   return (
                     <tr key={product.id}>
-                      <td className="bp-table__name"><a className="bp-link" href={`#/apps/${product.id}`}>{product.name}</a></td>
+                      <td className="bp-table__name"><a className="bp-link" href={`/apps/${product.id}`}>{product.name}</a></td>
                       <td>{win?.release.tag_name ?? '—'}</td>
                       <td>{apk?.release.tag_name ?? '—'}</td>
                       <td>{win?.asset.digest ? 'YES' : 'NO'}</td>

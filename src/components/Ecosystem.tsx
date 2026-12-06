@@ -33,7 +33,7 @@ export default function Ecosystem() {
               {t('A local-first suite for everyday work: money and tax, meals and movement, books and highlights, PC builds, banking briefs, conflict reporting, streaming discovery, and an offline arcade. Every feature is free.', 'रोज़मर्रा के काम के लिए लोकल-फ़र्स्ट सूट: पैसा और कर, भोजन और गतिविधि, किताबें और हाइलाइट्स, PC बिल्ड, बैंकिंग ब्रीफ़, संघर्ष रिपोर्टिंग, स्ट्रीमिंग खोज और ऑफ़लाइन आर्केड। हर सुविधा मुफ़्त है।')}
             </p>
             <div className="product__actions">
-              <a className="btn btn--outline" href="#/apps">{t('Browse the suite', 'सूट देखें')}</a>
+              <a className="btn btn--outline" href="/apps">{t('Browse the suite', 'सूट देखें')}</a>
             </div>
           </article>
 
@@ -49,8 +49,8 @@ export default function Ecosystem() {
               {t('Download buttons appear only when a matching GitHub release asset exists and is under the size limit. A missing build is shown as missing, never as a dead button that pretends to work.', 'डाउनलोड बटन तभी दिखते हैं जब मिलता GitHub रिलीज़ एसेट मौजूद हो और आकार सीमा में हो। जो बिल्ड नहीं है वह अनुपलब्ध दिखता है, काम करने का दिखावा करने वाला मृत बटन नहीं।')}
             </p>
             <div className="product__actions">
-              <a className="btn btn--outline" href="#/status">{t('Release status', 'रिलीज़ स्थिति')}</a>
-              <a className="btn btn--ghost" href="#/matrix">{t('Install matrix', 'इंस्टॉल मैट्रिक्स')}</a>
+              <a className="btn btn--outline" href="/status">{t('Release status', 'रिलीज़ स्थिति')}</a>
+              <a className="btn btn--ghost" href="/matrix">{t('Install matrix', 'इंस्टॉल मैट्रिक्स')}</a>
             </div>
           </article>
 

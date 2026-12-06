@@ -4,7 +4,7 @@ import { COMPARISONS } from '../data/comparisons'
 import { NOTES } from '../data/notes'
 import { PRODUCTS } from '../data/products'
 import { useLanguage } from '../i18n'
-import { readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
+import { clearRecents, readRecents, rememberRecent, type RecentEntry as Entry } from '../lib/recents'
 
 const PAGES: Entry[] = [
   { label: 'Architecture', hint: 'Blueprint', href: '#architecture', group: 'SECTIONS' },
@@ -170,6 +170,8 @@ export default function CommandPalette() {
             onKeyDown={event => {
               if (event.key === 'ArrowDown') { event.preventDefault(); setActive(i => Math.min(i + 1, results.length - 1)) }
               if (event.key === 'ArrowUp') { event.preventDefault(); setActive(i => Math.max(i - 1, 0)) }
+              if (event.key === 'Home') { event.preventDefault(); setActive(0) }
+              if (event.key === 'End') { event.preventDefault(); setActive(results.length - 1) }
               if (event.key === 'Enter') { event.preventDefault(); go(results[active]) }
             }}
             placeholder={t('Search apps, sections, pages…  /', 'ऐप, सेक्शन, पेज खोजें…  /')}
@@ -177,6 +179,7 @@ export default function CommandPalette() {
           />
           <button type="button" className="bp-palette__close" onClick={() => setOpen(false)} aria-label={t('Close', 'बंद करें')}>✕</button>
         </div>
+        <p className="sr-only" role="status" aria-live="polite">{results.length} {t('results', 'परिणाम')}</p>
         <div className="bp-palette__results" role="listbox" aria-label={t('Results', 'परिणाम')}>
           {results.length === 0 && <p className="bp-palette__empty">{t('No matches. Try “audit”, “status”, or an app name.', 'कोई मेल नहीं। “ऑडिट”, “स्थिति”, या ऐप का नाम आज़माएँ।')}</p>}
           {results.map((rawEntry, index) => {
@@ -199,6 +202,12 @@ export default function CommandPalette() {
             )
           })}
         </div>
+        {!query.trim() && recent.length > 0 && (
+          <div className="bp-palette__recent">
+            <span>{t('RECENT PAGES STAY ON THIS DEVICE', 'हाल के पेज इसी डिवाइस पर रहते हैं')}</span>
+            <button type="button" className="bp-palette__clear" onClick={() => setRecent(clearRecents())}>{t('CLEAR', 'साफ़ करें')}</button>
+          </div>
+        )}
       </div>
     </div>
   )

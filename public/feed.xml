@@ -2,30 +2,30 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>CensorisLabs Field Notes</title>
-    <link>https://censorislabs.online/#/notes</link>
-    <atom:link href="https://censorislabs.online/feed.xml" rel="self" type="application/rss+xml" />
+    <link>https://www.censorislabs.online/#/notes</link>
+    <atom:link href="https://www.censorislabs.online/feed.xml" rel="self" type="application/rss+xml" />
     <description>Release decisions and local-first trade-offs from CensorisLabs.</description>
     <language>en</language>
     <lastBuildDate>Sat, 28 Nov 2026 00:00:00 +0000</lastBuildDate>
     <generator>CensorisLabs</generator>
     <item>
       <title>Why every feature became free</title>
-      <link>https://censorislabs.online/#/notes/why-free</link>
-      <guid>https://censorislabs.online/#/notes/why-free</guid>
+      <link>https://www.censorislabs.online/#/notes/why-free</link>
+      <guid>https://www.censorislabs.online/#/notes/why-free</guid>
       <pubDate>Sat, 28 Nov 2026 00:00:00 +0000</pubDate>
       <description>A Pro tier made the pricing page look serious. It also made the product worse.</description>
     </item>
     <item>
       <title>What local-first actually means here</title>
-      <link>https://censorislabs.online/#/notes/what-local-first-means</link>
-      <guid>https://censorislabs.online/#/notes/what-local-first-means</guid>
+      <link>https://www.censorislabs.online/#/notes/what-local-first-means</link>
+      <guid>https://www.censorislabs.online/#/notes/what-local-first-means</guid>
       <pubDate>Wed, 18 Nov 2026 00:00:00 +0000</pubDate>
       <description>Not “we have an offline mode.” The network is optional by architecture, not by feature flag.</description>
     </item>
     <item>
       <title>Shipping installers without an app store</title>
-      <link>https://censorislabs.online/#/notes/installers-without-a-store</link>
-      <guid>https://censorislabs.online/#/notes/installers-without-a-store</guid>
+      <link>https://www.censorislabs.online/#/notes/installers-without-a-store</link>
+      <guid>https://www.censorislabs.online/#/notes/installers-without-a-store</guid>
       <pubDate>Fri, 06 Nov 2026 00:00:00 +0000</pubDate>
       <description>Direct downloads trigger scary warnings. The answer is verifiable files, not a bigger banner.</description>
     </item>

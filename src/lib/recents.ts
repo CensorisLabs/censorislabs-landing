@@ -13,6 +13,15 @@ export function readRecents(): RecentEntry[] {
   }
 }
 
+export function clearRecents() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // Private mode or blocked storage: nothing to clear.
+  }
+  return []
+}
+
 export function rememberRecent(entry: RecentEntry): RecentEntry[] {
   const previous = readRecents().filter(item => item.href !== entry.href)
   const next = [{ ...entry, group: 'RECENT' }, ...previous].slice(0, LIMIT)

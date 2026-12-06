@@ -79,7 +79,21 @@ ${items}
 `
 }
 
-async function serveReleaseFeed(env) {
+function fallbackFeed() {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>CensorisLabs releases</title>
+    <link>https://www.censorislabs.online/#/status</link>
+    <description>The release feed is temporarily unavailable. Browse the release status page or the field notes feed.</description>
+    <language>en</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+  </channel>
+</rss>
+`
+}
+
+async function serveReleaseFeed() {
   try {
     const response = await fetch(FEED_ENDPOINT, {
       headers: {
@@ -97,8 +111,13 @@ async function serveReleaseFeed(env) {
       },
     })
   } catch {
-    const fallback = new URL('/feed.xml', 'https://www.censorislabs.online')
-    return env.ASSETS.fetch(new Request(fallback))
+    return new Response(fallbackFeed(), {
+      headers: {
+        'Content-Type': 'application/rss+xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=60',
+        'X-Release-Feed': 'fallback',
+      },
+    })
   }
 }
 
@@ -110,12 +129,27 @@ export default {
       return secure(await env.ASSETS.fetch(new Request(asset, request)))
     }
     if (url.pathname === '/releases.xml') {
-      const cache = caches.default
-      const cached = await cache.match(request)
-      if (cached) return secure(cached)
-      const response = await serveReleaseFeed(env)
-      if (response.ok && response.headers.get('Content-Type')?.includes('rss')) {
-        ctx.waitUntil(cache.put(request, response.clone()))
+      let cache
+      try {
+        cache = typeof caches !== 'undefined' ? caches.default : undefined
+      } catch {
+        cache = undefined
+      }
+      if (cache) {
+        try {
+          const cached = await cache.match(request)
+          if (cached) return secure(cached)
+        } catch {
+          // Cache access is optional; continue to the live feed.
+        }
+      }
+      const response = await serveReleaseFeed()
+      if (cache && response.headers.get('X-Release-Feed') !== 'fallback') {
+        try {
+          ctx?.waitUntil(cache.put(request, response.clone()))
+        } catch {
+          // Serving the feed matters more than caching it.
+        }
       }
       return secure(response)
     }

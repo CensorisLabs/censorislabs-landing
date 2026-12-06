@@ -57,6 +57,8 @@ function renderPage(path, { status = 200 } = {}) {
   const jsonLd = JSON.stringify(structuredDataForPath(page.path, SITE_ORIGIN)).replaceAll('</script', '<\\/script')
 
   let html = template
+    .replace(/<link rel="canonical"[^>]*>\s*/g, '')
+    .replace(/<script type="application\/ld\+json" id="site-jsonld">[\s\S]*?<\/script>\s*/g, '')
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`)
   html = replaceOnce(html, /<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${description}" />`)
   html = replaceOnce(html, /<meta name="robots" content="[^"]*" \/>/, `<meta name="robots" content="${robot}" />`)

@@ -25,7 +25,7 @@ function CopyButton({ value }: { value: string }) {
 
 function ProductCard({ product }: { product: Product }) {
   const { lang, t } = useLanguage()
-  return <article className="suite-card"><div className="suite-card__top"><span className="suite-card__kind">{product.kind}</span><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div><h3>{product.name}</h3><p>{lang === 'hi' && product.descriptionHi ? product.descriptionHi : product.description}</p><a className="suite-card__link" href={`#/apps/${product.id}`}>{t('View app and downloads', 'ऐप और डाउनलोड देखें')} <span aria-hidden="true">↗</span></a></article>
+  return <article className="suite-card"><div className="suite-card__top"><span className="suite-card__kind">{lang === 'hi' && product.kindHi ? product.kindHi : product.kind}</span><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div><h3>{product.name}</h3><p>{lang === 'hi' && product.descriptionHi ? product.descriptionHi : product.description}</p><a className="suite-card__link" href={`#/apps/${product.id}`}>{t('View app and downloads', 'ऐप और डाउनलोड देखें')} <span aria-hidden="true">↗</span></a></article>
 }
 function useReleases(appId?: string) {
   const [releases, setReleases] = useState<Release[]>([])
@@ -73,7 +73,7 @@ function Downloads({ appId }: { appId: string }) {
       <div className="suite-version__meta">
         {isLatest && <span className="suite-version__latest">{t('LATEST', 'नवीनतम')}</span>}
         <span className="suite-version__tag">{v.tag}</span>
-        {v.when && <span className="suite-version__date">{new Date(v.when).toLocaleDateString()}</span>}
+        {v.when && <span className="suite-version__date">{new Date(v.when).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN')}</span>}
       </div>
       <div className="suite-version__actions">
         {v.windows && valid(v.windows) && <a className="btn btn--outline" href={v.windows.browser_download_url} rel="noreferrer">Windows (.exe) · {(v.windows.size / 1024 / 1024).toFixed(1)} MB</a>}
@@ -158,7 +158,7 @@ export default function Apps({ appId }: { appId?: string }) {
     const features = [...selected.free.map((feature, index) => (lang === 'hi' ? selected.freeHi?.[index] ?? feature : feature)), ...selected.pro]
     return <section className="section suite-page" aria-labelledby="suite-page-title"><div className="container">
       <a className="suite-back" href="#/apps">← {t('All apps', 'सभी ऐप')}</a>
-      <div className="suite-detail-head"><p className="eyebrow">CENSORISLABS APP SUITE · {selected.kind}</p><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div>
+      <div className="suite-detail-head"><p className="eyebrow">CENSORISLABS APP SUITE · {lang === 'hi' && selected.kindHi ? selected.kindHi : selected.kind}</p><span className="suite-card__badge">{t('Free · every feature included', 'मुफ़्त · हर सुविधा शामिल')}</span></div>
       <h1 className="suite-page-title" id="suite-page-title">{selected.name}</h1><p className="suite-lede">{lang === 'hi' && selected.descriptionHi ? selected.descriptionHi : selected.description}</p>
       <div className="suite-feature-columns suite-feature-columns--free-only">
         <article className="suite-feature-card"><p className="eyebrow">{t('EVERYTHING IS INCLUDED', 'सब कुछ शामिल है')}</p><h2>{t('No subscription, no account, no lockouts', 'कोई सदस्यता, खाता या लॉकआउट नहीं')}</h2><ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul><p className="suite-checkout-note">{lang === 'hi' ? `${selected.name} की हर सुविधा हमेशा मुफ़्त है। ऐप में कहीं कोई Pro टियर, अपग्रेड, ट्रायल या भुगतान नहीं है।` : `Every feature in ${selected.name} is free forever. There is no Pro tier, upgrade, trial, or payment anywhere in the app.`}</p></article>

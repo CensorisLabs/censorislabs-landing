@@ -59,13 +59,13 @@ export default function Nav() {
   return (
     <header className="bp-nav">
       <div className="bp-nav__inner">
-        <a className="bp-brand" href="#top" aria-label="CensorisLabs home">
+        <a className="bp-brand" href="#top" aria-label={t('CensorisLabs home', 'CensorisLabs होम')}>
           <span className="bp-brand__mark">C</span>
           <span className="bp-brand__name">CENSORISLABS // LOCAL-FIRST SOFTWARE</span>
-          <span className={online ? 'bp-status-pill' : 'bp-status-pill bp-status-pill--offline'}>{online ? '● SYSTEM: 100% LOCAL | LATENCY: 0.4ms' : '● OFFLINE · LOCAL SHELL'}</span>
+          <span className={online ? 'bp-status-pill' : 'bp-status-pill bp-status-pill--offline'}>{online ? `● ${t('SYSTEM: 100% LOCAL | LATENCY: 0.4ms', 'सिस्टम: 100% लोकल | लेटेंसी: 0.4ms')}` : `● ${t('OFFLINE · LOCAL SHELL', 'ऑफ़लाइन · लोकल शेल')}`}</span>
         </a>
 
-        <nav className="bp-nav__tabs" aria-label="Primary">
+        <nav className="bp-nav__tabs" aria-label={t('Primary', 'मुख्य')}>
           <a href="#architecture" aria-current={route === '#architecture' ? 'page' : undefined}>{t('ARCHITECTURE', 'आर्किटेक्चर')}</a>
           <a href="#software" aria-current={route === '#software' ? 'page' : undefined}>{t('SOFTWARE', 'सॉफ़्टवेयर')}</a>
           <a href="#manifesto" aria-current={route === '#manifesto' ? 'page' : undefined}>{t('MANIFESTO', 'घोषणापत्र')}</a>
@@ -82,7 +82,7 @@ export default function Nav() {
         </nav>
 
         <div className="bp-nav__right">
-          <button type="button" className="bp-btn bp-search-btn" onClick={search} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K /">
+          <button type="button" className="bp-btn bp-search-btn" onClick={search} aria-label={t('Search the site', 'साइट खोजें')} aria-keyshortcuts="Control+K Meta+K /">
             {t('SEARCH', 'खोजें')} <span aria-hidden="true">⌘K /</span>
           </button>
           <a className="bp-btn bp-btn--solid" href="https://github.com/censorislabs" target="_blank" rel="noreferrer noopener">
@@ -91,8 +91,8 @@ export default function Nav() {
           <details className="bp-appearance">
             <summary>{t('APPEARANCE', 'रूप')}</summary>
             <div className="bp-appearance__panel">
-              <label>{t('Accent', 'रंग')}<select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label="Accent theme"><option value="lime">Lime</option><option value="mint">Mint</option><option value="teal">Teal</option><option value="sand">Sand</option></select></label>
-              <label>{t('Language', 'भाषा')}<select value={lang} onChange={(e) => setLanguage(e.target.value as 'en' | 'hi')} aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option></select></label>
+              <label>{t('Accent', 'रंग')}<select value={theme} onChange={(e) => setTheme(e.target.value)} aria-label={t('Accent theme', 'रंग थीम')}><option value="lime">Lime</option><option value="mint">Mint</option><option value="teal">Teal</option><option value="sand">Sand</option></select></label>
+              <label>{t('Language', 'भाषा')}<select value={lang} onChange={(e) => setLanguage(e.target.value as 'en' | 'hi')} aria-label={t('Language', 'भाषा')}><option value="en">English</option><option value="hi">हिंदी</option></select></label>
               <label><input type="checkbox" checked={lowPerformance} onChange={(e) => setLowPerformance(e.target.checked)} /> {t('Low-end mode', 'लो-एंड मोड')}</label>
             </div>
           </details>

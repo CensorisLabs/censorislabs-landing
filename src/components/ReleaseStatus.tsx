@@ -5,7 +5,8 @@ import { useLanguage } from '../i18n'
 import { findAsset, getReleases, type Release } from '../lib/releases'
 
 export default function ReleaseStatus() {
-  const { t } = useLanguage()
+  const { lang, t } = useLanguage()
+  const locale = lang === 'hi' ? 'hi-IN' : 'en-IN'
   const [releases, setReleases] = useState<Release[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [updated, setUpdated] = useState(0)
@@ -50,7 +51,7 @@ export default function ReleaseStatus() {
     const newest = win && android
       ? (new Date(win.release.published_at ?? 0) > new Date(android.release.published_at ?? 0) ? win : android)
       : win ?? android
-    const date = newest ? new Date(newest.asset.updated_at || newest.release.published_at || 0).toLocaleDateString() : '—'
+    const date = newest ? new Date(newest.asset.updated_at || newest.release.published_at || 0).toLocaleDateString(locale) : '—'
     const status = newest ? 'PUBLISHED' : product.id === 'reading-tracker' ? 'WEB ONLY' : 'NOT PUBLISHED'
     return {
       id: product.id,
@@ -97,7 +98,7 @@ export default function ReleaseStatus() {
         <p className="suite-lede">{t('Live from the public GitHub release API. An app without a matching asset is shown as not published — never as a dead download button.', 'सार्वजनिक GitHub रिलीज़ API से लाइव। जिस ऐप की मिलती एसेट नहीं है वह प्रकाशित नहीं दिखता — कभी भी मृत डाउनलोड बटन के रूप में नहीं।')}</p>
 
         <div className="bp-release-tools">
-          <p>{updated ? t(`Updated ${new Date(updated).toLocaleTimeString()}. Cached for five minutes.`, `${new Date(updated).toLocaleTimeString()} पर अपडेट हुआ। पाँच मिनट के लिए कैश।`) : t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>
+          <p>{updated ? t(`Updated ${new Date(updated).toLocaleTimeString(locale)}. Cached for five minutes.`, `${new Date(updated).toLocaleTimeString(locale)} पर अपडेट हुआ। पाँच मिनट के लिए कैश।`) : t('Reading release metadata…', 'रिलीज़ मेटाडेटा पढ़ा जा रहा है…')}</p>
           <div>
             <button type="button" className="bp-btn" onClick={() => load(true)} disabled={refreshing}>{refreshing ? t('REFRESHING…', 'रीफ़्रेश हो रहा है…') : t('REFRESH NOW', 'अभी रीफ़्रेश करें')}</button>
             <button type="button" className="bp-btn" onClick={exportCsv} disabled={!releases || !rows.length}>{t('EXPORT CSV', 'CSV निर्यात')}</button>

@@ -68,6 +68,8 @@ function localizeEntry(entry: Entry, lang: Lang): Entry {
   if (note?.hi) return { ...entry, label: note.hi.title }
   const comparison = COMPARISONS.find(item => `#/compare/${item.slug}` === entry.href)
   if (comparison) return { ...entry, label: comparison.hi.title, hint: 'क्लाउड बनाम लोकल' }
+  const product = PRODUCTS.find(item => `#/apps/${item.id}` === entry.href)
+  if (product?.kindHi) return { ...entry, hint: product.kindHi }
   return entry
 }
 

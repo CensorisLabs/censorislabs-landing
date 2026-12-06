@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 
+import { useLanguage } from '../i18n'
+
 export default function UpdatePrompt() {
+  const { t } = useLanguage()
   const [ready, setReady] = useState(false)
   const [dismissed, setDismissed] = useState(false)
 
@@ -45,9 +48,9 @@ export default function UpdatePrompt() {
 
   return (
     <div className="bp-update" role="status" aria-live="polite">
-      <span>● NEW SITE VERSION READY</span>
-      <button type="button" className="bp-btn" onClick={() => { setDismissed(true); window.location.reload() }}>RELOAD</button>
-      <button type="button" className="bp-update__close" onClick={() => setDismissed(true)} aria-label="Dismiss update">✕</button>
+      <span>● {t('NEW SITE VERSION READY', 'नया साइट वर्ज़न तैयार')}</span>
+      <button type="button" className="bp-btn" onClick={() => { setDismissed(true); window.location.reload() }}>{t('RELOAD', 'रीलोड')}</button>
+      <button type="button" className="bp-update__close" onClick={() => setDismissed(true)} aria-label={t('Dismiss update', 'अपडेट हटाएँ')}>✕</button>
     </div>
   )
 }

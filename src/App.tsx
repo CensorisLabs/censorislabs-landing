@@ -26,10 +26,12 @@ import StackAudit from './components/StackAudit'
 import TechnicalLedger from './components/TechnicalLedger'
 import UpdatePrompt from './components/UpdatePrompt'
 import WhatIf from './components/WhatIf'
+import { useLanguage } from './i18n'
 import { applySeo } from './lib/seo'
 const Apps = lazy(() => import('./components/Apps'))
 
 export default function App() {
+  const { t } = useLanguage()
   const [legalDoc, setLegalDoc] = useState<LegalDocId | null>(null)
   const [route, setRoute] = useState(() => window.location.hash)
   const mainRef = useRef<HTMLElement>(null)
@@ -68,7 +70,17 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={event => {
+          event.preventDefault()
+          mainRef.current?.focus({ preventScroll: true })
+          mainRef.current?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        {t('Skip to content', 'मुख्य सामग्री पर जाएँ')}
+      </a>
       <Nav />
       <CommandPalette />
       <UpdatePrompt />

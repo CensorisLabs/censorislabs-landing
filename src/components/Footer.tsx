@@ -15,7 +15,7 @@ export default function Footer({ onOpenLegal }: FooterProps) {
           <div className="bp-footer__left">
             <p className="bp-eyebrow">{t('ARCHITECTURAL TITLE BLOCK', 'आर्किटेक्चरल टाइटल ब्लॉक')}</p>
             <h3>CENSORISLABS // LOCAL-FIRST SOFTWARE</h3>
-            <p>{t('STUDIO COORDINATES · INDIA · BUILD v0.0.0 · ZERO TELEMETRY', 'स्टूडियो स्थान · भारत · बिल्ड v0.0.0 · शून्य टेलीमेट्री')}</p>
+            <p>{t('STUDIO COORDINATES · INDIA', 'स्टूडियो स्थान · भारत')} · BUILD v{__APP_VERSION__} · {t('ZERO TELEMETRY', 'शून्य टेलीमेट्री')}</p>
           </div>
           <div className="bp-footer__links">
             <InstallApp />
@@ -25,6 +25,8 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             <a href="#/status">{t('STATUS', 'स्थिति')}</a>
             <a href="#/matrix">{t('MATRIX', 'मैट्रिक्स')}</a>
             <a href="#/playground">{t('PLAYGROUND', 'प्लेग्राउंड')}</a>
+            <a href="#/data">{t('YOUR DATA', 'आपका डेटा')}</a>
+            <a href="#/help">{t('HELP', 'सहायता')}</a>
             <a href="#/security">{t('SECURITY', 'सुरक्षा')}</a>
             <a href="#/accessibility">{t('ACCESSIBILITY', 'सुगम्यता')}</a>
             <a href="#/roadmap">{t('ROADMAP', 'रोडमैप')}</a>

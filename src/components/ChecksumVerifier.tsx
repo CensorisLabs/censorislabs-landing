@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { PRODUCTS } from '../data/products'
 import { useLanguage } from '../i18n'
@@ -10,15 +10,36 @@ function expectedHex(digest?: string) {
   return digest ? digest.replace(/^sha256:/i, '').toLowerCase() : ''
 }
 
+function readTarget() {
+  try {
+    const params = new URLSearchParams(window.location.hash.split('?')[1] ?? '')
+    const match = PRODUCTS.find(product => product.id === params.get('app'))
+    return {
+      appId: match?.id ?? PRODUCTS[0]?.id ?? '',
+      platform: params.get('platform') === 'android' ? 'android' as const : 'windows' as const,
+      linked: Boolean(match),
+    }
+  } catch {
+    return { appId: PRODUCTS[0]?.id ?? '', platform: 'windows' as const, linked: false }
+  }
+}
+
 export default function ChecksumVerifier({ releases }: { releases: Release[] }) {
   const { t } = useLanguage()
-  const [appId, setAppId] = useState(PRODUCTS[0]?.id ?? '')
-  const [platform, setPlatform] = useState<'windows' | 'android'>('windows')
+  const [target] = useState(readTarget)
+  const [appId, setAppId] = useState(target.appId)
+  const [platform, setPlatform] = useState<'windows' | 'android'>(target.platform)
   const [status, setStatus] = useState<Status>('idle')
   const [actual, setActual] = useState('')
   const [fileName, setFileName] = useState('')
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!target.linked) return
+    const timer = window.setTimeout(() => document.getElementById('verify-title')?.scrollIntoView({ block: 'start' }), 60)
+    return () => window.clearTimeout(timer)
+  }, [target.linked])
 
   const match = findAsset(releases, appId, platform)
   const expected = expectedHex(match?.asset.digest)

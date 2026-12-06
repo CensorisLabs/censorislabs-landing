@@ -17,6 +17,8 @@ const MORE = [
   ['#/status', 'STATUS'],
   ['#/matrix', 'MATRIX'],
   ['#/playground', 'PLAYGROUND'],
+  ['#/data', 'YOUR DATA'],
+  ['#/help', 'HELP'],
   ['#/security', 'SECURITY'],
   ['#/accessibility', 'ACCESSIBILITY'],
   ['#/roadmap', 'ROADMAP'],

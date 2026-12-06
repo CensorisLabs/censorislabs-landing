@@ -14,6 +14,8 @@ const PAGES: Record<string, Page> = {
   '#/accessibility': { title: 'Accessibility', description: 'CensorisLabs accessibility statement, known gaps and keyboard shortcuts.' },
   '#/roadmap': { title: 'Roadmap', description: 'Vote locally on what CensorisLabs should build next.' },
   '#/playground': { title: 'Data playground', description: 'Export and import a local JSON file. No account and no server-side copy.' },
+  '#/data': { title: 'Your browser data', description: 'See every key this site stores in your browser, export it, or clear it. No cookies and no server copy.' },
+  '#/help': { title: 'Help and troubleshooting', description: 'Install warnings, checksum mismatches, failed downloads, backups and local data answers.' },
 }
 
 const NOT_FOUND: Page = {
@@ -22,8 +24,8 @@ const NOT_FOUND: Page = {
 }
 
 const DEFAULT: Page = {
-  title: 'CensorisLabs — Local-First Software',
-  description: 'Free, account-free, local-first software for money, health, reading and everyday work. Works offline. Your data stays on your device.',
+  title: 'CensorisLabs — Free Local-First Software',
+  description: 'Twelve free, account-free local-first apps for money, health, reading, hardware, news and everyday work. Windows and Android installers, verifiable checksums, no telemetry.',
 }
 
 export function applySeo(route: string) {
@@ -100,7 +102,7 @@ function applyStructuredData(route: string) {
         description: note.summary,
         datePublished: note.date,
         dateModified: note.date,
-        inLanguage: 'en',
+        inLanguage: document.documentElement.lang || 'en',
         image: `${origin}/og.png`,
         author: { '@type': 'Organization', name: 'CensorisLabs', '@id': `${origin}/#organization` },
         publisher: { '@id': `${origin}/#organization` },

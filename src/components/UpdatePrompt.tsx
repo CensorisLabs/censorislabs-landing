@@ -9,12 +9,10 @@ export default function UpdatePrompt() {
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return
-    let registration: ServiceWorkerRegistration | undefined
     let alive = true
     const hadController = !!navigator.serviceWorker.controller
 
     const watch = (reg: ServiceWorkerRegistration) => {
-      registration = reg
       if (reg.waiting && navigator.serviceWorker.controller) setReady(true)
       reg.addEventListener('updatefound', () => {
         const worker = reg.installing

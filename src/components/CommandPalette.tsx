@@ -20,6 +20,8 @@ const PAGES: Entry[] = [
   { label: 'Release status', hint: 'Build dashboard', href: '#/status', group: 'PAGES' },
   { label: 'Install matrix', hint: 'Asset and device checks', href: '#/matrix', group: 'PAGES' },
   { label: 'Data playground', hint: 'Export and import JSON', href: '#/playground', group: 'PAGES' },
+  { label: 'Your browser data', hint: 'See, export or clear local data', href: '#/data', group: 'PAGES' },
+  { label: 'Help and troubleshooting', hint: 'Install warnings, checksums, backups', href: '#/help', group: 'PAGES' },
   { label: 'Security & threat model', hint: 'What the network sees', href: '#/security', group: 'PAGES' },
   { label: 'Accessibility', hint: 'Statement and shortcuts', href: '#/accessibility', group: 'PAGES' },
   { label: 'Roadmap', hint: 'Vote locally', href: '#/roadmap', group: 'PAGES' },
@@ -39,6 +41,8 @@ const PAGE_HI: Record<string, { label: string; hint: string }> = {
   '#/status': { label: 'रिलीज़ स्थिति', hint: 'बिल्ड डैशबोर्ड' },
   '#/matrix': { label: 'इंस्टॉल मैट्रिक्स', hint: 'एसेट और डिवाइस जाँच' },
   '#/playground': { label: 'डेटा प्लेग्राउंड', hint: 'JSON निर्यात और आयात' },
+  '#/data': { label: 'आपका ब्राउज़र डेटा', hint: 'लोकल डेटा देखें, निर्यात या साफ़ करें' },
+  '#/help': { label: 'सहायता और समस्या-समाधान', hint: 'इंस्टॉल चेतावनी, चेकसम, बैकअप' },
   '#/security': { label: 'सुरक्षा और ख़तरा मॉडल', hint: 'नेटवर्क क्या देखता है' },
   '#/accessibility': { label: 'सुगम्यता', hint: 'वक्तव्य और शॉर्टकट' },
   '#/roadmap': { label: 'रोडमैप', hint: 'स्थानीय वोट' },
@@ -55,9 +59,27 @@ const GROUPS_HI: Record<string, string> = {
 
 const ENTRIES: Entry[] = [
   ...PAGES,
-  ...NOTES.map(note => ({ label: note.title, hint: note.date, href: `#/notes/${note.slug}`, group: 'NOTES' })),
-  ...COMPARISONS.map(item => ({ label: item.title, hint: 'Cloud vs local', href: `#/compare/${item.slug}`, group: 'COMPARISONS' })),
-  ...PRODUCTS.map(product => ({ label: product.name, hint: product.kind, href: `#/apps/${product.id}`, group: 'APPS' })),
+  ...NOTES.map(note => ({
+    label: note.title,
+    hint: note.date,
+    href: `#/notes/${note.slug}`,
+    group: 'NOTES',
+    keywords: [note.summary, ...note.body, note.hi?.summary ?? '', ...(note.hi?.body ?? [])].join(' '),
+  })),
+  ...COMPARISONS.map(item => ({
+    label: item.title,
+    hint: 'Cloud vs local',
+    href: `#/compare/${item.slug}`,
+    group: 'COMPARISONS',
+    keywords: [item.lede, item.cloudEdge, ...item.rows.flatMap(row => [row.criterion, row.local, row.cloud]), item.hi.lede, item.hi.cloudEdge].join(' '),
+  })),
+  ...PRODUCTS.map(product => ({
+    label: product.name,
+    hint: product.kind,
+    href: `#/apps/${product.id}`,
+    group: 'APPS',
+    keywords: [product.kind, product.kindHi ?? '', product.description, product.descriptionHi ?? '', ...product.free, ...(product.freeHi ?? [])].join(' '),
+  })),
 ]
 
 function localizeEntry(entry: Entry, lang: Lang): Entry {
@@ -151,7 +173,7 @@ export default function CommandPalette() {
     const tokens = needle.split(/\s+/).filter(Boolean)
     return ENTRIES.filter(entry => {
       const shown = localizeEntry(entry, lang)
-      const haystack = `${entry.label} ${entry.hint} ${entry.group} ${shown.label} ${shown.hint}`.toLowerCase()
+      const haystack = `${entry.label} ${entry.hint} ${entry.group} ${entry.keywords ?? ''} ${shown.label} ${shown.hint}`.toLowerCase()
       return tokens.every(token => haystack.includes(token))
     })
   }, [lang, query, recent])

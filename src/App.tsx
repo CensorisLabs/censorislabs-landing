@@ -29,6 +29,8 @@ import WhatIf from './components/WhatIf'
 import { useLanguage } from './i18n'
 import { applySeo } from './lib/seo'
 const Apps = lazy(() => import('./components/Apps'))
+const Help = lazy(() => import('./components/Help'))
+const LocalData = lazy(() => import('./components/LocalData'))
 
 export default function App() {
   const { t } = useLanguage()
@@ -59,14 +61,16 @@ export default function App() {
     target?.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior })
   }, [route])
 
-  useEffect(() => {
-    applySeo(route)
-  }, [route])
+  const routePath = route.split('?')[0]
 
-  const segment = route.split('/')[2]
-  const isAppPage = route === '#/apps' || route.startsWith('#/apps/')
-  const isCompare = route.startsWith('#/compare')
-  const isNotes = route.startsWith('#/notes')
+  useEffect(() => {
+    applySeo(routePath)
+  }, [routePath])
+
+  const segment = routePath.split('/')[2]
+  const isAppPage = routePath === '#/apps' || routePath.startsWith('#/apps/')
+  const isCompare = routePath.startsWith('#/compare')
+  const isNotes = routePath.startsWith('#/notes')
 
   return (
     <>
@@ -94,19 +98,27 @@ export default function App() {
           <Compare slug={segment} />
         ) : isNotes ? (
           <FieldNotes slug={segment} />
-        ) : route === '#/status' ? (
+        ) : routePath === '#/status' ? (
           <ReleaseStatus />
-        ) : route === '#/matrix' ? (
+        ) : routePath === '#/matrix' ? (
           <InstallMatrix />
-        ) : route === '#/playground' ? (
+        ) : routePath === '#/playground' ? (
           <DataPlayground />
-        ) : route === '#/security' ? (
+        ) : routePath === '#/data' ? (
+          <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
+            <LocalData />
+          </Suspense>
+        ) : routePath === '#/help' ? (
+          <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
+            <Help />
+          </Suspense>
+        ) : routePath === '#/security' ? (
           <Security />
-        ) : route === '#/accessibility' ? (
+        ) : routePath === '#/accessibility' ? (
           <AccessibilityPage />
-        ) : route === '#/roadmap' ? (
+        ) : routePath === '#/roadmap' ? (
           <Roadmap />
-        ) : route.startsWith('#/') ? (
+        ) : routePath.startsWith('#/') ? (
           <NotFound route={route} />
         ) : (
           <>

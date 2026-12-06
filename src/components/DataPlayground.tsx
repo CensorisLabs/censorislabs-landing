@@ -101,6 +101,20 @@ export default function DataPlayground() {
     if (fileRef.current) fileRef.current.value = ''
   }
 
+  useEffect(() => {
+    const raw = sessionStorage.getItem('censorislabs-file-handoff')
+    if (!raw) return
+    sessionStorage.removeItem('censorislabs-file-handoff')
+    try {
+      const handoff = JSON.parse(raw) as { name?: string; text?: string }
+      if (typeof handoff.text !== 'string') return
+      const file = new File([handoff.text], handoff.name || 'shared.json', { type: 'application/json' })
+      void importData(file)
+    } catch {
+      setMessage(t('That shared file could not be read.', 'वह साझा फ़ाइल पढ़ी नहीं जा सकी।'))
+    }
+  }, [])
+
   return (
     <section className="section suite-page" aria-labelledby="playground-title">
       <div className="container">

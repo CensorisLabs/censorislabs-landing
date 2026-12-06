@@ -8,6 +8,18 @@ import InstallAssistant from './InstallAssistant'
 
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
 
+const CATEGORIES = [
+  ['all', 'All', 'सभी'],
+  ['money', 'Money', 'पैसा'],
+  ['health', 'Health', 'स्वास्थ्य'],
+  ['reading', 'Reading', 'पठन'],
+  ['news', 'News', 'समाचार'],
+  ['home', 'Home', 'घर'],
+  ['tech', 'Tech', 'टेक'],
+  ['fun', 'Fun', 'मनोरंजन'],
+  ['faith', 'Faith', 'आस्था'],
+] as const
+
 function CopyButton({ value }: { value: string }) {
   const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
@@ -84,7 +96,9 @@ function Downloads({ appId }: { appId: string }) {
       <details className="suite-version__more">
         <summary>{t('Checksums & release notes', 'चेकसम और रिलीज़ नोट्स')}</summary>
         {v.windows?.digest && <div className="suite-version__hash"><span>EXE SHA-256</span><code>{v.windows.digest}</code><CopyButton value={v.windows.digest} /></div>}
+        {v.windows?.digest && <a className="bp-link bp-link--sm" href={`#/matrix?app=${appId}&platform=windows`}>{t('VERIFY THIS EXE', 'इस EXE को सत्यापित करें')} ↗</a>}
         {v.android?.digest && <div className="suite-version__hash"><span>APK SHA-256</span><code>{v.android.digest}</code><CopyButton value={v.android.digest} /></div>}
+        {v.android?.digest && <a className="bp-link bp-link--sm" href={`#/matrix?app=${appId}&platform=android`}>{t('VERIFY THIS APK', 'इस APK को सत्यापित करें')} ↗</a>}
         {!v.windows?.digest && !v.android?.digest && <p className="suite-checkout-note">{t('No checksum has been published for this version yet.', 'इस वर्ज़न के लिए अभी चेकसम प्रकाशित नहीं हुआ है।')}</p>}
         {v.body && <div className="suite-version__body">{v.body}</div>}
       </details>
@@ -147,12 +161,15 @@ function InstallWarning({ androidOnly = false }: { androidOnly?: boolean }) {
       </article>
     </div>
     <p className="suite-checkout-note">{t('Only install files downloaded from this page or the official CensorisLabs GitHub releases. If an installer came from anywhere else, do not run it.', 'सिर्फ़ इस पेज या आधिकारिक CensorisLabs GitHub रिलीज़ से डाउनलोड फ़ाइलें इंस्टॉल करें। अगर इंस्टॉलर कहीं और से आया है, तो उसे न चलाएँ।')}</p>
+    <p className="suite-checkout-note"><a className="bp-link" href="#/help">{t('More install help and troubleshooting', 'और इंस्टॉल सहायता और समस्या-समाधान')} ↗</a></p>
   </aside>
 }
 
 export default function Apps({ appId }: { appId?: string }) {
   const { lang, t } = useLanguage()
+  const [category, setCategory] = useState('all')
   const selected = PRODUCTS.find(product => product.id === appId)
+  const listed = category === 'all' ? PRODUCTS : PRODUCTS.filter(product => product.category === category)
   if (appId && selected) {
     const readingTracker = selected.id === 'reading-tracker'
     const features = [...selected.free.map((feature, index) => (lang === 'hi' ? selected.freeHi?.[index] ?? feature : feature)), ...selected.pro]
@@ -171,5 +188,12 @@ export default function Apps({ appId }: { appId?: string }) {
     </div></section>
   }
 
-  return <section className="section suite-directory" id="apps" aria-labelledby="suite-title"><div className="container"><div className="suite-directory__head"><div><p className="eyebrow">The CensorisLabs app suite</p><h2 className="section-title" id="suite-title">{t('Useful tools, built to stay yours', 'काम के औज़ार, जो आपके ही रहें')}</h2></div><p className="suite-lede">{t('Every app is free, with every feature included. No subscriptions, upgrades, accounts, or trials. The site publishes verified Windows and Android installers from the release pipeline as soon as they are available.', 'हर ऐप मुफ़्त है, हर सुविधा के साथ। कोई सदस्यता, अपग्रेड, खाता या ट्रायल नहीं। रिलीज़ पाइपलाइन से सत्यापित Windows और Android इंस्टॉलर उपलब्ध होते ही यहाँ दिखते हैं।')}</p></div><div className="suite-grid">{PRODUCTS.map(product => <ProductCard key={product.id} product={product} />)}</div>        <p className="suite-checkout-note">{t('Installers are published from versioned GitHub releases and only shown here when the asset exists and is under 100 MB. Windows or Android may show an “unknown publisher” warning the first time you install; each app page explains why and how to continue.', 'इंस्टॉलर वर्ज़न वाली GitHub रिलीज़ से प्रकाशित होते हैं और यहाँ सिर्फ़ तब दिखते हैं जब एसेट मौजूद हो और 100 MB से कम हो। पहली बार इंस्टॉल पर Windows या Android “unknown publisher” चेतावनी दिखा सकता है; हर ऐप पेज बताता है कि क्यों और आगे कैसे बढ़ें।')}</p></div></section>
+  return <section className="section suite-directory" id="apps" aria-labelledby="suite-title"><div className="container"><div className="suite-directory__head"><div><p className="eyebrow">The CensorisLabs app suite</p><h2 className="section-title" id="suite-title">{t('Useful tools, built to stay yours', 'काम के औज़ार, जो आपके ही रहें')}</h2></div><p className="suite-lede">{t('Every app is free, with every feature included. No subscriptions, upgrades, accounts, or trials. The site publishes verified Windows and Android installers from the release pipeline as soon as they are available.', 'हर ऐप मुफ़्त है, हर सुविधा के साथ। कोई सदस्यता, अपग्रेड, खाता या ट्रायल नहीं। रिलीज़ पाइपलाइन से सत्यापित Windows और Android इंस्टॉलर उपलब्ध होते ही यहाँ दिखते हैं।')}</p></div>
+    <div className="bp-release-filters" role="group" aria-label={t('Filter apps by category', 'श्रेणी से ऐप छाँटें')}>
+      {CATEGORIES.map(([value, english, hindi]) => (
+        <button key={value} type="button" className={`bp-btn ${category === value ? 'bp-btn--solid' : ''}`} aria-pressed={category === value} onClick={() => setCategory(value)}>{t(english, hindi)}</button>
+      ))}
+    </div>
+    <div className="suite-grid">{listed.map(product => <ProductCard key={product.id} product={product} />)}</div>
+    <p className="suite-checkout-note">{t('Installers are published from versioned GitHub releases and only shown here when the asset exists and is under 100 MB. Windows or Android may show an “unknown publisher” warning the first time you install; each app page explains why and how to continue.', 'इंस्टॉलर वर्ज़न वाली GitHub रिलीज़ से प्रकाशित होते हैं और यहाँ सिर्फ़ तब दिखते हैं जब एसेट मौजूद हो और 100 MB से कम हो। पहली बार इंस्टॉल पर Windows या Android “unknown publisher” चेतावनी दिखा सकता है; हर ऐप पेज बताता है कि क्यों और आगे कैसे बढ़ें।')}</p></div></section>
 }

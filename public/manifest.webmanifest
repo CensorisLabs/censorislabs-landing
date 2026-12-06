@@ -59,6 +59,26 @@
       "short_name": "Data",
       "description": "Export and import a local JSON file",
       "url": "/#/playground"
+    },
+    {
+      "name": "Your browser data",
+      "short_name": "My data",
+      "description": "See, export or clear this site’s local browser data",
+      "url": "/#/data"
+    },
+    {
+      "name": "Help",
+      "short_name": "Help",
+      "description": "Install warnings, checksums and backup answers",
+      "url": "/#/help"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "/#/playground",
+      "accept": {
+        "application/json": [".json"]
+      }
     }
   ]
 }

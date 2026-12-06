@@ -102,6 +102,7 @@ export default function ReleaseStatus() {
           <div>
             <button type="button" className="bp-btn" onClick={() => load(true)} disabled={refreshing}>{refreshing ? t('REFRESHING…', 'रीफ़्रेश हो रहा है…') : t('REFRESH NOW', 'अभी रीफ़्रेश करें')}</button>
             <button type="button" className="bp-btn" onClick={exportCsv} disabled={!releases || !rows.length}>{t('EXPORT CSV', 'CSV निर्यात')}</button>
+            <a className="bp-btn" href="/releases.xml">{t('RELEASE FEED', 'रिलीज़ फ़ीड')} ↗</a>
           </div>
           <div className="bp-release-filters" role="group" aria-label={t('Filter release rows', 'रिलीज़ पंक्तियाँ छाँटें')}>
             {([['all', 'ALL', 'सभी'], ['published', 'PUBLISHED', 'प्रकाशित'], ['missing', 'MISSING', 'अनुपलब्ध']] as const).map(([value, label, hindi]) => (

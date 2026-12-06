@@ -14,8 +14,8 @@ export type Release = {
   published_at?: string
 }
 
-const ENDPOINT = 'https://api.github.com/repos/CensorisLabs/censorislabs-landing/releases?per_page=100'
-const KEY = 'censorislabs-releases-cache-v1'
+const ENDPOINT = 'https://api.github.com/repos/CensorisLabs/censorislabs-landing/releases?per_page=40'
+const KEY = 'censorislabs-releases-cache-v2'
 const TTL = 5 * 60 * 1000
 
 let memory: { at: number; data: Release[] } | null = null
@@ -23,6 +23,7 @@ let inflight: Promise<Release[]> | null = null
 
 function readStored(): { at: number; data: Release[] } | null {
   try {
+    sessionStorage.removeItem('censorislabs-releases-cache-v1')
     const raw = sessionStorage.getItem(KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as { at: number; data: Release[] }
@@ -55,7 +56,21 @@ export async function getReleases(force = false): Promise<Release[]> {
       return response.json() as Promise<Release[]>
     })
     .then(data => {
-      const list = Array.isArray(data) ? data : []
+      const list = (Array.isArray(data) ? data : []).map(release => ({
+        tag_name: release.tag_name,
+        published_at: release.published_at,
+        body: typeof release.body === 'string' ? release.body.slice(0, 12_000) : undefined,
+        assets: Array.isArray(release.assets)
+          ? release.assets.map(asset => ({
+              name: asset.name,
+              size: asset.size,
+              browser_download_url: asset.browser_download_url,
+              digest: asset.digest,
+              updated_at: asset.updated_at,
+              download_count: asset.download_count,
+            }))
+          : [],
+      }))
       memory = { at: Date.now(), data: list }
       try {
         sessionStorage.setItem(KEY, JSON.stringify(memory))

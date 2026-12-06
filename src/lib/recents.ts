@@ -1,4 +1,4 @@
-export type RecentEntry = { label: string; hint: string; href: string; group: string }
+export type RecentEntry = { label: string; hint: string; href: string; group: string; keywords?: string }
 
 const KEY = 'censorislabs-recent-pages'
 const LIMIT = 5

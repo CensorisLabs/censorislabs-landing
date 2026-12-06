@@ -29,6 +29,7 @@ export default function FieldNotes({ slug }: { slug?: string }) {
           </nav>
           <div className="bp-note__foot">
             <a className="bp-btn" href="/feed.xml">{t('RSS FEED', 'RSS फ़ीड')} ↗</a>
+            <a className="bp-btn" href="/releases.xml">{t('RELEASE FEED', 'रिलीज़ फ़ीड')} ↗</a>
             <a className="bp-btn" href="#/notes">{t('MORE NOTES', 'और नोट्स')}</a>
             <ShareButton title={copy.title} label={t('SHARE NOTE', 'नोट साझा करें')} />
           </div>

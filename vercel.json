@@ -1,20 +1,20 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/route-pages/home" },
-    { "source": "/apps", "destination": "/route-pages/apps" },
-    { "source": "/compare", "destination": "/route-pages/compare" },
-    { "source": "/notes", "destination": "/route-pages/notes" },
-    { "source": "/status", "destination": "/route-pages/status" },
-    { "source": "/matrix", "destination": "/route-pages/matrix" },
-    { "source": "/security", "destination": "/route-pages/security" },
-    { "source": "/accessibility", "destination": "/route-pages/accessibility" },
-    { "source": "/roadmap", "destination": "/route-pages/roadmap" },
-    { "source": "/playground", "destination": "/route-pages/playground" },
-    { "source": "/data", "destination": "/route-pages/data" },
-    { "source": "/help", "destination": "/route-pages/help" },
-    { "source": "/apps/:id", "destination": "/route-pages/apps/:id" },
-    { "source": "/notes/:slug", "destination": "/route-pages/notes/:slug" },
-    { "source": "/compare/:slug", "destination": "/route-pages/compare/:slug" }
+    { "source": "/", "destination": "/route-pages/home.html" },
+    { "source": "/apps", "destination": "/route-pages/apps.html" },
+    { "source": "/compare", "destination": "/route-pages/compare.html" },
+    { "source": "/notes", "destination": "/route-pages/notes.html" },
+    { "source": "/status", "destination": "/route-pages/status.html" },
+    { "source": "/matrix", "destination": "/route-pages/matrix.html" },
+    { "source": "/security", "destination": "/route-pages/security.html" },
+    { "source": "/accessibility", "destination": "/route-pages/accessibility.html" },
+    { "source": "/roadmap", "destination": "/route-pages/roadmap.html" },
+    { "source": "/playground", "destination": "/route-pages/playground.html" },
+    { "source": "/data", "destination": "/route-pages/data.html" },
+    { "source": "/help", "destination": "/route-pages/help.html" },
+    { "source": "/apps/:id", "destination": "/route-pages/apps/:id.html" },
+    { "source": "/notes/:slug", "destination": "/route-pages/notes/:slug.html" },
+    { "source": "/compare/:slug", "destination": "/route-pages/compare/:slug.html" }
   ],
   "headers": [
     {

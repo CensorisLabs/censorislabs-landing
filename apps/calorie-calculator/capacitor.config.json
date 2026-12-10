@@ -1,0 +1,9 @@
+{
+  "appId": "in.censorislabs.calorie",
+  "appName": "AbsoluteCal",
+  "webDir": "dist",
+  "backgroundColor": "#0e1110",
+  "android": {
+    "allowMixedContent": false
+  }
+}

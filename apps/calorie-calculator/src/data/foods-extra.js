@@ -1,0 +1,147 @@
+// Additional everyday foods. Every value is per 100 g (or 100 ml for drinks)
+// and is a rounded estimate for tracking, not a label-grade measurement.
+const food = (id, name, cat, tagString, kcal, p, c, f, fib, sug, na, servingGrams, servingLabel) => ({
+  id,
+  name,
+  cat,
+  tags: tagString ? tagString.split(' ') : [],
+  per: 100,
+  kcal,
+  p,
+  c,
+  f,
+  fib,
+  sug,
+  na,
+  serving: { g: servingGrams, label: servingLabel },
+})
+
+export const EXTRA_FOODS = [
+  // Flours, grains and breakfast staples
+  food('semolina', 'Semolina (suji)', 'Rice & grains', 'v in', 360, 12, 73, 1, 3.9, 0, 1, 100, '100 g'),
+  food('besan', 'Gram flour (besan)', 'Dals & legumes', 'v vg gf hp in', 387, 22, 58, 6, 10, 0, 64, 100, '100 g'),
+  food('rice-flour', 'Rice flour', 'Rice & grains', 'v vg gf', 366, 7, 80, 1, 2, 0, 0, 100, '100 g'),
+  food('jowar-flour', 'Jowar flour', 'Rice & grains', 'v vg gf in', 349, 10, 72, 3, 6, 0, 2, 100, '100 g'),
+  food('bajra-flour', 'Bajra flour', 'Rice & grains', 'v vg gf in', 361, 12, 67, 5, 8, 0, 8, 100, '100 g'),
+  food('ragi-flour', 'Ragi flour', 'Rice & grains', 'v vg gf in', 336, 7, 72, 1, 11, 0, 5, 100, '100 g'),
+  food('sabudana', 'Sabudana (tapioca pearls)', 'Rice & grains', 'v vg gf in', 358, 0.2, 88, 0.1, 0.9, 0, 1, 100, '100 g'),
+  food('poha-raw', 'Poha (flattened rice)', 'Rice & grains', 'v vg gf in', 346, 6.6, 77, 1.2, 2, 0, 5, 100, '100 g'),
+  food('vermicelli', 'Vermicelli', 'Rice & grains', 'v', 350, 11, 73, 1.5, 4, 1, 10, 100, '100 g'),
+  food('barley-cooked', 'Barley, cooked', 'Rice & grains', 'v vg', 123, 2.3, 28.2, 0.4, 3.8, 0.3, 5, 100, '100 g'),
+  food('millet-cooked', 'Millet, cooked', 'Rice & grains', 'v vg gf', 119, 3.5, 23.7, 1, 2.2, 0.2, 3, 100, '100 g'),
+  food('couscous-cooked', 'Couscous, cooked', 'Rice & grains', 'v', 112, 3.8, 23.2, 0.2, 1.4, 0.1, 5, 100, '100 g'),
+
+  // Dals and legumes
+  food('moong-dal-cooked', 'Moong dal, cooked', 'Dals & legumes', 'v vg gf in', 105, 7, 19, 0.4, 7.6, 2, 6, 100, '100 g'),
+  food('masoor-dal-cooked', 'Masoor dal, cooked', 'Dals & legumes', 'v vg gf in', 116, 9, 20, 0.4, 8, 1.8, 5, 100, '100 g'),
+  food('chana-dal-cooked', 'Chana dal, cooked', 'Dals & legumes', 'v vg gf in', 121, 8, 21, 2, 8, 2, 8, 100, '100 g'),
+  food('urad-dal-cooked', 'Urad dal, cooked', 'Dals & legumes', 'v vg gf in', 109, 7.5, 18, 0.5, 7, 1, 10, 100, '100 g'),
+  food('black-chana-cooked', 'Kala chana, cooked', 'Dals & legumes', 'v vg gf in', 161, 8.9, 27, 2.6, 7.6, 4.8, 7, 100, '100 g'),
+  food('edamame', 'Edamame', 'Protein', 'v vg hp gf', 121, 12, 9, 5, 5, 2.2, 6, 100, '100 g'),
+  food('rajma-cooked', 'Rajma, cooked', 'Dals & legumes', 'v vg gf in', 127, 8.7, 22.8, 0.5, 6.4, 0.3, 1, 100, '100 g'),
+  food('lobia-cooked', 'Lobia (black-eyed peas), cooked', 'Dals & legumes', 'v vg gf in', 116, 7.7, 20.8, 0.5, 6.5, 3.3, 4, 100, '100 g'),
+
+  // Vegetables
+  food('bottle-gourd', 'Bottle gourd (lauki)', 'Vegetables', 'v vg gf lc in', 14, 0.6, 3.4, 0.1, 1.2, 2, 2, 100, '100 g'),
+  food('ridge-gourd', 'Ridge gourd (turai)', 'Vegetables', 'v vg gf lc in', 17, 0.8, 3.4, 0.1, 1.5, 1.5, 2, 100, '100 g'),
+  food('bitter-gourd', 'Bitter gourd (karela)', 'Vegetables', 'v vg gf lc in', 17, 1, 3.7, 0.2, 2.8, 1.9, 5, 100, '100 g'),
+  food('okra', 'Okra (bhindi)', 'Vegetables', 'v vg gf in', 33, 1.9, 7.5, 0.2, 3.2, 1.5, 7, 100, '100 g'),
+  food('green-beans', 'Green beans', 'Vegetables', 'v vg gf lc', 31, 1.8, 7, 0.1, 3.4, 3.3, 6, 100, '100 g'),
+  food('beetroot', 'Beetroot', 'Vegetables', 'v vg gf', 43, 1.6, 9.6, 0.2, 2.8, 6.8, 78, 100, '100 g'),
+  food('pumpkin', 'Pumpkin', 'Vegetables', 'v vg gf lc', 26, 1, 6.5, 0.1, 0.5, 2.8, 1, 100, '100 g'),
+  food('eggplant', 'Eggplant (brinjal)', 'Vegetables', 'v vg gf lc', 25, 1, 6, 0.2, 3, 3.5, 2, 100, '100 g'),
+  food('drumstick', 'Drumstick (moringa pods)', 'Vegetables', 'v vg gf in', 37, 2.1, 8.5, 0.2, 3.2, 3.2, 42, 100, '100 g'),
+  food('radish', 'Radish (mooli)', 'Vegetables', 'v vg gf lc', 16, 0.7, 3.4, 0.1, 1.6, 1.9, 39, 100, '100 g'),
+  food('lettuce', 'Lettuce', 'Vegetables', 'v vg gf lc', 15, 1.4, 2.9, 0.2, 1.3, 0.8, 28, 100, '100 g'),
+  food('zucchini', 'Zucchini', 'Vegetables', 'v vg gf lc', 17, 1.2, 3.1, 0.3, 1, 2.5, 8, 100, '100 g'),
+  food('spring-onion', 'Spring onion', 'Vegetables', 'v vg gf lc', 32, 1.8, 7.3, 0.2, 2.6, 2.3, 16, 100, '100 g'),
+  food('green-chilli', 'Green chilli', 'Vegetables', 'v vg gf lc in', 40, 2, 9, 0.2, 1.5, 5, 9, 100, '100 g'),
+  food('ginger', 'Ginger', 'Vegetables', 'v vg gf in', 80, 1.8, 18, 0.8, 2, 1.7, 16, 100, '100 g'),
+  food('garlic', 'Garlic', 'Vegetables', 'v vg gf', 149, 6.4, 33, 0.5, 2.1, 1, 17, 100, '100 g'),
+  food('coconut-flesh', 'Coconut flesh', 'Nuts & seeds', 'v vg gf', 354, 3.3, 15.2, 33.5, 9, 6.2, 20, 100, '100 g'),
+  food('tomato-puree', 'Tomato puree', 'Oils & sauces', 'v vg gf', 38, 1.7, 7.3, 0.2, 1.9, 4.8, 31, 100, '100 g'),
+
+  // Fruits
+  food('pear', 'Pear', 'Fruits', 'v vg gf', 57, 0.4, 15, 0.1, 3.1, 10, 1, 100, '100 g'),
+  food('peach', 'Peach', 'Fruits', 'v vg gf', 39, 0.9, 10, 0.3, 1.5, 8, 0, 100, '100 g'),
+  food('plum', 'Plum', 'Fruits', 'v vg gf', 46, 0.7, 11, 0.3, 1.4, 10, 0, 100, '100 g'),
+  food('kiwi', 'Kiwi', 'Fruits', 'v vg gf', 61, 1.1, 15, 0.5, 3, 9, 3, 100, '100 g'),
+  food('pineapple', 'Pineapple', 'Fruits', 'v vg gf', 50, 0.5, 13, 0.1, 1.4, 10, 1, 100, '100 g'),
+  food('custard-apple', 'Custard apple (sitaphal)', 'Fruits', 'v vg gf in', 94, 2.1, 24, 0.3, 4.4, 15, 4, 100, '100 g'),
+  food('lychee', 'Lychee', 'Fruits', 'v vg gf', 66, 0.8, 17, 0.4, 1.3, 15, 1, 100, '100 g'),
+  food('jamun', 'Jamun', 'Fruits', 'v vg gf in', 60, 0.7, 14, 0.2, 0.6, 9, 2, 100, '100 g'),
+  food('dates', 'Dates', 'Fruits', 'v vg gf', 282, 2.5, 75, 0.4, 8, 63, 2, 100, '100 g'),
+  food('raisins', 'Raisins', 'Fruits', 'v vg gf', 299, 3.1, 79, 0.5, 3.7, 59, 11, 100, '100 g'),
+  food('figs-dried', 'Dried figs', 'Fruits', 'v vg gf', 249, 3.3, 64, 0.9, 9.8, 48, 10, 100, '100 g'),
+
+  // Fish, meat and other proteins
+  food('mackerel', 'Mackerel', 'Protein', 'hp gf', 205, 19, 0, 13, 0, 0, 90, 100, '100 g'),
+  food('sardines', 'Sardines', 'Protein', 'hp gf', 208, 25, 0, 11, 0, 0, 505, 100, '100 g'),
+  food('tilapia', 'Tilapia', 'Protein', 'hp gf', 129, 26, 0, 3, 0, 0, 56, 100, '100 g'),
+  food('rohu', 'Rohu fish', 'Protein', 'hp gf in', 97, 17, 0, 3, 0, 0, 56, 100, '100 g'),
+  food('crab', 'Crab', 'Protein', 'hp gf', 97, 19, 0, 1.5, 0, 0, 395, 100, '100 g'),
+  food('mutton', 'Mutton', 'Protein', 'hp gf in', 294, 25, 0, 21, 0, 0, 72, 100, '100 g'),
+  food('lamb', 'Lamb', 'Protein', 'hp gf', 282, 25, 0, 20, 0, 0, 72, 100, '100 g'),
+  food('chicken-liver', 'Chicken liver', 'Protein', 'hp gf', 167, 24, 1, 7, 0, 0, 69, 100, '100 g'),
+  food('duck', 'Duck', 'Protein', 'hp gf', 337, 19, 0, 28, 0, 0, 59, 100, '100 g'),
+  food('seitan', 'Seitan', 'Protein', 'v vg hp', 141, 25, 5, 2, 1, 0, 29, 100, '100 g'),
+  food('fish-roe', 'Fish roe', 'Protein', 'hp gf', 140, 23, 3, 5, 0, 0, 200, 100, '100 g'),
+  food('chicken-sausage', 'Chicken sausage', 'Protein', 'hp gf', 230, 15, 3, 18, 0, 1, 800, 100, '100 g'),
+  food('bacon', 'Bacon', 'Protein', 'hp gf', 541, 37, 1, 42, 0, 0, 1717, 100, '100 g'),
+  food('ham', 'Ham', 'Protein', 'hp gf', 145, 21, 1.5, 6, 0, 1, 1200, 100, '100 g'),
+  food('turkey-mince', 'Turkey mince', 'Protein', 'hp gf', 170, 27, 0, 7, 0, 0, 70, 100, '100 g'),
+
+  // Dairy and alternatives
+  food('skim-milk', 'Skim milk', 'Dairy & eggs', 'v drink', 34, 3.4, 5, 0.1, 0, 5, 42, 250, '1 glass (250 ml)'),
+  food('buttermilk', 'Buttermilk (chaas)', 'Dairy & eggs', 'v gf drink in', 40, 3.3, 4.8, 0.9, 0, 4.8, 44, 250, '1 glass (250 ml)'),
+  food('processed-cheese', 'Processed cheese', 'Dairy & eggs', 'v hp gf', 300, 18, 4, 24, 0, 3, 900, 100, '100 g'),
+  food('cream', 'Fresh cream', 'Dairy & eggs', 'v gf', 340, 2.1, 2.8, 36, 0, 2.8, 38, 100, '100 g'),
+  food('soy-yogurt', 'Soy yogurt', 'Dairy & eggs', 'v vg hp gf', 50, 4, 6, 1.5, 0.5, 4, 30, 100, '100 g'),
+  food('almond-milk', 'Almond milk, unsweetened', 'Drinks', 'v vg gf drink', 24, 0.6, 3, 1.1, 0.3, 2, 50, 250, '1 glass (250 ml)'),
+
+  // Nuts and seeds
+  food('sesame', 'Sesame seeds', 'Nuts & seeds', 'v vg gf', 573, 17, 23, 50, 11.8, 0.3, 11, 100, '100 g'),
+  food('sunflower-seeds', 'Sunflower seeds', 'Nuts & seeds', 'v vg hp gf', 584, 20.8, 20, 51, 8.6, 2.6, 9, 100, '100 g'),
+  food('pine-nuts', 'Pine nuts', 'Nuts & seeds', 'v vg gf', 673, 13.7, 13, 68, 3.7, 3.6, 2, 100, '100 g'),
+  food('coconut-dried', 'Dried coconut', 'Nuts & seeds', 'v vg gf', 660, 6.9, 24, 64, 16, 7, 37, 100, '100 g'),
+
+  // Snacks
+  food('khakhra', 'Khakhra', 'Snacks', 'v in', 400, 12, 60, 12, 6, 1, 500, 100, '100 g'),
+  food('mathri', 'Mathri', 'Snacks', 'v in', 450, 8, 55, 22, 2, 2, 600, 100, '100 g'),
+  food('bhujia', 'Bhujia', 'Snacks', 'v in', 550, 15, 45, 35, 4, 2, 1200, 100, '100 g'),
+  food('chivda', 'Poha chivda', 'Snacks', 'v in', 450, 10, 60, 20, 4, 5, 600, 100, '100 g'),
+  food('protein-bar', 'Protein bar', 'Snacks', 'v hp', 350, 30, 35, 10, 5, 10, 300, 100, '100 g'),
+  food('digestive-biscuit', 'Digestive biscuit', 'Snacks', 'v', 480, 7, 66, 20, 3, 18, 450, 100, '100 g'),
+  food('nachos', 'Nacho chips', 'Snacks', 'v gf', 490, 7, 60, 25, 4, 2, 500, 100, '100 g'),
+  food('pretzels', 'Pretzels', 'Snacks', 'v', 380, 10, 80, 3, 3, 2, 1000, 100, '100 g'),
+  food('granola', 'Granola', 'Breakfast', 'v', 450, 10, 65, 18, 7, 20, 200, 100, '100 g'),
+
+  // Sauces and condiments
+  food('soy-sauce', 'Soy sauce', 'Oils & sauces', 'v vg', 53, 8, 4.9, 0.6, 0.8, 0.4, 5490, 15, '1 tbsp (15 g)'),
+  food('vinegar', 'Vinegar', 'Oils & sauces', 'v vg gf', 21, 0, 0.9, 0, 0, 0.4, 5, 15, '1 tbsp (15 g)'),
+  food('mustard', 'Mustard sauce', 'Oils & sauces', 'v vg gf', 66, 4, 5, 3, 4, 1, 1100, 15, '1 tbsp (15 g)'),
+  food('hot-sauce', 'Hot sauce', 'Oils & sauces', 'v vg gf', 29, 1, 5, 0.5, 1, 3, 900, 15, '1 tbsp (15 g)'),
+  food('coconut-milk', 'Coconut milk', 'Oils & sauces', 'v vg gf drink', 230, 2.3, 5.5, 24, 2.2, 3.3, 15, 100, '100 ml'),
+  food('tahini', 'Tahini', 'Oils & sauces', 'v vg gf', 595, 17, 21, 54, 9, 0.3, 115, 15, '1 tbsp (15 g)'),
+  food('pesto', 'Pesto', 'Oils & sauces', 'v', 450, 5, 5, 45, 2, 2, 600, 15, '1 tbsp (15 g)'),
+  food('salsa', 'Tomato salsa', 'Oils & sauces', 'v vg gf', 36, 1.5, 7, 0.2, 1.5, 4, 400, 50, '50 g'),
+  food('stock', 'Vegetable stock', 'Oils & sauces', 'v vg gf drink', 5, 0.5, 0.5, 0.1, 0, 0.2, 500, 250, '1 cup (250 ml)'),
+
+  // Drinks
+  food('black-coffee', 'Black coffee', 'Drinks', 'v vg gf drink q', 1, 0.1, 0, 0, 0, 0, 2, 250, '1 cup (250 ml)'),
+  food('green-tea', 'Green tea', 'Drinks', 'v vg gf drink q', 1, 0, 0, 0, 0, 0, 1, 250, '1 cup (250 ml)'),
+  food('lemonade', 'Lemonade', 'Drinks', 'v vg gf drink', 44, 0.1, 11, 0, 0, 10, 4, 250, '1 glass (250 ml)'),
+  food('energy-drink', 'Energy drink', 'Drinks', 'v vg drink', 45, 0, 11, 0, 0, 11, 40, 250, '1 can (250 ml)'),
+
+  // Prepared and fast foods
+  food('sushi', 'Sushi roll', 'Fast food', 'hp', 150, 6, 25, 3, 1, 3, 300, 100, '100 g'),
+  food('taco', 'Chicken taco', 'Fast food', 'hp', 220, 9, 21, 11, 3, 2, 500, 100, '100 g'),
+  food('burrito', 'Bean and cheese burrito', 'Fast food', 'v', 210, 8, 25, 8, 2, 2, 450, 100, '100 g'),
+  food('hummus', 'Hummus', 'Fast food', 'v vg gf hp', 166, 8, 14, 10, 6, 0.3, 380, 100, '100 g'),
+  food('falafel', 'Falafel', 'Fast food', 'v vg hp', 333, 13, 32, 18, 5, 1, 300, 100, '100 g'),
+  food('paneer-tikka', 'Paneer tikka', 'Protein', 'v hp gf in', 270, 18, 8, 18, 1, 3, 500, 100, '100 g'),
+  food('chicken-kebab', 'Chicken kebab', 'Protein', 'hp gf in', 220, 24, 4, 12, 0, 1, 450, 100, '100 g'),
+  food('fish-fingers', 'Fish fingers', 'Fast food', 'hp', 250, 12, 20, 13, 1, 1, 500, 100, '100 g'),
+  food('chicken-nuggets', 'Chicken nuggets', 'Fast food', 'hp', 296, 15, 18, 19, 1, 1, 500, 100, '100 g'),
+  food('veg-cutlet', 'Vegetable cutlet', 'Snacks', 'v in', 250, 5, 30, 12, 3, 2, 400, 100, '100 g'),
+]

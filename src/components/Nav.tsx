@@ -13,6 +13,7 @@ function getSavedTheme() {
 }
 
 const MORE = [
+  ['/play', 'PLAY'],
   ['/compare', 'COMPARE'],
   ['/notes', 'NOTES'],
   ['/status', 'STATUS'],

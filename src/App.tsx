@@ -32,6 +32,7 @@ import { applySeo, isKnownRoute } from './lib/seo'
 const Apps = lazy(() => import('./components/Apps'))
 const Help = lazy(() => import('./components/Help'))
 const LocalData = lazy(() => import('./components/LocalData'))
+const Play = lazy(() => import('./components/Play'))
 
 export default function App() {
   const { t } = useLanguage()
@@ -145,6 +146,10 @@ export default function App() {
           <AccessibilityPage />
         ) : routePath === '/roadmap' ? (
           <Roadmap />
+        ) : routePath === '/play' ? (
+          <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
+            <Play />
+          </Suspense>
         ) : (
           <>
             <Blueprint />

@@ -8,7 +8,7 @@ const SITE_NAME = 'CensorisLabs'
 type Page = { title: string; description: string }
 
 const PAGES: Record<string, Page> = {
-  '/apps': { title: 'Apps', description: 'Free, local-first apps for money, health, reading, hardware, news and everyday work. No accounts, no subscriptions.' },
+  '/apps': { title: 'Apps', description: 'Free, local-first apps for money, health, home, hardware, faith, reading, news, films, social and games. No accounts, no subscriptions.' },
   '/compare': { title: 'Comparisons', description: 'Honest cloud versus local-first comparisons, including where cloud apps genuinely win.' },
   '/notes': { title: 'Field notes', description: 'Build notes and release decisions from CensorisLabs.' },
   '/status': { title: 'Release status', description: 'Live release status for CensorisLabs installers, including versions, assets and build dates.' },
@@ -16,6 +16,7 @@ const PAGES: Record<string, Page> = {
   '/security': { title: 'Security & threat model', description: 'What the CensorisLabs site and apps store, what the network can see, and how to verify it.' },
   '/accessibility': { title: 'Accessibility', description: 'CensorisLabs accessibility statement, known gaps and keyboard shortcuts.' },
   '/roadmap': { title: 'Roadmap', description: 'Vote locally on what CensorisLabs should build next.' },
+  '/play': { title: 'Play', description: 'A local snake arena with eight bots, a live leaderboard and two-player mode. No account, no server, no network play.' },
   '/playground': { title: 'Data playground', description: 'Export and import a local JSON file. No account and no server-side copy.' },
   '/data': { title: 'Your browser data', description: 'See every key this site stores in your browser, export it, or clear it. No cookies and no server copy.' },
   '/help': { title: 'Help and troubleshooting', description: 'Install warnings, checksum mismatches, failed downloads, backups and local data answers.' },
@@ -28,7 +29,7 @@ const NOT_FOUND: Page = {
 
 const DEFAULT: Page = {
   title: 'CensorisLabs — Free Local-First Software',
-  description: 'Twelve free, account-free local-first apps for money, health, reading, hardware, news and everyday work. Windows and Android installers, verifiable checksums, no telemetry.',
+  description: 'Twelve free, account-free local-first apps for money, health, home, hardware, faith, reading, news, films, social and games. Windows and Android installers, verifiable checksums, no telemetry.',
 }
 
 export type ResolvedPage = Page & {

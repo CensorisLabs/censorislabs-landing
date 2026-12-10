@@ -373,17 +373,7 @@ body.kc-modal-open{overflow:hidden}
   .kc-weight-context{grid-template-columns:1fr}
 }
 
-@media print{
-  body *{visibility:hidden!important}
-  .kc-print-area,.kc-print-area *{visibility:visible!important}
-  .kc-print-area{position:absolute;left:0;top:0;width:100%;padding:0;color:#111;background:#fff}
-  .kc-report__table td,.kc-report__table th{color:#222!important;border-color:#ddd!important}
-  .kc-report__disclaimer,.kc-chip,.kc-icon-btn{display:none!important}
-  .kc-modal-backdrop{position:static;background:#fff;padding:0;display:block}
-  .kc-modal{max-height:none;border:0;box-shadow:none;background:#fff;color:#111}
-  .kc-modal__head,.kc-modal__foot{display:none!important}
-  .kc-modal__body{overflow:visible;padding:0}
-}
+/* Print styles live in app.css */
 
 /* Recipe library and cook mode */
 .kc-recipe-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}

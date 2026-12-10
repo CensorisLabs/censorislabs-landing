@@ -1172,16 +1172,20 @@ html[data-kc-theme="light"] .kc-calendar-day.is-outside{opacity:.4}
 .kc-report__title{font-size:15px;font-weight:650;margin:18px 0 8px;color:#f6f6f6}
 .kc-report__burn{margin-bottom:14px}
 
-/* Print and PDF: only the report goes on the page */
+/* Print and PDF: a clean copy of the report is the only thing on the page */
+.kc-print-shell{display:none}
 @media print{
-  body{background:#fff}
-  body *{visibility:hidden}
-  .kc-print-area,.kc-print-area *{visibility:visible}
-  .kc-print-area{position:absolute;left:0;top:0;width:100%;padding:0;border:0;background:#fff;color:#000}
-  .kc-print-area .kc-report__burn{display:none}
-  .kc-report__title,.kc-report__disclaimer,.kc-copy{color:#000}
-  .kc-report__table th,.kc-report__table td{color:#000;border-color:#bbb;background:none}
-  .kc-report__table--sum tr:last-child td{color:#000;border-top-color:#000}
+  @page{margin:14mm}
+  html,body{background:#fff!important;overflow:visible!important;height:auto!important}
+  body.kc-printing>*:not(.kc-print-shell){display:none!important}
+  .kc-print-shell{display:block!important;position:static!important;width:100%!important;padding:0!important;margin:0!important;background:#fff!important;color:#000!important}
+  .kc-print-shell .kc-report__burn{display:none!important}
+  .kc-print-shell .kc-eyebrow,.kc-print-shell .kc-report__title,.kc-print-shell .kc-report__disclaimer,.kc-print-shell .kc-copy{color:#000!important}
+  .kc-print-shell table{width:100%!important;border-collapse:collapse!important;background:none!important;margin:0 0 14px!important}
+  .kc-print-shell th,.kc-print-shell td{color:#000!important;background:none!important;border:1px solid #999!important;padding:6px 8px!important;font-size:11pt!important}
+  .kc-print-shell th{text-align:left!important;font-weight:600!important}
+  .kc-print-shell .kc-report__table--sum tr:last-child td{border-top:2px solid #000!important;font-weight:600!important}
+  .kc-print-shell tr{break-inside:avoid}
 }
 .kc-report__table--food th:first-child,.kc-report__table--food td:first-child{width:40%}
 .kc-report__table--sum td{font-family:var(--kc-font)}

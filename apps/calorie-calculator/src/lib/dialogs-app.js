@@ -808,6 +808,25 @@ export function openBurnLog({ date = ui.date } = {}) {
   })
 }
 
+/** Print only a clean copy of the report, so the app never lands on the page. */
+function printReport(modal) {
+  const source = modal.querySelector('.kc-print-area')
+  if (!source) return
+  const shell = document.createElement('div')
+  shell.className = 'kc-print-shell'
+  shell.innerHTML = source.innerHTML
+  document.body.append(shell)
+  document.body.classList.add('kc-printing')
+  const cleanup = () => {
+    shell.remove()
+    document.body.classList.remove('kc-printing')
+    window.removeEventListener('afterprint', cleanup)
+  }
+  window.addEventListener('afterprint', cleanup)
+  window.print()
+  window.setTimeout(cleanup, 60000)
+}
+
 export function openReport(date = ui.date) {
   const profile = getProfile()
   const day = getDay(date)
@@ -850,7 +869,7 @@ export function openReport(date = ui.date) {
         update(() => { getDay(date).burnKcal = value || null }, { label: 'Set daily burn' })
         closeModal(); refresh(); openReport(date)
       })
-      modal.querySelector('#report-print').addEventListener('click', () => window.print())
+      modal.querySelector('#report-print').addEventListener('click', () => printReport(modal))
       modal.querySelector('#report-copy').addEventListener('click', async () => {
         const lines = [
           title,

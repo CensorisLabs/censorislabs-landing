@@ -3,7 +3,7 @@ const path = require('node:path')
 const { execFileSync } = require('node:child_process')
 
 const root = process.cwd()
-const capacitor = require.resolve('@capacitor/cli/bin/capacitor')
+const capacitor = require.resolve('@capacitor/cli/bin/capacitor', { paths: [process.cwd()] })
 if (!existsSync(path.join(root, 'android'))) execFileSync(process.execPath, [capacitor, 'add', 'android'], { cwd: root, stdio: 'inherit' })
 const encoded = process.env.ANDROID_KEYSTORE_BASE64
 const alias = process.env.ANDROID_KEY_ALIAS

@@ -3,7 +3,7 @@ const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 
 const appRoot = process.cwd()
-const capacitor = require.resolve('@capacitor/cli/bin/capacitor')
+const capacitor = require.resolve('@capacitor/cli/bin/capacitor', { paths: [process.cwd()] })
 const run = (args, cwd = appRoot) => execFileSync(process.execPath, [capacitor, ...args], { cwd, stdio: 'inherit' })
 
 if (!existsSync(path.join(appRoot, 'android'))) run(['add', 'android'])

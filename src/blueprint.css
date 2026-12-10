@@ -40,7 +40,7 @@ body {
   border-bottom: 1px solid rgba(255,255,255,0.08);
 }
 .bp-nav__inner {
-  width: min(100% - 48px, 1180px);
+  width: min(100% - 48px, 1440px);
   margin-inline: auto;
   min-height: 64px;
   display: flex;
@@ -78,9 +78,11 @@ body {
 }
 .bp-nav__tabs {
   display: flex;
+  flex: 0 0 auto;
   gap: 24px;
 }
 .bp-nav__tabs a {
+  white-space: nowrap;
   color: #7E8691;
   text-decoration: none;
   font-family: 'JetBrains Mono', monospace;
@@ -91,6 +93,7 @@ body {
 .bp-nav__tabs a:hover { color: #F2F4F7; }
 .bp-nav__right {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 12px;
 }
@@ -1340,7 +1343,7 @@ body {
 }
 #vibe { scroll-margin-top: 84px; }
 /* Keep the HUD navigation inside the viewport at laptop widths. */
-@media (max-width: 1360px) {
+@media (max-width: 1500px) {
   .bp-status-pill { display: none; }
   .bp-brand__name { font-size: 10px; }
   .bp-nav__tabs { gap: 10px; }

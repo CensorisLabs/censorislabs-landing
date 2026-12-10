@@ -9,6 +9,7 @@
     { "source": "/security", "destination": "/route-pages/security.html" },
     { "source": "/accessibility", "destination": "/route-pages/accessibility.html" },
     { "source": "/roadmap", "destination": "/route-pages/roadmap.html" },
+    { "source": "/eras", "destination": "/route-pages/eras.html" },
     { "source": "/play", "destination": "/route-pages/play.html" },
     { "source": "/playground", "destination": "/route-pages/playground.html" },
     { "source": "/data", "destination": "/route-pages/data.html" },

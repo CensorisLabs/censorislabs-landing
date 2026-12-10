@@ -7,6 +7,7 @@ import Blueprint from './components/Blueprint'
 import CommandPalette from './components/CommandPalette'
 import Compare from './components/Compare'
 import Ecosystem from './components/Ecosystem'
+import Eras from './components/Eras'
 import FieldNotes from './components/FieldNotes'
 import Footer from './components/Footer'
 import DataPlayground from './components/DataPlayground'
@@ -146,6 +147,8 @@ export default function App() {
           <AccessibilityPage />
         ) : routePath === '/roadmap' ? (
           <Roadmap />
+        ) : routePath === '/eras' ? (
+          <Eras />
         ) : routePath === '/play' ? (
           <Suspense fallback={<div className="hero-loading" aria-hidden="true" />}>
             <Play />

@@ -25,6 +25,7 @@ const PAGES: Entry[] = [
   { label: 'Help and troubleshooting', hint: 'Install warnings, checksums, backups', href: '/help', group: 'PAGES' },
   { label: 'Security & threat model', hint: 'What the network sees', href: '/security', group: 'PAGES' },
   { label: 'Accessibility', hint: 'Statement and shortcuts', href: '/accessibility', group: 'PAGES' },
+  { label: 'Eras on screen', hint: 'Films and shows by era', href: '/eras', group: 'PAGES' },
   { label: 'Roadmap', hint: 'Vote locally', href: '/roadmap', group: 'PAGES' },
 ]
 
@@ -46,6 +47,7 @@ const PAGE_HI: Record<string, { label: string; hint: string }> = {
   '/help': { label: 'सहायता और समस्या-समाधान', hint: 'इंस्टॉल चेतावनी, चेकसम, बैकअप' },
   '/security': { label: 'सुरक्षा और ख़तरा मॉडल', hint: 'नेटवर्क क्या देखता है' },
   '/accessibility': { label: 'सुगम्यता', hint: 'वक्तव्य और शॉर्टकट' },
+  '/eras': { label: 'युग, स्क्रीन पर', hint: 'युग के अनुसार फ़िल्में और शो' },
   '/roadmap': { label: 'रोडमैप', hint: 'स्थानीय वोट' },
 }
 

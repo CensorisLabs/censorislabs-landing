@@ -16,6 +16,7 @@ const PAGES: Record<string, Page> = {
   '/security': { title: 'Security & threat model', description: 'What the CensorisLabs site and apps store, what the network can see, and how to verify it.' },
   '/accessibility': { title: 'Accessibility', description: 'CensorisLabs accessibility statement, known gaps and keyboard shortcuts.' },
   '/roadmap': { title: 'Roadmap', description: 'Vote locally on what CensorisLabs should build next.' },
+  '/eras': { title: 'Eras on screen', description: 'Pick a historical era and see films and shows set in it, from the ancient world to invented futures.' },
   '/play': { title: 'Play', description: 'A local snake arena with eight bots, a live leaderboard and two-player mode. No account, no server, no network play.' },
   '/playground': { title: 'Data playground', description: 'Export and import a local JSON file. No account and no server-side copy.' },
   '/data': { title: 'Your browser data', description: 'See every key this site stores in your browser, export it, or clear it. No cookies and no server copy.' },

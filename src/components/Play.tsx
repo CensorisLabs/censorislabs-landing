@@ -10,9 +10,11 @@ const HEAD_R = 12
 const FOOD_R = 5
 const FOOD_COUNT = 150
 const BEST_KEY = 'censorislabs-play-best'
+const EMBER_SRC = '/games/fading-ember/index.html'
 
 type Mode = 'bots' | 'duo'
 type Phase = 'idle' | 'playing' | 'paused' | 'over'
+type View = 'snake' | 'ember'
 type Point = { x: number; y: number }
 
 type Snake = {
@@ -349,6 +351,19 @@ export default function Play() {
   const [board, setBoard] = useState<Row[]>([])
   const [result, setResult] = useState<Result | null>(null)
   const [best, setBest] = useState<Best[]>(loadBest)
+  const [view, setView] = useState<View>('snake')
+
+  const selectView = (next: View) => {
+    if (next === view) return
+    const game = gameRef.current
+    if (view === 'snake' && game?.running && !game.paused) {
+      game.paused = true
+      setPhase('paused')
+    }
+    keysRef.current.clear()
+    pointerRef.current.active = false
+    setView(next)
+  }
 
   const start = useCallback((nextMode: Mode) => {
     const game = createGame(nextMode, outcome => {
@@ -411,13 +426,18 @@ export default function Play() {
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
+      if (view !== 'snake') return
       const key = event.key.toLowerCase()
       if (gameRef.current?.running && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(key)) event.preventDefault()
       keysRef.current.add(key)
       if (key === 'escape' && gameRef.current?.running && !gameRef.current.paused) togglePause()
     }
-    const up = (event: KeyboardEvent) => keysRef.current.delete(event.key.toLowerCase())
+    const up = (event: KeyboardEvent) => {
+      if (view !== 'snake') return
+      keysRef.current.delete(event.key.toLowerCase())
+    }
     const blur = () => {
+      if (view !== 'snake') return
       keysRef.current.clear()
       pointerRef.current.active = false
       if (gameRef.current?.running && !gameRef.current.paused) togglePause()
@@ -430,7 +450,7 @@ export default function Play() {
       window.removeEventListener('keyup', up)
       window.removeEventListener('blur', blur)
     }
-  }, [togglePause])
+  }, [togglePause, view])
 
   const aim = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
@@ -447,12 +467,26 @@ export default function Play() {
     <section className="section suite-page play-page" aria-labelledby="play-title">
       <div className="container">
         <a className="suite-back" href="/">← {t('Home', 'होम')}</a>
-        <p className="eyebrow">{t('PLAY · LOCAL ARENA', 'खेल · लोकल अखाड़ा')}</p>
-        <h1 className="suite-page-title" id="play-title">{t('Snake arena', 'स्नेक अखाड़ा')}</h1>
+        <p className="eyebrow">{t('PLAY · BROWSER GAMES', 'खेल · ब्राउज़र गेम्स')}</p>
+        <h1 className="suite-page-title" id="play-title">{view === 'snake' ? t('Snake arena', 'स्नेक अखाड़ा') : 'Dark Souls: Fading Ember'}</h1>
         <p className="suite-lede">
-          {t('Steer a snake, eat, grow, and outlast eight bots. The leaderboard updates live. Two players can share one keyboard. Everything runs in this browser.', 'एक साँप चलाएँ, खाएँ, बढ़ें और आठ बॉट्स से ज़्यादा टिकें। लीडरबोर्ड लाइव अपडेट होता है। दो खिलाड़ी एक कीबोर्ड साझा कर सकते हैं। सब कुछ इसी ब्राउज़र में चलता है।')}
+          {view === 'snake'
+            ? t('Steer a snake, eat, grow, and outlast eight bots. The leaderboard updates live. Two players can share one keyboard. Everything runs in this browser.', 'एक साँप चलाएँ, खाएँ, बढ़ें और आठ बॉट्स से ज़्यादा टिकें। लीडरबोर्ड लाइव अपडेट होता है। दो खिलाड़ी एक कीबोर्ड साझा कर सकते हैं। सब कुछ इसी ब्राउज़र में चलता है।')
+            : t('A fan-made Dark Souls-style action RPG in 3D. Kindle the bonfire, fight through the keep and face Ilyr, the Ashbound Warden. Keyboard and mouse required.', '3D में एक फैन-मेड Dark Souls जैसा एक्शन RPG। अलाव जलाएँ, किले से लड़ें और Ilyr, the Ashbound Warden का सामना करें। कीबोर्ड और माउस ज़रूरी हैं।')}
         </p>
 
+        <nav className="play-games" aria-label={t('Choose a game', 'गेम चुनें')}>
+          <button type="button" className={`play-game ${view === 'snake' ? 'is-active' : ''}`} aria-pressed={view === 'snake'} onClick={() => selectView('snake')}>
+            <b>{t('SNAKE ARENA', 'स्नेक अखाड़ा')}</b>
+            <small>{t('Local snake arena · bots + 2 players', 'लोकल स्नेक अखाड़ा · बॉट + 2 खिलाड़ी')}</small>
+          </button>
+          <button type="button" className={`play-game ${view === 'ember' ? 'is-active' : ''}`} aria-pressed={view === 'ember'} onClick={() => selectView('ember')}>
+            <b>DARK SOULS: FADING EMBER</b>
+            <small>{t('Fan-made 3D souls-like · keyboard + mouse', 'फैन-मेड 3D सोल्स-लाइक · कीबोर्ड + माउस')}</small>
+          </button>
+        </nav>
+
+        {view === 'snake' ? (
         <div className="play-layout">
           <div className="play-stage">
             <canvas
@@ -571,6 +605,50 @@ export default function Play() {
             <p className="play-count">{t('Players in arena', 'अखाड़े में खिलाड़ी')}: {playerRows + 8}</p>
           </aside>
         </div>
+        ) : (
+        <div className="play-layout">
+          <div className="play-stage play-stage--ember">
+            <iframe
+              className="play-frame"
+              src={EMBER_SRC}
+              title={t('Dark Souls: Fading Ember — a fan-made souls-like action RPG', 'Dark Souls: Fading Ember — एक फैन-मेड सोल्स-लाइक एक्शन RPG')}
+              allow="fullscreen; gamepad; pointer-lock"
+              allowFullScreen
+            />
+          </div>
+
+          <aside className="play-side">
+            <div className="play-panel">
+              <div className="play-panel__head">
+                <h2>{t('START PLAYING', 'खेलना शुरू करें')}</h2>
+              </div>
+              <p className="play-hint">{t('Click inside the game to capture the mouse. Press Esc to release it and pause. If pointer lock is blocked, open the game in its own tab.', 'माउस पकड़ने के लिए गेम के अंदर क्लिक करें। छोड़ने और रोकने के लिए Esc दबाएँ। पॉइंटर लॉक ब्लॉक हो तो गेम को नए टैब में खोलें।')}</p>
+              <a className="bp-btn bp-btn--solid play-start play-ember-link" href={EMBER_SRC} target="_blank" rel="noreferrer">{t('OPEN IN NEW TAB ↗', 'नए टैब में खोलें ↗')}</a>
+            </div>
+
+            <div className="play-panel">
+              <h2>{t('CONTROLS', 'नियंत्रण')}</h2>
+              <ul className="play-controls">
+                <li><b>W A S D</b> {t('Move', 'चलें')}</li>
+                <li><b>Mouse</b> {t('Look', 'देखें')}</li>
+                <li><b>LMB / RMB</b> {t('Light / heavy attack', 'हल्का / भारी हमला')}</li>
+                <li><b>Shift</b> {t('Block with shield', 'ढाल से रोकें')} · <b>Space</b> {t('Roll', 'रोल करें')}</li>
+                <li><b>C</b> {t('Dodge step', 'डॉज स्टेप')} · <b>X</b> {t('Slide', 'स्लाइड')} · <b>R</b> {t('Parry', 'पैरी')}</li>
+                <li><b>F</b> {t('Drink Estus', 'एस्टस पिएँ')} · <b>Q</b> {t('Lock on', 'लॉक ऑन')}</li>
+                <li><b>E</b> {t('Interact', 'इंटरैक्ट')} · <b>Esc</b> {t('Pause', 'रोकें')}</li>
+              </ul>
+            </div>
+
+            <div className="play-panel">
+              <h2>{t('ABOUT THIS GAME', 'इस गेम के बारे में')}</h2>
+              <p className="play-hint">{t('A fan-made Dark Souls-style action RPG. Rest at the bonfire to save, spend souls on upgrades, clear four rooms and defeat Ilyr, the Ashbound Warden. Progress saves in this browser only.', 'एक फैन-मेड Dark Souls जैसा एक्शन RPG। सहेजने के लिए अलाव पर आराम करें, अपग्रेड पर आत्माएँ खर्च करें, चार कमरे पार करें और Ilyr, the Ashbound Warden को हराएँ। प्रगति सिर्फ़ इसी ब्राउज़र में सहेजी जाती है।')}</p>
+              <p className="play-hint play-credit">Crusader model: “Great Helm Knight” by vinish.dev (CC BY 4.0), recoloured and modified for this game.</p>
+            </div>
+
+            <p className="play-count">{t('No account · No server · No telemetry', 'कोई खाता नहीं · कोई सर्वर नहीं · कोई टेलीमेट्री नहीं')}</p>
+          </aside>
+        </div>
+        )}
       </div>
     </section>
   )

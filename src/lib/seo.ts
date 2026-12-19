@@ -17,7 +17,7 @@ const PAGES: Record<string, Page> = {
   '/accessibility': { title: 'Accessibility', description: 'CensorisLabs accessibility statement, known gaps and keyboard shortcuts.' },
   '/roadmap': { title: 'Roadmap', description: 'Vote locally on what CensorisLabs should build next.' },
   '/eras': { title: 'Eras on screen', description: 'Pick a historical era and see films and shows set in it, from the ancient world to invented futures.' },
-  '/play': { title: 'Play', description: 'A local snake arena with eight bots, a live leaderboard and two-player mode. No account, no server, no network play.' },
+  '/play': { title: 'Play', description: 'Play two free browser games: the local Snake arena with eight bots and a live leaderboard, and Dark Souls: Fading Ember, a fan-made 3D souls-like action RPG. No account, no network play.' },
   '/playground': { title: 'Data playground', description: 'Export and import a local JSON file. No account and no server-side copy.' },
   '/data': { title: 'Your browser data', description: 'See every key this site stores in your browser, export it, or clear it. No cookies and no server copy.' },
   '/help': { title: 'Help and troubleshooting', description: 'Install warnings, checksum mismatches, failed downloads, backups and local data answers.' },

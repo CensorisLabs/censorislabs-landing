@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dark Souls: Fading Ember — A Browser Remake</title>
+    <meta name="description" content="A fan-made, souls-like action RPG for the browser. Kindle the bonfire, cut through the Hollowed, and face the Ashbound Warden." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet" />
+    <script type="module" crossorigin src="./assets/index-DUFw7XRa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DIgUVyjy.css">
+  </head>
+  <body>
+    <div id="app">
+    <canvas id="game" aria-label="Game world"></canvas>
+    <div id="float-layer" aria-hidden="true"></div>
+
+    <!-- Loading -->
+    <div id="loading" class="screen loading-screen">
+      <div class="loading-flame"></div>
+      <div class="loading-text">Kindling the flame…</div>
+    </div>
+
+    <!-- Combat HUD -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div class="hud-left">
+        <div class="hud-name">Ashen Knight</div>
+        <div class="bar hp"><div id="hp-lag" class="bar-lag"></div><div id="hp-fill" class="bar-fill"></div></div>
+        <div class="bar st"><div id="st-fill" class="bar-fill"></div></div>
+        <div class="estus-row">
+          <svg class="flask" viewBox="0 0 24 32" aria-hidden="true">
+            <path d="M9 2h6v8c0 2 1.2 3.2 2.8 5 1.8 2 3.2 4 3.2 7 0 5-3.6 8-9 8s-9-3-9-8c0-3 1.4-5 3.2-7C7.8 13.2 9 12 9 10V2z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M5.5 21c0-3.4 4-3.8 5-7 1 2.2 4 3 4.2 6.2.1 2.6-1.9 4.4-4.6 4.4-2.8 0-4.6-1.5-4.6-3.6z" fill="#e7a33c"/>
+          </svg>
+          <span class="estus-label">Estus</span>
+          <span id="estus-pips" class="estus-pips"></span>
+          <span id="estus-count" class="estus-count">×3</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="zone-name" class="zone-name">Cinder Shrine</div>
+        <div id="objective-text" class="objective-text">Slay Ilyr, the Ashbound Warden</div>
+      </div>
+
+      <div class="souls">
+        <span class="souls-label">Souls</span>
+        <span id="souls-count" class="souls-count">0</span>
+      </div>
+
+      <div id="lock-hint" class="lock-hint hidden">Click the world to capture the mouse</div>
+
+      <div id="prompt" class="prompt hidden"><kbd>E</kbd><span id="prompt-text">Rest at the bonfire</span></div>
+
+      <div id="boss-bar" class="boss-bar hidden">
+        <div id="boss-name" class="boss-name">Ilyr, the Ashbound Warden</div>
+        <div class="boss-track"><div id="boss-lag" class="boss-lag"></div><div id="boss-fill" class="boss-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Area / victory banner -->
+    <div id="banner" class="banner" aria-live="polite">
+      <div class="banner-line"></div>
+      <div id="banner-title" class="banner-title"></div>
+      <div id="banner-sub" class="banner-sub"></div>
+      <div class="banner-line"></div>
+    </div>
+
+    <!-- Title -->
+    <section id="title-screen" class="screen title-screen">
+      <div class="title-top">A fan-made browser remake</div>
+      <div class="title-main">
+        <svg class="sigil" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
+          <circle cx="60" cy="60" r="43" fill="none" stroke="currentColor" stroke-width=".7" opacity=".4" stroke-dasharray="2 6"/>
+          <path d="M60 22c9 14 22 22 22 39 0 14-10 25-22 33-12-8-22-19-22-33 0-17 13-25 22-39z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M60 44c4 7 9 11 9 19 0 7-4 12-9 16-5-4-9-9-9-16 0-8 5-12 9-19z" fill="currentColor" opacity=".75"/>
+          <path d="M60 8v14M60 98v14M8 60h14M98 60h14" stroke="currentColor" stroke-width="1.2" opacity=".6"/>
+        </svg>
+        <p class="title-kicker">FromSoftware's unforgiving dark fantasy, rekindled in your browser</p>
+        <h1 class="title-logo">Dark Souls</h1>
+        <h2 class="title-sub">Fading Ember</h2>
+        <p class="title-flavor">The fire is almost gone. The Warden still guards its ashes.<br/>Rise, ashen one, and take what is left.</p>
+        <div class="title-menu">
+          <button id="btn-continue" class="btn btn-primary hidden">Continue Journey<span id="continue-sub" class="btn-sub"></span></button>
+          <button id="btn-new" class="btn btn-ghost">Begin New Journey</button>
+        </div>
+        <p id="title-note" class="title-note"></p>
+      </div>
+      <div class="title-controls panel">
+        <div class="keys">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+          <div><kbd>Mouse</kbd><span>Look</span></div>
+          <div><kbd>LMB</kbd><span>Light attack</span></div>
+          <div><kbd>RMB</kbd><span>Heavy attack</span></div>
+          <div><kbd>Shift</kbd><span>Block with shield</span></div>
+          <div><kbd>R</kbd><span>Parry</span></div>
+          <div><kbd>Space</kbd><span>Roll</span></div>
+          <div><kbd>C</kbd><span>Dodge step</span></div>
+          <div><kbd>X</kbd><span>Slide</span></div>
+          <div><kbd>F</kbd><span>Drink Estus</span></div>
+          <div><kbd>Q</kbd><span>Lock on</span></div>
+          <div><kbd>E</kbd><span>Interact</span></div>
+          <div><kbd>Esc</kbd><span>Pause</span></div>
+        </div>
+      </div>
+      <div class="title-foot">Keyboard and mouse required · Headphones recommended · Progress saves as you rest or fall<br/><span class="credit-line">Crusader model: “Great Helm Knight” by vinish.dev (CC BY 4.0), recoloured and modified for this game.</span></div>
+      <div class="title-credit">Crusader model: “Great Helm Knight” by vinish.dev (CC BY 4.0), recoloured and modified for this game.</div>
+    </section>
+
+    <!-- Death -->
+    <section id="death-screen" class="screen death-screen hidden">
+      <div class="death-inner">
+        <h1>You Died</h1>
+        <p id="death-sub" class="death-sub"></p>
+        <p id="death-prompt" class="death-prompt">Press <kbd>Enter</kbd> or click to rise again</p>
+      </div>
+    </section>
+
+    <!-- Bonfire -->
+    <section id="bonfire-screen" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-labelledby="bonfire-title">
+      <div class="card bonfire-card">
+        <div class="eyebrow">Cinder Shrine</div>
+        <h2 id="bonfire-title">Tend the Flame</h2>
+        <p class="card-text">The fire restores your flesh and calls the Hollowed back to their graves. Spend the souls you carry to grow stronger.</p>
+        <div id="bonfire-stats" class="stat-chips"></div>
+        <div class="upgrade-grid">
+          <button class="upgrade" data-upgrade="vigor">
+            <span class="u-glyph">♥</span>
+            <span class="u-name">Kindle Vigor</span>
+            <span class="u-desc">More maximum health</span>
+            <span class="u-cost"><b>0</b> souls</span>
+          </button>
+          <button class="upgrade" data-upgrade="strength">
+            <span class="u-glyph">⚔</span>
+            <span class="u-name">Temper Blade</span>
+            <span class="u-desc">More attack power</span>
+            <span class="u-cost"><b>0</b> souls</span>
+          </button>
+          <button class="upgrade" data-upgrade="estus">
+            <span class="u-glyph">✚</span>
+            <span class="u-name">Fortify Flask</span>
+            <span class="u-desc">+1 Estus charge</span>
+            <span class="u-cost"><b>0</b> souls</span>
+          </button>
+        </div>
+        <p class="bonfire-hint">Resting saves your journey and refills your Estus.</p>
+        <div class="card-actions">
+          <button id="btn-leave-bonfire" class="btn btn-primary">Depart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section id="pause-screen" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="card pause-card">
+        <div class="eyebrow">The world waits</div>
+        <h2 id="pause-title">Paused</h2>
+        <div class="keys keys-compact">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+          <div><kbd>Mouse</kbd><span>Look</span></div>
+          <div><kbd>LMB</kbd><span>Light attack</span></div>
+          <div><kbd>RMB</kbd><span>Heavy attack</span></div>
+          <div><kbd>Shift</kbd><span>Block with shield</span></div>
+          <div><kbd>R</kbd><span>Parry</span></div>
+          <div><kbd>Space</kbd><span>Roll</span></div>
+          <div><kbd>C</kbd><span>Dodge step</span></div>
+          <div><kbd>X</kbd><span>Slide</span></div>
+          <div><kbd>F</kbd><span>Drink Estus</span></div>
+          <div><kbd>Q</kbd><span>Lock on</span></div>
+          <div><kbd>E</kbd><span>Interact</span></div>
+          <div><kbd>Esc</kbd><span>Resume</span></div>
+        </div>
+        <p class="card-text small">Hold Shift to block with your shield; it stops ordinary blows but drains stamina, and a broken guard leaves you open. Tap R just before a hit lands to parry it and stagger the attacker. C is a quick dodge step, X is a low slide, and Space rolls through attacks. Rest at the bonfire to refill your flasks and bring the Hollowed back.</p>
+        <p class="credit-line">Crusader model: “Great Helm Knight” by vinish.dev (CC BY 4.0), recoloured and modified for this game.</p>
+        <div class="card-actions">
+          <button id="btn-resume" class="btn btn-primary">Resume</button>
+          <button id="btn-title" class="btn btn-ghost">Return to Title</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ending -->
+    <section id="ending-screen" class="screen modal-screen hidden" role="dialog" aria-modal="true" aria-labelledby="ending-title">
+      <div class="card ending-card">
+        <div class="eyebrow">The Warden has fallen</div>
+        <h2 id="ending-title">The Flame Endures</h2>
+        <p class="card-text">The Ashbound Warden kneels at last, and the fog loosens its grip on the keep. Somewhere beyond the cinders, a bell begins to toll.</p>
+        <div id="ending-stats" class="stat-chips"></div>
+        <p class="card-text small">You may walk the quiet courtyard, or begin again with nothing but embers and a blade.</p>
+        <div class="card-actions">
+          <button id="btn-explore" class="btn btn-primary">Walk the Ashes</button>
+          <button id="btn-journey" class="btn btn-ghost">New Journey</button>
+        </div>
+      </div>
+    </section>
+
+    <button id="sound-toggle" class="sound-toggle" type="button" aria-label="Toggle sound">Sound: On</button>
+    </div>
+  </body>
+</html>

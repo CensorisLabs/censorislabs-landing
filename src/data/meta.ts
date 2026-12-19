@@ -4,7 +4,7 @@
  */
 
 export const TITLES: Record<string, string> = {
-  '#/game': 'Play — Dark Souls: Fading Ember & Breachline',
+  '#/game': 'Play — Sol Invictus',
   '#/atlas': 'World Atlas',
   '#/puffwork': 'Puffwork — inflatable 3D illustrations',
   '#/apps': 'Apps',
@@ -26,5 +26,5 @@ export const DESCRIPTIONS: Record<string, string> = {
   '#/puffwork':
     'Puffwork: soft inflatable 3D illustration packs with commercial licence options, made by CensorisLabs.',
   '#/atlas': 'The living world atlas — an interactive globe of places, conflicts and sources.',
-  '#/game': 'Play two free browser games from CensorisLabs: Dark Souls: Fading Ember, a fan-made souls-like action RPG, and Breachline: Last Port, an offline sci-fi survival FPS. No install, no account.',
+  '#/game': 'Play Sol Invictus, a free browser RPG from CensorisLabs. No installation required.',
 }

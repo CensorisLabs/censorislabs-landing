@@ -402,7 +402,7 @@ export default function Hero() {
           </p>
 
           <div className="hero__actions">
-            <a className="btn btn--primary" href="/game">Play Fading Ember <span className="arrow" aria-hidden="true">→</span></a>
+            <a className="btn btn--primary" href="/game">Play Sol Invictus <span className="arrow" aria-hidden="true">→</span></a>
             <a className="btn btn--outline" href="/apps">Explore apps <span className="arrow" aria-hidden="true">→</span></a>
           </div>
 

@@ -45,8 +45,8 @@ export default function Nav() {
           </ul>
         </nav>
 
-        <a className="btn btn--outline nav__cta" href="/apps">
-          Explore apps
+        <a className="btn btn--primary nav__cta" href="/game">
+          Play game
         </a>
 
         <details className="nav__appearance">
@@ -82,8 +82,8 @@ export default function Nav() {
               </li>
             ))}
           </ul>
-          <a className="btn btn--primary" href="/apps" onClick={() => setOpen(false)}>
-            Explore apps
+          <a className="btn btn--primary" href="/game" onClick={() => setOpen(false)}>
+            Play game
           </a>
         </nav>
         <details className="nav__mobile-appearance">

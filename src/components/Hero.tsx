@@ -402,32 +402,8 @@ export default function Hero() {
           </p>
 
           <div className="hero__actions">
-            <a
-              className="btn btn--primary"
-              href="#apps"
-              onClick={(event) => {
-                const target = document.getElementById('apps')
-                if (!target) return
-                event.preventDefault()
-                const top = target.getBoundingClientRect().top + window.scrollY - 96
-                window.scrollTo({ top, behavior: 'smooth' })
-                window.history.replaceState(null, '', '#apps')
-              }}
-            >
-              Explore more
-              <span className="arrow" aria-hidden="true">→</span>
-            </a>
-            <a className="btn btn--outline" href="/reviews">
-              Reviews &amp; comments
-            </a>
-            <a
-              className="btn btn--ghost"
-              href="https://github.com/censorislabs"
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              GitHub
-            </a>
+            <a className="btn btn--primary" href="/game">Play Fading Ember <span className="arrow" aria-hidden="true">→</span></a>
+            <a className="btn btn--outline" href="/apps">Explore apps <span className="arrow" aria-hidden="true">→</span></a>
           </div>
 
           <div className="hero__base">

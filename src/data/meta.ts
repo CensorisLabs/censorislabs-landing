@@ -4,6 +4,7 @@
  */
 
 export const TITLES: Record<string, string> = {
+  '#/about': 'About',
   '#/game': 'Play — Sol Invictus',
   '#/atlas': 'World Atlas',
   '#/puffwork': 'Puffwork — inflatable 3D illustrations',
@@ -15,6 +16,7 @@ export const TITLES: Record<string, string> = {
 }
 
 export const DESCRIPTIONS: Record<string, string> = {
+  '#/about': 'About CensorisLabs and its independent software projects.',
   '#/apps':
     'Every app in the CensorisLabs suite — money, health, reading, media and everyday tools that keep their data on your device. Free, with every feature included.',
   '#/reviews':

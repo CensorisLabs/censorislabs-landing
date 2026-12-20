@@ -118,6 +118,10 @@ export default async function handler(req, res) {
         activeQuests: source.activeQuests && typeof source.activeQuests === 'object' ? Object.fromEntries(Object.entries(source.activeQuests).slice(0, 20).map(([key, value]) => [cleanText(key, 54), Math.max(0, Math.min(99, Math.floor(Number(value) || 0)))])) : {},
         forestHarvests: Array.isArray(source.forestHarvests) ? source.forestHarvests.map(value => cleanText(value, 20)).filter(value => ['north', 'falls', 'tree'].includes(value)) : [],
         equippedLook: ['Wayfarer clothes', 'Wayfarer mantle', 'Sunrise emote', 'Ashen Vow', 'Sun-Eater Gold', 'Moonveil Lacquer'].includes(source.equippedLook) ? source.equippedLook : 'Wayfarer clothes',
+        durability: Math.max(0, Math.min(100, Math.floor(Number(source.durability) || 0))),
+        lastDailyReward: /^\d{4}-\d{2}-\d{2}$/.test(String(source.lastDailyReward || '')) ? source.lastDailyReward : '',
+        catQuestStarted: Boolean(source.catQuestStarted),
+        catQuestClaimed: Boolean(source.catQuestClaimed),
         savedAt: now,
       }
       await players.updateOne({ id }, { $set: { profile } })

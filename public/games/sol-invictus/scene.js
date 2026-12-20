@@ -55,7 +55,7 @@ if (canvas) {
   playerVisual.add(fallbackPlayer)
   const avatarGear=new THREE.Group();playerVisual.add(avatarGear)
   const playerAnimator={mixer:null,actions:new Map(),current:''}
-  let avatarWeaponRig=null,avatarShieldRig=null
+  let avatarWeaponRig=null,avatarShieldRig=null,avatarCloak=null,avatarScarf=null
   // A small ember flask that rises to the helm when the player drinks.
   const flaskProp=new THREE.Group()
   const flaskBody=new THREE.Mesh(new THREE.CylinderGeometry(.085,.105,.28,8),new THREE.MeshStandardMaterial({color:'#c9792f',emissive:'#9a4315',emissiveIntensity:.55,roughness:.38,metalness:.15,flatShading:true}));flaskBody.position.y=.13;flaskBody.castShadow=true;flaskProp.add(flaskBody)
@@ -64,7 +64,7 @@ if (canvas) {
   flaskProp.visible=false;flaskProp.position.set(.62,1.0,.02);flaskProp.rotation.z=-.25;flaskProp.scale.setScalar(1.35);playerVisual.add(flaskProp)
   const playPlayerAnimation=name=>{if(playerAnimator.current===name)return;const next=playerAnimator.actions.get(name.toLowerCase());if(!next)return;const previous=playerAnimator.actions.get(playerAnimator.current.toLowerCase());next.reset().fadeIn(.16).play();if(previous)previous.fadeOut(.16);playerAnimator.current=name}
   const syncAvatarGear=profile=>{
-    avatarGear.clear();avatarWeaponRig=null;avatarShieldRig=null;if(!profile)return
+    avatarGear.clear();avatarWeaponRig=null;avatarShieldRig=null;avatarCloak=null;avatarScarf=null;if(!profile)return
     const owned=Array.isArray(profile.armory)?profile.armory:[],equipped=profile.equipped||{},find=slot=>owned.find(item=>item.id===equipped[slot]),weapon=find('weapon'),shield=find('shield'),armor=find('armor')
     const palette={Varangian:'#a8a39a',Sasanian:'#c59a4e',French:'#8e9baa',Chinese:'#8b6c43'}
     const gradeTint={Common:'#b5aa91',Uncommon:'#7fc49a',Rare:'#75a9e8',Epic:'#bf8fe8',Legendary:'#e5bd62',Mythic:'#ef8294'}
@@ -75,8 +75,14 @@ if (canvas) {
       const shell=new THREE.Mesh(new THREE.DodecahedronGeometry(.4,1),new THREE.MeshStandardMaterial({color:palette[armor.family]||'#72746d',metalness:.32,roughness:.67,flatShading:true}));shell.position.set(0,1.26,.24);shell.scale.set(.88,1.12,.48);shell.castShadow=true;avatarGear.add(shell)
       for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.2,7,6),trim);shoulder.position.set(side*.36,1.52,.12);shoulder.scale.set(1,.72,1.1);shoulder.castShadow=true;avatarGear.add(shoulder)}
       if(/mail|lamellar|scale/i.test(armor.kind+' '+armor.name)){for(let row=0;row<4;row++)for(let col=0;col<5;col++){const plate=new THREE.Mesh(new THREE.BoxGeometry(.105,.07,.035),row%2?trim:metal);plate.position.set((col-2)*.115,1.02+row*.13,.43-Math.abs(col-2)*.012);plate.castShadow=true;avatarGear.add(plate)}}
-      const cape=new THREE.Mesh(new THREE.PlaneGeometry(.72,1.15,1,2),new THREE.MeshStandardMaterial({color:clothColor,side:THREE.DoubleSide,roughness:.9,flatShading:true}));cape.position.set(0,1.08,-.19);cape.rotation.x=-.12;avatarGear.add(cape)
+      const cape=new THREE.Mesh(new THREE.PlaneGeometry(.72,1.15,1,2),new THREE.MeshStandardMaterial({color:clothColor,side:THREE.DoubleSide,roughness:.9,flatShading:true}));cape.position.set(0,1.08,-.19);cape.rotation.x=-.12;avatarGear.add(cape);avatarCloak=cape
+    } else {
+      const cloak=new THREE.Mesh(new THREE.PlaneGeometry(.78,1.08,1,3),new THREE.MeshStandardMaterial({color:clothColor,side:THREE.DoubleSide,roughness:.92,flatShading:true}));cloak.position.set(0,1.1,-.2);cloak.rotation.x=-.12;cloak.castShadow=true;avatarGear.add(cloak);avatarCloak=cloak
+      const cloakTrim=new THREE.Mesh(new THREE.BoxGeometry(.8,.06,.035),trim);cloakTrim.position.set(0,.52,-.025);cloak.add(cloakTrim)
     }
+    const scarf=new THREE.Mesh(new THREE.TorusGeometry(.23,.075,6,14),new THREE.MeshStandardMaterial({color:clothColor,roughness:.92,flatShading:true}));scarf.rotation.x=Math.PI/2+.08;scarf.position.set(0,1.53,0);scarf.castShadow=true;avatarGear.add(scarf);avatarScarf=scarf
+    const pouch=new THREE.Mesh(new THREE.BoxGeometry(.17,.19,.12),new THREE.MeshStandardMaterial({color:'#4a3626',roughness:.9,flatShading:true}));pouch.position.set(.33,.82,.08);pouch.rotation.z=-.1;pouch.castShadow=true;avatarGear.add(pouch)
+    const pouchClasp=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),trim);pouchClasp.position.set(.33,.88,.145);avatarGear.add(pouchClasp)
     if(weapon){
       const hand=new THREE.Group();hand.position.set(.52,.78,.2);hand.rotation.z=-.16;avatarGear.add(hand);avatarWeaponRig=hand
       const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.38,6),new THREE.MeshStandardMaterial({color:'#63462f',roughness:.9,flatShading:true}));shaft.position.y=.06;hand.add(shaft)
@@ -306,6 +312,10 @@ if (canvas) {
     skirt.position.y = .44; skirt.rotation.y = Math.PI / 8; skirt.castShadow = true; group.add(skirt)
     const hem = new THREE.Mesh(new THREE.TorusGeometry(.41, .035, 5, 12), trim)
     hem.rotation.x = Math.PI / 2; hem.position.y = .26; group.add(hem)
+    for (const side of [-1, 1]) {
+      const boot = new THREE.Mesh(new THREE.BoxGeometry(.16, .16, .28), dark)
+      boot.position.set(side * .15, .08, .4); boot.castShadow = true; group.add(boot)
+    }
     const belt = new THREE.Mesh(new THREE.TorusGeometry(.335, .042, 5, 12), trim)
     belt.rotation.x = Math.PI / 2; belt.position.y = .96; group.add(belt)
     const buckle = new THREE.Mesh(new THREE.BoxGeometry(.12, .1, .05), trim)
@@ -314,9 +324,10 @@ if (canvas) {
     collar.rotation.x = Math.PI / 2; collar.position.y = 1.46; group.add(collar)
     const head = new THREE.Mesh(new THREE.SphereGeometry(.24, 10, 8), skin)
     head.position.y = 1.62; head.castShadow = true; group.add(head)
+    const eyes = []
     for (const side of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(.028, 6, 5), dark)
-      eye.position.set(side * .085, .03, .215); head.add(eye)
+      eye.position.set(side * .085, .03, .215); head.add(eye); eyes.push(eye)
     }
     let lantern = null, lanternLight = null, seal = null
     if (service === 'towerPortal') {
@@ -339,23 +350,29 @@ if (canvas) {
       const satchel = new THREE.Mesh(new THREE.BoxGeometry(.28, .32, .2), dark); satchel.position.set(-.36, .78, .12); satchel.castShadow = true; group.add(satchel)
       const clasp = new THREE.Mesh(new THREE.SphereGeometry(.055, 6, 5), trim); clasp.position.set(-.36, .84, .23); group.add(clasp)
       const ledger = new THREE.Mesh(new THREE.BoxGeometry(.24, .3, .07), new THREE.MeshStandardMaterial({ color: '#6f4a2c', roughness: .85, flatShading: true })); ledger.position.set(.42, 1.02, .26); ledger.rotation.z = -.18; group.add(ledger)
+      const pouch = new THREE.Mesh(new THREE.BoxGeometry(.17, .19, .13), dark); pouch.position.set(-.36, .58, .22); group.add(pouch)
+      const pouchClasp = new THREE.Mesh(new THREE.SphereGeometry(.04, 6, 5), trim); pouchClasp.position.set(-.36, .62, .295); group.add(pouchClasp)
     } else if (service === 'quests') {
       const cap = new THREE.Mesh(new THREE.SphereGeometry(.255, 8, 6, 0, Math.PI * 2, 0, Math.PI * .55), hairMat); cap.position.y = 1.68; cap.castShadow = true; group.add(cap)
       const scroll = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .85, 8), new THREE.MeshStandardMaterial({ color: '#d9c79d', roughness: .9, flatShading: true }))
       scroll.position.set(-.35, 1.08, -.3); scroll.rotation.z = .62; scroll.castShadow = true; group.add(scroll)
       const scrollBand = new THREE.Mesh(new THREE.TorusGeometry(.082, .022, 5, 10), trim); scrollBand.position.copy(scroll.position); scrollBand.rotation.set(Math.PI / 2, 0, .62); group.add(scrollBand)
       const mapRoll = new THREE.Mesh(new THREE.BoxGeometry(.22, .26, .05), new THREE.MeshStandardMaterial({ color: '#c9b787', roughness: .9, flatShading: true })); mapRoll.position.set(.42, 1.02, .24); mapRoll.rotation.z = -.12; group.add(mapRoll)
+      const mantle = new THREE.Mesh(new THREE.ConeGeometry(.49, .3, 9, 1, true), new THREE.MeshStandardMaterial({ color: '#485a4f', roughness: .9, flatShading: true })); mantle.position.y = 1.34; group.add(mantle)
     } else if (service === 'dailyReward') {
       const tallHat = new THREE.Mesh(new THREE.CylinderGeometry(.17, .25, .34, 8), robe); tallHat.position.y = 1.94; tallHat.castShadow = true; group.add(tallHat)
       const brim = new THREE.Mesh(new THREE.CylinderGeometry(.32, .34, .055, 10), dark); brim.position.y = 1.77; group.add(brim)
       seal = new THREE.Mesh(new THREE.TorusGeometry(.11, .03, 5, 12), trim); seal.position.set(0, 1.94, .2); group.add(seal)
       const scroll = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .62, 8), new THREE.MeshStandardMaterial({ color: '#e0cc9e', roughness: .9, flatShading: true })); scroll.position.set(-.4, 1.0, .26); scroll.rotation.z = -.5; group.add(scroll)
+      const chain = new THREE.Mesh(new THREE.TorusGeometry(.28, .026, 5, 14), trim); chain.position.set(0, 1.4, .02); chain.rotation.x = 1.2; group.add(chain)
+      const medal = new THREE.Mesh(new THREE.OctahedronGeometry(.065, 0), trim); medal.position.set(0, 1.3, .27); group.add(medal)
     } else if (service === 'catQuest') {
       const bun = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), hairMat); bun.position.y = 1.86; bun.castShadow = true; group.add(bun)
       const fringe = new THREE.Mesh(new THREE.TorusGeometry(.225, .045, 5, 12, Math.PI), hairMat); fringe.rotation.x = Math.PI / 2; fringe.position.y = 1.72; group.add(fringe)
       const shawl = new THREE.Mesh(new THREE.ConeGeometry(.47, .3, 9, 1, true), trim); shawl.position.y = 1.27; group.add(shawl)
       const basket = new THREE.Mesh(new THREE.CylinderGeometry(.26, .2, .26, 8), new THREE.MeshStandardMaterial({ color: '#7c5b39', roughness: .9, flatShading: true })); basket.position.set(.48, .28, .26); basket.castShadow = true; group.add(basket)
       const handle = new THREE.Mesh(new THREE.TorusGeometry(.2, .028, 5, 12, Math.PI), basket.material); handle.position.set(.48, .4, .26); group.add(handle)
+      for (const side of [-1, 0, 1]) { const flower = new THREE.Mesh(new THREE.IcosahedronGeometry(.05, 0), new THREE.MeshBasicMaterial({ color: side === 0 ? '#e7c188' : side > 0 ? '#d99a9a' : '#a8c7a0' })); flower.position.set(side * .15, 1.88 + (side === 0 ? .06 : 0), .07); group.add(flower) }
     }
     const arms = []
     for (const side of [-1, 1]) {
@@ -366,7 +383,7 @@ if (canvas) {
     }
     const labelEl=document.createElement('div');labelEl.className='npc-label';labelEl.textContent=name;npcLabelLayer.append(labelEl)
     group.position.set(x, 0, z)
-    group.userData = { id, name, service, arms, head, labelEl, lantern, lanternLight, seal, lookYaw: 0, phase: npcs.length * 1.37 }
+    group.userData = { id, name, service, arms, head, eyes, labelEl, lantern, lanternLight, seal, lookYaw: 0, phase: npcs.length * 1.37 }
     body.userData = group.userData
     interactionTargets.push(body)
     citadel.add(group); npcs.push(group)
@@ -398,6 +415,7 @@ if (canvas) {
       data.lookYaw = THREE.MathUtils.damp(data.lookYaw || 0, near ? clampedLook : 0, 9, delta)
       const breath = Math.sin(time * 1.7 + phase)
       if (data.head) { data.head.position.y = 1.62 + breath * .012; data.head.rotation.x = breath * .025 + (near ? -.05 : 0); data.head.rotation.y = data.lookYaw }
+      if (data.eyes?.length) { const blinkPhase = (time * .85 + phase * 1.7) % 4.4; const eyeScale = blinkPhase > 4.22 ? .12 : 1; for (const eye of data.eyes) eye.scale.y = eyeScale }
       if (data.arms?.length === 2) {
         const gesturing = dist < 3.4
         data.arms[0].rotation.x = breath * .05
@@ -534,7 +552,7 @@ if (canvas) {
     targetRing.visible=false
     if(activeRegion==='tower'){
       const spawnZ=roomRadius*.46
-      playerRig.position.set(0,0,spawnZ);playerRig.rotation.y=0;playerRig.userData.turnTarget=0;moveTarget=null
+      playerRig.position.set(0,0,spawnZ);playerRig.rotation.y=Math.PI;playerRig.userData.turnTarget=Math.PI;moveTarget=null
       playerCombat.swing=null;playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0;playerCombat.dodgeUntil=0;playerCombat.dodgeInvulnUntil=0;playerCombat.counterUntil=0;playerCombat.counterReadyUntil=0;playerCombat.drinkStartAt=0;playerCombat.drinkUntil=0;playerCombat.drinkHealAt=0;playerCombat.drinkHealed=false;playerCombat.nextAttackAt=0;playerCombat.nextDodgeAt=0;playerCombat.queuedAttackUntil=0;playerRig.userData.dodgeUntil=0;playerRig.userData.rollDuration=430;playerHurtUntil=0;playerVisual.rotation.x=0;playerVisual.rotation.z=0;playerVisual.scale.set(1,1,1);playerVisual.position.set(0,0,0);if(avatarWeaponRig){avatarWeaponRig.userData.swingStart=0;avatarWeaponRig.rotation.set(0,0,-.16)}flaskProp.visible=false
       camera.position.set(0,roomBoss?10.5:8.2,spawnZ+roomRadius*.95)
     }
@@ -544,7 +562,7 @@ if (canvas) {
   document.addEventListener('sol-world-enemy-defeated',event=>{
     const index=Number(event.detail?.index)
     const target=towerTargets.find(item=>item.userData.kind==='enemy'&&item.userData.foeIndex===index)
-    if(target){removeEnemyLabel(target);clearEnemyWarning(target);towerRuntime.remove(target);const at=towerTargets.indexOf(target);if(at>=0)towerTargets.splice(at,1)}
+    if(target){const fallScale=target.userData.boss?1.8:target.userData.elite?1.35:1;spawnDefeatBurst(target.position,target.userData.boss||target.userData.elite?'#f6c36e':'#ff8f5e',fallScale);removeEnemyLabel(target);clearEnemyWarning(target);towerRuntime.remove(target);const at=towerTargets.indexOf(target);if(at>=0)towerTargets.splice(at,1)}
   })
   document.addEventListener('sol-world-foe-damaged',event=>{
     const index=Number(event.detail?.index)
@@ -566,7 +584,8 @@ if (canvas) {
     scene.fog.color.set(activeRegion === 'forest' ? '#202a21' : activeRegion==='tower'?'#211b17':'#11120f')
     scene.fog.density = activeRegion === 'forest' ? 0.026 : activeRegion==='tower'?(roomBoss?0.010:roomElite?0.012:0.015):0.035
     playerRig.position.set(0, 0, activeRegion==='tower'?roomRadius*.46:2.3)
-    playerRig.userData.turnTarget = activeRegion==='tower'?0:playerRig.rotation.y
+    if(activeRegion==='tower')playerRig.rotation.y=Math.PI
+    playerRig.userData.turnTarget = activeRegion==='tower'?Math.PI:playerRig.rotation.y
     moveTarget = null
     advanceSent=false
     document.dispatchEvent(new CustomEvent('sol-world-position', { detail: { x: Math.round(50+playerRig.position.x*5.4), y: Math.round(50+playerRig.position.z*7.5), scene: activeRegion } }))
@@ -601,8 +620,8 @@ if (canvas) {
   document.addEventListener('sol-world-combat-state',event=>{if(event.detail){combatState.health=Number(event.detail.health??combatState.health);combatState.stamina=Number(event.detail.stamina??combatState.stamina);if(event.detail.flaskCharges!==undefined)combatState.flaskCharges=Number(event.detail.flaskCharges);if(event.detail.flaskMax!==undefined)combatState.flaskMax=Number(event.detail.flaskMax)}})
   const towerEnemies=()=>towerTargets.filter(target=>target.userData.kind==='enemy'&&!target.userData.dead)
   const nearestEnemy=(maxDistance=Infinity)=>{let best=null,bestDistance=maxDistance;for(const enemy of towerEnemies()){const distance=enemy.position.distanceTo(playerRig.position);if(distance<bestDistance){bestDistance=distance;best=enemy}}return best}
-  const playerFacing=()=>new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y))
-  const faceEnemy=target=>{if(!target)return;const dx=target.position.x-playerRig.position.x,dz=target.position.z-playerRig.position.z;if(Math.hypot(dx,dz)>0.01){const angle=Math.atan2(dx,dz)+Math.PI;playerRig.rotation.y=angle;playerRig.userData.turnTarget=angle}}
+  const playerFacing=()=>new THREE.Vector3(Math.sin(playerRig.rotation.y),0,Math.cos(playerRig.rotation.y))
+  const faceEnemy=target=>{if(!target)return;const dx=target.position.x-playerRig.position.x,dz=target.position.z-playerRig.position.z;if(Math.hypot(dx,dz)>0.01){const angle=Math.atan2(dx,dz);playerRig.rotation.y=angle;playerRig.userData.turnTarget=angle}}
   const clampTowerPosition=radius=>{const max=Math.max(2,roomRadius-radius);const r=Math.hypot(playerRig.position.x,playerRig.position.z);if(r>max){playerRig.position.x*=max/r;playerRig.position.z*=max/r}}
   const addCombatEffect=(mesh,life)=>{towerRuntime.add(mesh);combatEffects.push({mesh,age:0,life})}
   const spawnSlash=(color,range)=>{
@@ -615,6 +634,12 @@ if (canvas) {
   const spawnHitSpark=(position,color='#ffd889',scale=1)=>{
     const spark=new THREE.Mesh(new THREE.TorusGeometry(.34*scale,.035*scale,4,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}))
     spark.position.copy(position);spark.position.y=1.15;spark.rotation.x=Math.PI/2;addCombatEffect(spark,.24)
+  }
+  const spawnDefeatBurst=(position,color='#ff8f5e',scale=1)=>{
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.55*scale,.055*scale,5,22),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}))
+    ring.position.set(position.x,.12,position.z);ring.rotation.x=Math.PI/2;addCombatEffect(ring,.42)
+    const glow=new THREE.Mesh(new THREE.IcosahedronGeometry(.28*scale,0),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,depthWrite:false}))
+    glow.position.set(position.x,1.15,position.z);addCombatEffect(glow,.34)
   }
   const ATTACKS={
     Strike:{cost:10,cooldown:350,total:320,range:3.1,arc:Math.PI*.8,strikes:[70],color:'#f0d18a'},
@@ -701,7 +726,7 @@ if (canvas) {
     const length=Math.max(.001,Math.hypot(dx,dz));playerCombat.dodgeDir.set(dx/length,0,dz/length)
     playerCombat.guardActive=false
     playerCombat.dodgeUntil=now+370;playerCombat.dodgeInvulnUntil=now+375;playerCombat.nextDodgeAt=now+560
-    playerRig.userData.rollDuration=430;playerRig.userData.dodgeUntil=now+430;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
+    playerRig.userData.rollDuration=430;playerRig.userData.dodgeUntil=now+430;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)
     document.dispatchEvent(new CustomEvent('sol-world-dodge'))
   }
   function updateEnemies(now,delta,time){
@@ -712,7 +737,9 @@ if (canvas) {
       if(distance<.001){distance=.001;dx=.001}
       const targetRot=Math.atan2(dx,dz)
       target.rotation.y+=Math.atan2(Math.sin(targetRot-target.rotation.y),Math.cos(targetRot-target.rotation.y))*Math.min(1,delta*7)
-      if(ud.hitUntil>now)target.scale.setScalar(baseScale*1.06);else target.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),.22)
+      const hitTilt=ud.hitUntil>now
+      target.rotation.x=THREE.MathUtils.damp(target.rotation.x,hitTilt?(ud.boss?-.05:-.15):0,18,delta)
+      if(hitTilt)target.scale.setScalar(baseScale*1.06);else target.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),.22)
       if(ud.warningRing){const remaining=Math.max(0,ud.warningUntil-now),ratio=remaining/Math.max(1,ud.windup||600);ud.warningRing.scale.setScalar(1.2-ratio*.35);ud.warningRing.material.opacity=Math.max(.12,ratio)*.9;if(remaining<=0)clearEnemyWarning(target)}
       if(paused)continue
       if(ud.staggerUntil>now){if(ud.warningRing)clearEnemyWarning(target);target.position.y=.03*Math.sin(time*9+phase);continue}
@@ -750,7 +777,7 @@ if (canvas) {
       const maxRadius=Math.max(4,roomRadius-(ud.boss?3.4:ud.elite?2.6:2.0)),radius=Math.hypot(target.position.x,target.position.z)
       if(radius>maxRadius){target.position.x*=maxRadius/radius;target.position.z*=maxRadius/radius}
       const bob=ud.baseKind==='wisp'?.17:ud.baseKind==='hound'?.025:.07
-      target.position.y=Math.sin(time*(ud.baseKind==='wisp'?2.8:1.7)+phase)*bob
+      target.position.y=Math.sin(time*(ud.baseKind==='wisp'?2.8:1.7)+phase)*bob+(hitTilt?.05:0)
       if(ud.state==='chase'&&now>=ud.nextAttackAt&&distance<=ud.reach+.65&&combatState.health>0){
         if(towerEnemies().some(other=>other!==target&&other.userData.state==='windup')){
           ud.nextAttackAt=now+220
@@ -779,7 +806,7 @@ if (canvas) {
       if(!dx&&!dz){const target=nearestEnemy(8);if(target){const away=target.position.clone().sub(playerRig.position);away.y=0;if(away.length()>0.01)away.normalize();dx=-away.x;dz=-away.z}else dz=1}
       const length=Math.max(.001,Math.hypot(dx,dz)),now=performance.now()
       playerCombat.swing=null;playerCombat.queuedAttackUntil=0;if(avatarWeaponRig){avatarWeaponRig.userData.swingStart=0;avatarWeaponRig.rotation.set(0,0,-.16)}
-      playerCombat.dodgeDir.set(dx/length,0,dz/length);playerCombat.dodgeUntil=now+560;playerCombat.dodgeInvulnUntil=now+900;playerRig.userData.rollDuration=560;playerRig.userData.dodgeUntil=now+560;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
+      playerCombat.dodgeDir.set(dx/length,0,dz/length);playerCombat.dodgeUntil=now+560;playerCombat.dodgeInvulnUntil=now+900;playerRig.userData.rollDuration=560;playerRig.userData.dodgeUntil=now+560;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)
     } else if(ability==='Guard Counter'){
       guardTapUntil=performance.now()+900;playerCombat.counterUntil=performance.now()+1500
     } else if(ability==='Dawn Cleave'||ability==='Spear Dance'){
@@ -879,6 +906,12 @@ if (canvas) {
       avatarShieldRig.position.y=THREE.MathUtils.damp(avatarShieldRig.position.y,guarding?1.2:1.08,14,delta)
       avatarShieldRig.position.z=THREE.MathUtils.damp(avatarShieldRig.position.z,guarding?.37:.26,14,delta)
     }
+    if(avatarCloak){
+      const mode=playerAnimator.current.toLowerCase(),base=mode==='run'?-.34:mode==='walk'?-.22:-.12
+      avatarCloak.rotation.x=THREE.MathUtils.damp(avatarCloak.rotation.x,base+Math.sin(now*.004)*.025,8,delta)
+      avatarCloak.rotation.y=THREE.MathUtils.damp(avatarCloak.rotation.y,Math.sin(now*.0022)*.07,6,delta)
+    }
+    if(avatarScarf)avatarScarf.rotation.z=Math.sin(now*.0024)*.05
     const dodgeLeft=Math.max(0,(playerRig.userData.dodgeUntil||0)-now),rollDuration=playerRig.userData.rollDuration||430,rollActive=dodgeLeft>0
     const hurtLeft=Math.max(0,playerHurtUntil-now),hurtLean=hurtLeft?Math.sin((1-hurtLeft/220)*Math.PI)*.14:0
     const drinkProgress=playerCombat.drinkUntil>now?Math.min(1,Math.max(0,(now-playerCombat.drinkStartAt)/Math.max(1,playerCombat.drinkUntil-playerCombat.drinkStartAt))):-1
@@ -888,7 +921,7 @@ if (canvas) {
       playerVisual.position.y=.62*(1-Math.cos(angle));playerVisual.position.z=-Math.sin(angle)*.24
     } else {
       let lean=drinkProgress>=0?Math.sin(drinkProgress*Math.PI)*.08:0
-      lean+=hurtLean
+      lean-=hurtLean
       let twist=0
       if(playerCombat.swing){
         const swingP=Math.max(0,Math.min(1,(now-playerCombat.swing.startAt)/Math.max(1,playerCombat.swing.endsAt-playerCombat.swing.startAt))),combo=playerCombat.swing.comboStep
@@ -946,7 +979,7 @@ if (canvas) {
         playerRig.position.z+=playerCombat.dodgeDir.z*speed
         if(activeRegion==='tower')clampTowerPosition(1.15)
         else{playerRig.position.x=THREE.MathUtils.clamp(playerRig.position.x,-bx,bx);playerRig.position.z=THREE.MathUtils.clamp(playerRig.position.z,-9,9)}
-        const dodgeAngle=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
+        const dodgeAngle=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)
         playerRig.rotation.y=dodgeAngle;playerRig.userData.turnTarget=dodgeAngle
         movingNow=true
         document.dispatchEvent(new CustomEvent('sol-world-position',{detail:{x:Math.round(50+playerRig.position.x*5.4),y:Math.round(50+playerRig.position.z*7.5),scene:activeRegion}}))
@@ -965,7 +998,7 @@ if (canvas) {
           const nx=playerRig.position.x+dx/length*speed*delta,nz=playerRig.position.z+dz/length*speed*delta
           if(activeRegion==='tower'){playerRig.position.x=nx;playerRig.position.z=nz;clampTowerPosition(1.15)}
           else{const bound=activeRegion==='forest'?24:8.2;playerRig.position.x=THREE.MathUtils.clamp(nx,-bound,bound);playerRig.position.z=THREE.MathUtils.clamp(nz,-4.2,activeRegion==='forest'?24:4.7)}
-          playerRig.userData.turnTarget=Math.atan2(dx,dz)+Math.PI
+          playerRig.userData.turnTarget=Math.atan2(dx,dz)
           document.dispatchEvent(new CustomEvent('sol-world-position',{detail:{x:Math.round(50+playerRig.position.x*5.4),y:Math.round(50+playerRig.position.z*7.5),scene:activeRegion}}))
         }
       }

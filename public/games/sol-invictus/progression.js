@@ -171,38 +171,87 @@
     const onEscape=event=>{if(event.key==='Escape'&&modal.isConnected){event.preventDefault();close()}};addEventListener('keydown',onEscape)
   }
   const openChest = floor => awardChest(floor)
+  const syncEncounterShape = (floor, record) => {
+    const current = monsters[floor]
+    if (!current || !record) return record
+    const maxHps = current.foes.map(name => enemyHp(name, floor))
+    const legacyIndex = Number.isInteger(record.index) ? Math.max(0, Math.min(current.foes.length - 1, record.index)) : 0
+    if (!Array.isArray(record.hps) || record.hps.length !== maxHps.length) {
+      record.hps = maxHps.map((max, index) => {
+        if (Array.isArray(record.hps) && Number.isFinite(Number(record.hps[index]))) return Math.max(0, Math.min(max, Number(record.hps[index])))
+        if (index < legacyIndex) return 0
+        if (index === legacyIndex && Number.isFinite(Number(record.hp))) return Math.max(0, Math.min(max, Number(record.hp)))
+        return max
+      })
+    } else {
+      record.hps = record.hps.map((hp, index) => Math.max(0, Math.min(maxHps[index], Math.floor(Number(hp) || 0))))
+    }
+    if (!Array.isArray(record.defeated) || record.defeated.length !== maxHps.length) {
+      record.defeated = maxHps.map((_, index) => index < legacyIndex || record.hps[index] <= 0)
+    } else {
+      record.defeated = record.defeated.map((dead, index) => Boolean(dead) || record.hps[index] <= 0)
+    }
+    record.playerHp = Math.max(0, Math.min(100, Math.floor(Number(record.playerHp ?? 100))))
+    record.stamina = Math.max(0, Math.min(100, Number(record.stamina ?? 100)))
+    record.abilityCooldowns ||= {}
+    if (window.solInvictus?.state?.done?.includes(floor)) {
+      record.clear = true
+      record.defeated = maxHps.map(() => true)
+      record.hps = maxHps.map(() => 0)
+    } else if (record.defeated.every(Boolean)) {
+      record.clear = true
+    } else {
+      record.clear = false
+      record.index = Math.max(0, record.defeated.findIndex(dead => !dead))
+      record.hp = record.hps[record.index] ?? 0
+    }
+    return record
+  }
   const publishWorldFloor = floor => {
     const current=monsters[floor], record=data.encounters[floor]
     if(!current||!record)return
-    const foes=current.foes.map((name,index)=>({name,index,active:index===record.index,hp:index===record.index?record.hp:enemyHp(name,floor),defeated:index<record.index})).filter(foe=>!foe.defeated)
+    const foes=current.foes.map((name,index)=>({name,index,hp:record.hps?.[index]??0,maxHp:enemyHp(name,floor),active:!record.defeated?.[index],defeated:Boolean(record.defeated?.[index])})).filter(foe=>!foe.defeated)
     document.dispatchEvent(new CustomEvent('sol-world-floor-state',{detail:{floor,section:floor<=10?'Ashen Beasts':'Goblin Warrens',boss:current.boss?current.foes[0]:'',foes,cleared:record.clear,chestRequired:floor%10===0,chestOpened:data.openedChests.includes(floor)}}))
   }
-  const publishCombatState=(record,current,floor)=>{const enemy=record.clear?'':current.foes[record.index],maximum=enemy?enemyHp(enemy,floor):0;document.dispatchEvent(new CustomEvent('sol-world-combat-state',{detail:{floor,health:record.playerHp??100,stamina:Math.floor(record.stamina??100),enemy,enemyHealth:enemy?record.hp:0,enemyMax:maximum,cleared:record.clear}}))}
-  const renderEncounter = floor => {
+  const publishCombatState=(record,current,floor)=>{
+    const alive=current.foes.map((name,index)=>({name,index,hp:record.hps?.[index]??0})).filter(foe=>!record.defeated?.[foe.index]&&foe.hp>0)
+    const enemy=record.clear||!alive.length?'':alive[0].name
+    const maximum=alive.length?enemyHp(alive[0].name,floor):0
+    document.dispatchEvent(new CustomEvent('sol-world-combat-state',{detail:{floor,health:record.playerHp??100,stamina:Math.floor(record.stamina??100),enemy,enemyHealth:alive.length?alive[0].hp:0,enemyMax:maximum,cleared:record.clear,foes:alive.length}}))
+  }
+  const renderEncounter = (floor, options = {}) => {
     const state = window.solInvictus?.state
     if (!state || !Number.isFinite(floor)) return
     const current = monsters[floor]
     if (!current) return
-    const record = data.encounters[floor] || { index:0, hp:enemyHp(current.foes[0],floor), playerHp:100, stamina:100, guarded:false, clear:false, abilityCooldowns:{}, nextEnemyAttack:Date.now()+1600 }
-    if (state.done.includes(floor)) record.clear=true
-    data.encounters[floor]=record
+    const record = data.encounters[floor] || { hps: current.foes.map(name => enemyHp(name, floor)), defeated: current.foes.map(() => false), playerHp: 100, stamina: 100, clear: false, abilityCooldowns: {} }
+    data.encounters[floor] = record
+    syncEncounterShape(floor, record)
     const title = encounter.querySelector('.si-encounter-title'), kicker=encounter.querySelector('.si-encounter-kicker'), copy=encounter.querySelector('.si-encounter-copy'), mobs=encounter.querySelector('.si-mobs'), controls=encounter.querySelector('.si-combat-controls'), status=encounter.querySelector('.si-encounter-status')
     const elite=current.boss
     kicker.textContent=(floor<=10?'SECTION I · THE ASHEN BEASTS':'SECTION II · GOBLIN WARRENS')+' · FLOOR '+floor+' / 20'+(elite?' · '+elite:'')
     encounter.classList.toggle('si-boss',!!elite)
-    if (record.clear) { title.textContent=elite?'Guardian defeated':'Floor guardians defeated'; copy.textContent=elite?'The guardian falls. Open its chest, then step through the green ascent plate.':'The path is clear. Step onto the green plate to continue; room clues are optional.'; mobs.replaceChildren(); controls.replaceChildren(); status.textContent=elite?'Walk to the chest and press E.':'The green ascent plate is now active.'; publishWorldFloor(floor);publishCombatState(record,current,floor); return }
-    title.textContent=elite ? current.foes[record.index] : 'Guardian '+(record.index+1)+' of '+current.foes.length+' · '+current.foes[record.index]
-    copy.textContent='Defeat every guardian to open the floor puzzle. A guarded stance reduces the next hit.'
+    if (record.clear) {
+      title.textContent=elite?'Guardian defeated':'Floor guardians defeated'
+      copy.textContent=elite?'The guardian falls. Open its chest, then step through the green ascent plate.':'The path is clear. Step onto the green plate to continue; room clues are optional.'
+      mobs.replaceChildren(); controls.replaceChildren()
+      status.textContent=elite?'Walk to the chest and press E.':'The green ascent plate is now active.'
+      if (options.rebuildWorld !== false) publishWorldFloor(floor)
+      publishCombatState(record,current,floor); return
+    }
+    const alive = current.foes.map((name,index)=>({name,index})).filter(foe=>!record.defeated[foe.index])
+    title.textContent=elite ? current.foes[0] : (alive.length===1 ? 'Guardian · '+alive[0].name : 'Floor '+floor+' · '+alive.length+' guardians remain')
+    copy.textContent='Real-time combat: move with WASD, strike with F or left click, guard with G or right-click, dodge with Space, and use Q for abilities.'
     mobs.replaceChildren()
-    const hpMax=enemyHp(current.foes[record.index],floor), mob=document.createElement('div');mob.className='si-mob';mob.innerHTML='<b>'+current.foes[record.index]+'</b><small>'+(elite||'Tower creature')+'</small><div class="si-bars"><i style="width:'+Math.max(0,record.hp/hpMax*100)+'%"></i></div><small>'+Math.max(0,record.hp)+' / '+hpMax+' vitality</small>';mobs.append(mob)
-    controls.replaceChildren()
-    const attack=document.createElement('button');attack.textContent='Strike';const guard=document.createElement('button');guard.textContent='Guard';const ability=document.createElement('select');ability.setAttribute('aria-label','Choose a tower ability');data.abilities.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;ability.append(option)});const skill=document.createElement('button');skill.textContent='Use ability';
-    attack.onclick=()=>combatHit(record,current,floor,'Strike')
-    guard.onclick=()=>{record.guarded=true;status.textContent='Guard set. The next hit is reduced.';saveEncounterState()}
-    skill.onclick=()=>useAbility(ability.value,record,current,floor)
-    controls.append(attack,guard,ability,skill);status.textContent='Wayfarer vitality '+record.playerHp+' / 100 · strike power '+getStats().attack+'.';
-    status.textContent='Vitality '+record.playerHp+' / 100 · stamina '+Math.floor(record.stamina)+' / 100 · attack '+getStats().attack+'.'
-    saveEncounterState();publishWorldFloor(floor);publishCombatState(record,current,floor)
+    alive.forEach(foe => {
+      const max=enemyHp(foe.name,floor), hp=Math.max(0,record.hps[foe.index]??0)
+      const mob=document.createElement('div');mob.className='si-mob';mob.innerHTML='<b>'+foe.name+'</b><small>'+(elite||'Tower creature')+'</small><div class="si-bars"><i style="width:'+Math.max(0,hp/max*100)+'%"></i></div><small>'+hp+' / '+max+' vitality</small>';mobs.append(mob)
+    })
+    controls.innerHTML='<span class="tag">F / LEFT CLICK · STRIKE COMBO · G / RIGHT CLICK · GUARD · SPACE · DODGE · Q · ABILITY</span>'
+    status.textContent='Vitality '+record.playerHp+' / 100 · stamina '+Math.floor(record.stamina) + ' / 100 · attack '+getStats().attack+'.'
+    saveEncounterState()
+    if (options.rebuildWorld !== false) publishWorldFloor(floor)
+    publishCombatState(record,current,floor)
   }
   const saveEncounterState=()=>{const latest=read();for (const key of ['encounters','armory','equipped','abilities','openedChests','chests','towerXp','items']) if (data[key] !== undefined) latest[key]=data[key];localStorage.setItem(profileKey,JSON.stringify(latest));document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:latest}))}
   const regenerateStamina=record=>{const now=Date.now(),then=record.lastStaminaAt||now;record.stamina=Math.min(100,(record.stamina??100)+(now-then)*.018);record.lastStaminaAt=now}
@@ -213,29 +262,125 @@
     const cost=ability==='Sunstep'?18:ability==='Guard Counter'?22:ability==='Iron Resolve'?28:34
     if(record.stamina<cost){statusMessage('Catch your breath. Stamina is regenerating.');return}
     record.stamina-=cost;record.lastStaminaAt=now;record.abilityCooldowns[ability]=now+(ability==='Sunstep'?4200:ability==='Guard Counter'?6500:ability==='Iron Resolve'?12000:9000)
-    if(ability==='Sunstep'){record.dodgeUntil=now+850;statusMessage('Sunstep: evade the next attack.');saveEncounterState();return}
-    if(ability==='Guard Counter'){record.counterReady=true;record.guardUntil=now+1100;statusMessage('Guard Counter ready: block the strike and answer with a stronger hit.');saveEncounterState();return}
-    if(ability==='Iron Resolve'){record.playerHp=Math.min(100,record.playerHp+30);statusMessage('Iron Resolve restores 30 vitality.');saveEncounterState();renderEncounter(floor);return}
-    combatHit(record,current,floor,ability)
+    if(ability==='Iron Resolve'){record.playerHp=Math.min(100,(record.playerHp??100)+30);saveEncounterState();renderEncounter(floor,{rebuildWorld:false});statusMessage('Iron Resolve restores 30 vitality. Vitality '+record.playerHp+'/100.');return}
+    document.dispatchEvent(new CustomEvent('sol-world-ability-cast',{detail:{ability,floor}}))
+    if(ability==='Sunstep')statusMessage('Sunstep: dash clear of danger.')
+    else if(ability==='Guard Counter')statusMessage('Guard Counter ready: guard the next strike, then strike back.')
+    else if(ability==='Dawn Cleave')statusMessage('Dawn Cleave: heavy sweeping strike.')
+    else if(ability==='Spear Dance')statusMessage('Spear Dance: rapid multi-hit thrusts.')
+    saveEncounterState();publishCombatState(record,current,floor)
   }
-  const combatHit=(record,current,floor,ability='Strike')=>{
-    const now=Date.now();regenerateStamina(record)
-    if(now-(record.lastPlayerAttack||0)<420){return}
-    const cost=ability==='Strike'?12:ability==='Dawn Cleave'?34:ability==='Spear Dance'?32:0
-    if(record.stamina<cost){statusMessage('Catch your breath. Stamina is regenerating.');return}
-    record.lastPlayerAttack=now;record.lastStaminaAt=now;record.stamina-=cost
-    const enemy=current.foes[record.index],stats=getStats(),multiplier=ability==='Dawn Cleave'?1.8:ability==='Spear Dance'?1.55:record.counterReady?1.45:1,power=Math.min(48,Math.round(stats.attack*multiplier));record.counterReady=false
-    const oldIndex=record.index;record.hp=Math.max(0,record.hp-power)
-    document.dispatchEvent(new CustomEvent('sol-world-player-attack',{detail:{power,ability}}))
-    if(record.hp<=0){record.index++;if(record.index>=current.foes.length){record.clear=true;data.encounters[floor]=record;data.towerXp=(data.towerXp||0)+floor*12;data.level=Math.max(data.level||1,1+Math.floor(data.towerXp/120));data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+floor*2;document.dispatchEvent(new CustomEvent('sol-tower-wave-cleared',{detail:{floor}}));if(floor%10===0){data.chests||=[];if(!data.openedChests.includes(floor)&&!data.chests.some(chest=>chest.floor===floor))data.chests.push({floor,opened:false})}document.dispatchEvent(new CustomEvent('sol-tower-floor-unlocked',{detail:{floor}}))}else{record.hp=enemyHp(current.foes[record.index],floor);record.nextEnemyAttack=now+1100}}
-    data.encounters[floor]=record;saveEncounterState();document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:read()}));renderEncounter(floor)
-    if(record.index!==oldIndex||record.clear){document.dispatchEvent(new CustomEvent('sol-world-enemy-defeated',{detail:{index:oldIndex}}));publishWorldFloor(floor)}
+  const combatHit=(record,current,floor,ability='Strike',foeIndex,combo=1,counter=false)=>{
+    const now=Date.now()
+    if(!current||!record||record.clear)return
+    const index=Number.isInteger(foeIndex)?foeIndex:(Number.isInteger(record.index)?record.index:0)
+    if(!current.foes[index]||record.defeated[index])return
+    const stats=getStats()
+    const comboMult=ability==='Strike'?[1,1.15,1.45][Math.min(2,Math.max(0,(Number(combo)||1)-1))]:ability==='Dawn Cleave'?1.8:ability==='Spear Dance'?1.35:ability==='Guard Counter'?1.55:1
+    let multiplier=comboMult
+    if(counter)multiplier*=1.35
+    if(record.counterReady){multiplier*=1.5;record.counterReady=false}
+    const power=Math.max(1,Math.min(60,Math.round(stats.attack*multiplier)))
+    const oldHp=record.hps[index]
+    record.hps[index]=Math.max(0,oldHp-power)
+    document.dispatchEvent(new CustomEvent('sol-world-foe-damaged',{detail:{index,hp:record.hps[index],max:enemyHp(current.foes[index],floor),damage:oldHp-record.hps[index],ability,combo}}))
+    if(record.hps[index]<=0){
+      record.defeated[index]=true
+      document.dispatchEvent(new CustomEvent('sol-world-enemy-defeated',{detail:{index,floor,name:current.foes[index]}}))
+      record.index=Math.max(0,record.defeated.findIndex(dead=>!dead))
+      record.hp=record.hps[record.index]??0
+      if(record.defeated.every(Boolean)){
+        record.clear=true
+        data.towerXp=(data.towerXp||0)+floor*12
+        data.level=Math.max(data.level||1,1+Math.floor(data.towerXp/120))
+        data.items||={}
+        data.items['Sun shard']=(data.items['Sun shard']||0)+floor*2
+        document.dispatchEvent(new CustomEvent('sol-tower-wave-cleared',{detail:{floor}}))
+        if(floor%10===0){data.chests||=[];if(!data.openedChests.includes(floor)&&!data.chests.some(chest=>chest.floor===floor))data.chests.push({floor,opened:false})}
+        data.encounters[floor]=record;saveEncounterState();document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:read()}))
+        renderEncounter(floor,{rebuildWorld:true})
+        return
+      }
+    }
+    data.encounters[floor]=record;saveEncounterState();document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:read()}))
+    renderEncounter(floor,{rebuildWorld:false})
+    if(record.hps[index]<=0)statusMessage(current.foes[index]+' defeated. '+record.defeated.filter(dead=>!dead).length+' remain.')
   }
   const currentEncounter=()=>{const floor=window.solInvictus?.state.floor||1,current=monsters[floor],record=data.encounters[floor];return current&&record&&!record.clear?{floor,current,record}:null}
-  document.addEventListener('sol-world-attack',()=>{const encounter=currentEncounter();if(encounter)combatHit(encounter.record,encounter.current,encounter.floor,'Strike')})
-  document.addEventListener('sol-world-guard',()=>{const active=currentEncounter();if(!active)return;const {floor,current,record}=active;regenerateStamina(record);if(record.stamina<16){statusMessage('Not enough stamina to guard.');return}record.stamina-=16;record.lastStaminaAt=Date.now();record.guardUntil=Date.now()+1200;statusMessage('Guard raised · reduced damage for 1.2 seconds.');saveEncounterState();publishCombatState(record,current,floor)})
-  document.addEventListener('sol-world-dodge',()=>{const active=currentEncounter();if(!active)return;const {floor,current,record}=active;regenerateStamina(record);if(record.stamina<24){statusMessage('Not enough stamina to dodge.');return}record.stamina-=24;record.lastStaminaAt=Date.now();record.dodgeUntil=Date.now()+650;statusMessage('Dodge · brief invulnerability.');saveEncounterState();publishCombatState(record,current,floor)})
+  document.addEventListener('sol-world-attack', event => {
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    const ability=event.detail?.ability||'Strike'
+    const cost=ability==='Strike'?10:ability==='Dawn Cleave'?30:ability==='Spear Dance'?28:10
+    regenerateStamina(record)
+    if(record.stamina<cost){statusMessage('Catch your breath. Stamina is regenerating.');publishCombatState(record,current,floor);return}
+    record.stamina-=cost;record.lastStaminaAt=Date.now()
+    saveEncounterState();publishCombatState(record,current,floor)
+  })
+  document.addEventListener('sol-world-guard',()=>{
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    regenerateStamina(record)
+    if(record.stamina<8){statusMessage('Not enough stamina to guard.');return}
+    record.stamina-=8;record.lastStaminaAt=Date.now();record.guardUntil=Date.now()+400
+    saveEncounterState();publishCombatState(record,current,floor)
+  })
+  document.addEventListener('sol-world-dodge',()=>{
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    regenerateStamina(record)
+    if(record.stamina<22){statusMessage('Not enough stamina to dodge.');return}
+    record.stamina-=22;record.lastStaminaAt=Date.now();record.dodgeUntil=Date.now()+350
+    saveEncounterState();publishCombatState(record,current,floor)
+  })
   document.addEventListener('sol-world-ability',()=>{const encounter=currentEncounter();if(!encounter)return;const ability=data.abilities[Math.max(0,(data.abilityIndex||0)%data.abilities.length)]||'Sunstep';data.abilityIndex=(data.abilityIndex||0)+1;const label=document.querySelector('[data-combat=ability] span');if(label)label.textContent=ability;useAbility(ability,encounter.record,encounter.current,encounter.floor)})
+  document.addEventListener('sol-world-player-hit', event => {
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    combatHit(record,current,floor,event.detail?.ability||'Strike',Number(event.detail?.index),Number(event.detail?.combo)||1,Boolean(event.detail?.counter))
+  })
+  document.addEventListener('sol-world-enemy-strike', event => {
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    const index=Number.isInteger(event.detail?.index)?event.detail.index:(Number.isInteger(record.index)?record.index:0)
+    const enemy=current.foes[index]||current.foes[record.index]; if(!enemy)return
+    regenerateStamina(record)
+    const boss=/Sun-Eater|War Chief|Warden|Underchief/.test(enemy)
+    const stats=getStats()
+    let damage=Math.min(36,8+floor*.45+(boss?10:0))
+    damage=Math.max(2,Math.round(damage*100/(100+stats.defense*1.25)))
+    const dodged=Boolean(event.detail?.dodged), blocked=Boolean(event.detail?.guarded), perfect=Boolean(event.detail?.perfectGuard)
+    let outcome=''
+    let guardBroken=false
+    if(dodged){damage=0;outcome='Dodged! '}
+    else if(perfect){damage=0;record.stamina=Math.min(100,record.stamina+14);outcome='Perfect guard! '}
+    else if(blocked){
+      const blockCost=boss?26:14
+      if(record.stamina<blockCost){damage=Math.max(1,Math.round(damage*.65));record.stamina=0;guardBroken=true;outcome='Guard broken! '}
+      else {record.stamina=Math.max(0,record.stamina-blockCost);damage=Math.max(1,Math.round(damage*.28));outcome='Blocked! '}
+    } else {outcome='Struck by '+enemy+' for '+damage+'. '}
+    if(damage>0){
+      record.playerHp=Math.max(0,(record.playerHp??100)-damage)
+      document.dispatchEvent(new CustomEvent('sol-world-enemy-hit',{detail:{damage,health:record.playerHp,boss,name:enemy,index,blocked,dodged,perfect}}))
+    }
+    if(perfect){
+      record.counterReady=true
+      document.dispatchEvent(new CustomEvent('sol-world-guard-perfect',{detail:{index,enemy}}))
+    }
+    if(record.playerHp<=0){
+      const maxHps=current.foes.map(name=>enemyHp(name,floor))
+      record.playerHp=100;record.stamina=100;record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
+      saveEncounterState();renderEncounter(floor,{rebuildWorld:true});statusMessage('You fell. The floor checkpoint restores you; this encounter restarts.');return
+    }
+    saveEncounterState();renderEncounter(floor,{rebuildWorld:false})
+    statusMessage(outcome+'Vitality '+record.playerHp+'/100.')
+  })
+  document.addEventListener('sol-world-guard-perfect', event => {
+    const active=currentEncounter(); if(!active)return
+    const {floor,current,record}=active
+    record.counterReady=true;saveEncounterState();publishCombatState(record,current,floor)
+  })
+  document.addEventListener('sol-world-enemy-miss', () => {})
   document.addEventListener('sol-world-chest-interact',()=>{const floor=window.solInvictus?.state.floor||1,record=data.encounters[floor];if(floor%10!==0||!record?.clear){statusMessage('The boss has not fallen yet.');return}if(!data.openedChests.includes(floor))openChest(floor)})
   document.addEventListener('sol-world-floor-advance',event=>{const floor=Number(event.detail?.floor),game=window.solInvictus,record=data.encounters[floor];if(!game||floor!==game.state.floor||!record?.clear)return;if(floor%10===0&&!data.openedChests.includes(floor)){statusMessage('Open the boss chest before stepping through.');return}const tower=game.state;if(!tower.done.includes(floor)){tower.done.push(floor);tower.seals++;tower.shards+=12;tower.log.unshift('Floor '+floor+' cleared. +1 sun seal, +12 sun shards.');tower.log=tower.log.slice(0,30)}if(floor>=20){game.save();document.dispatchEvent(new CustomEvent('sol-world-chapter-complete'));document.dispatchEvent(new CustomEvent('sol-travel-region',{detail:'citadel'}));return}tower.floor=floor+1;tower.studied=0;game.save();renderEncounter(tower.floor);document.dispatchEvent(new CustomEvent('sol-world-floor-advance-complete',{detail:{floor:tower.floor}}))})
   document.addEventListener('sol-world-scene-ready',()=>setTimeout(()=>renderEncounter(window.solInvictus?.state.floor||1),0))
@@ -244,8 +389,8 @@
   document.addEventListener('sol-daily-reward-request',()=>{const today=new Date().toISOString().slice(0,10);if(data.lastDailyReward===today){document.dispatchEvent(new CustomEvent('sol-daily-reward-result',{detail:{title:'Daily provision',message:'Already claimed today. Come back whenever you like; there is no streak to lose.'}}));return}data.lastDailyReward=today;data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+20;data.towerXp=(data.towerXp||0)+25;data.level=Math.max(data.level||1,1+Math.floor(data.towerXp/120));save();document.dispatchEvent(new CustomEvent('sol-daily-reward-result',{detail:{title:'Daily provision · claimed',message:'+20 sun shards · +25 tower experience. Missed days never remove rewards.'}}))})
   document.addEventListener('sol-cat-found',()=>{if(!data.catQuestStarted||data.catQuestClaimed){document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip the cat',message:'Speak with Mara, the Cat Keeper, to start her search.'}}));return}data.catQuestClaimed=true;data.quests.push('Pip’s Lost Bell');data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+45;data.towerXp=(data.towerXp||0)+30;save();document.dispatchEvent(new CustomEvent('sol-cat-returned'));document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip is home',message:'Mara gives you 45 sun shards and 30 tower experience.'}}))})
   document.addEventListener('sol-cat-quest-started',()=>{if(!data.catQuestClaimed)data.catQuestStarted=true;save()})
-  let lastCombatTick=Date.now(),telegraphShown=false
-  setInterval(()=>{const now=Date.now(),dt=Math.min(.5,(now-lastCombatTick)/1000);lastCombatTick=now;const active=currentEncounter();if(!active||localStorage.getItem('sol-invictus-region')!=='tower')return;const {floor,current,record}=active;record.stamina=Math.min(100,(record.stamina??100)+dt*18);publishCombatState(record,current,floor);if(!record.nextEnemyAttack)record.nextEnemyAttack=now+1250;const remaining=record.nextEnemyAttack-now;if(remaining<650&&!telegraphShown){telegraphShown=true;document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor,name:current.foes[record.index]}}))}if(remaining<=0){telegraphShown=false;const enemy=current.foes[record.index],boss=/Sun-Eater|War Chief|Warden|Underchief/.test(enemy),baseDamage=Math.min(36,8+floor*.45+(boss?10:0)),stats=getStats();let damage=Math.max(2,Math.round(baseDamage*100/(100+stats.defense*1.25)));if((record.dodgeUntil||0)>now)damage=0;else if((record.guardUntil||0)>now)damage=Math.max(1,Math.round(damage*.32));record.playerHp=Math.max(0,(record.playerHp??100)-damage);record.nextEnemyAttack=now+(boss?1700:2300-Math.min(650,floor*25));document.dispatchEvent(new CustomEvent('sol-world-enemy-hit',{detail:{damage,health:record.playerHp,boss,name:enemy}}));if(record.playerHp<=0){record.playerHp=100;record.stamina=100;record.index=0;record.hp=enemyHp(current.foes[0],floor);record.clear=false;record.nextEnemyAttack=now+2600;statusMessage('You fell. The floor checkpoint restores you; this encounter restarts.');publishWorldFloor(floor)}else statusMessage((boss?'Boss strike':'Enemy strike')+' · '+damage+' damage. Vitality '+record.playerHp+'/100.');saveEncounterState();publishCombatState(record,current,floor)}},250)
+  let lastCombatTick=Date.now()
+  setInterval(()=>{const now=Date.now(),dt=Math.min(.5,(now-lastCombatTick)/1000);lastCombatTick=now;const active=currentEncounter();if(!active||localStorage.getItem('sol-invictus-region')!=='tower')return;const {floor,current,record}=active;record.stamina=Math.min(100,(record.stamina??100)+dt*18);publishCombatState(record,current,floor)},250)
   const statusMessage=text=>{encounter.querySelector('.si-encounter-status').textContent=text}
   document.addEventListener('sol-tower-wave-cleared',event=>{const floor=Number(event.detail?.floor);const ability=floor===5?'Guard Counter':floor===15?'Dawn Cleave':'';if(ability&&!data.abilities.includes(ability)){data.abilities.push(ability);save();renderArmory()}})
   document.addEventListener('sol-expedition-cleared',event=>{

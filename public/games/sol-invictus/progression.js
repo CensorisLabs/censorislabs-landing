@@ -100,7 +100,7 @@
     { foes:['Goblin Banner Guard','Goblin Underling','Goblin Underling'], type:'underling' },
     { foes:['Goblin War Chief','Goblin Underling','Goblin Underling'], boss:'SECTION II BOSS', type:'goblin-boss' },
   ]
-  const enemyHp = (name, floor) => name === 'The Sun-Eater' ? 135 : name === 'Goblin War Chief' ? 165 : name === 'Cinder Warden' || name === 'Goblin Underchief' ? 82 : name === 'Tower Stalker' || name === 'Goblin Banner Guard' ? 42 : name === 'Mourning Hound' || name === 'Goblin Underling' ? 34 : 25 + Math.floor(floor / 4) * 3
+  const enemyHp = (name, floor) => name === 'The Sun-Eater' ? 220 : name === 'Goblin War Chief' ? 260 : name === 'Cinder Warden' || name === 'Goblin Underchief' ? 110 : name === 'Tower Stalker' || name === 'Goblin Banner Guard' ? 42 : name === 'Mourning Hound' || name === 'Goblin Underling' ? 34 : 25 + Math.floor(floor / 4) * 3
   const getStats = () => {
     const owned = data.armory
     const get = slot => owned.find(item => item.id === data.equipped[slot])
@@ -241,13 +241,13 @@
     }
     const alive = current.foes.map((name,index)=>({name,index})).filter(foe=>!record.defeated[foe.index])
     title.textContent=elite ? current.foes[0] : (alive.length===1 ? 'Guardian · '+alive[0].name : 'Floor '+floor+' · '+alive.length+' guardians remain')
-    copy.textContent='Real-time combat: move with WASD, strike with F or left click, guard with G or right-click, dodge with Space, and use Q for abilities.'
+    copy.textContent='Real-time combat: move with WASD, strike with F or left click, hold G or right-click to guard, tap G or right-click to parry, dodge with Space, and use Q for abilities.'
     mobs.replaceChildren()
     alive.forEach(foe => {
       const max=enemyHp(foe.name,floor), hp=Math.max(0,record.hps[foe.index]??0)
       const mob=document.createElement('div');mob.className='si-mob';mob.innerHTML='<b>'+foe.name+'</b><small>'+(elite||'Tower creature')+'</small><div class="si-bars"><i style="width:'+Math.max(0,hp/max*100)+'%"></i></div><small>'+hp+' / '+max+' vitality</small>';mobs.append(mob)
     })
-    controls.innerHTML='<span class="tag">F / LEFT CLICK · STRIKE COMBO · G / RIGHT CLICK · GUARD · SPACE · DODGE · Q · ABILITY</span>'
+    controls.innerHTML='<span class="tag">F / LMB · STRIKE COMBO · G / RMB · GUARD · TAP TO PARRY · SPACE · DODGE · Q · ABILITY</span>'
     status.textContent='Vitality '+record.playerHp+' / 100 · stamina '+Math.floor(record.stamina) + ' / 100 · attack '+getStats().attack+'.'
     saveEncounterState()
     if (options.rebuildWorld !== false) publishWorldFloor(floor)

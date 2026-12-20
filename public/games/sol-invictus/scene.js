@@ -208,7 +208,7 @@ if (canvas) {
   addEventListener('keydown', event => {
     const inputPaused=document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open')||isInputFocused()
     if (event.code === 'KeyF' && activeRegion==='tower' && !inputPaused) { tryPlayerAttack('Strike'); event.preventDefault(); return }
-    if (event.code === 'KeyG' && activeRegion==='tower' && !inputPaused) { guardKeyHeld=true; event.preventDefault(); return }
+    if (event.code === 'KeyG' && activeRegion==='tower' && !inputPaused) { guardKeyHeld=true; if(!event.repeat)guardTapUntil=performance.now()+320; event.preventDefault(); return }
     if (event.code === 'Space' && activeRegion==='tower' && !inputPaused) { event.preventDefault(); if(!event.repeat)tryPlayerDodge(); return }
     if (event.code === 'KeyQ' && activeRegion==='tower' && !inputPaused) { event.preventDefault(); if(!event.repeat)document.dispatchEvent(new CustomEvent('sol-world-ability')); return }
     if (event.code === 'KeyE' && !inputPaused) {
@@ -303,17 +303,21 @@ if (canvas) {
   const tail=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.55,3,6),catHead.material);tail.position.set(0,.55,-.38);tail.rotation.x=-.8;catGroup.add(tail);catGroup.add(labelSprite('PIP · LOST CAT'));catGroup.position.set(-5.7,0,3.4);citadel.add(catGroup);interactionTargets.push(catBody)
   document.addEventListener('sol-cat-quest-started',()=>{if(!localStorage.getItem('sol-invictus-cat-returned'))catGroup.visible=true})
   document.addEventListener('sol-cat-returned',()=>{catGroup.visible=false;localStorage.setItem('sol-invictus-cat-returned','true')})
-  const towerGround = new THREE.Mesh(new THREE.CylinderGeometry(13, 13.5, 0.8, 16), new THREE.MeshStandardMaterial({ color: '#282921', roughness: 0.92, flatShading: true }))
+  const towerGround = new THREE.Mesh(new THREE.CylinderGeometry(17, 17.8, 0.8, 20), new THREE.MeshStandardMaterial({ color: '#282921', roughness: 0.92, flatShading: true }))
   towerGround.position.y = -0.45; towerGround.receiveShadow = true; towerRealm.add(towerGround)
-  const towerFloor = new THREE.Mesh(new THREE.CylinderGeometry(11, 11.4, 0.18, 32), new THREE.MeshStandardMaterial({ color: '#4b493b', roughness: 0.85, flatShading: true }))
+  const towerFloor = new THREE.Mesh(new THREE.CylinderGeometry(15, 15.4, 0.18, 48), new THREE.MeshStandardMaterial({ color: '#4b493b', roughness: 0.85, flatShading: true }))
   towerFloor.position.y = 0.02; towerFloor.receiveShadow = true; towerRealm.add(towerFloor)
   if(activeRegion==='tower')activeGround=towerFloor
   const towerStone = new THREE.MeshStandardMaterial({ color: '#34362f', roughness: 0.95, flatShading: true })
   const towerGold = new THREE.MeshStandardMaterial({ color: '#b9954c', metalness: 0.45, roughness: 0.48, flatShading: true })
   const towerFlameMat = new THREE.MeshBasicMaterial({ color: '#e98042' })
-  for (let i=0;i<12;i++){const a=i*Math.PI/6;if(Math.sin(a)>.3)continue;const x=Math.cos(a)*10.6,z=Math.sin(a)*10.6;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.42,.58,5.8,6),towerStone);pillar.position.set(x,2.8,z);pillar.castShadow=true;towerRealm.add(pillar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.7,.6,.3,6),towerGold);cap.position.set(x,5.75,z);towerRealm.add(cap);if(i%2===0){const brazier=new THREE.Mesh(new THREE.IcosahedronGeometry(.26,1),towerFlameMat);brazier.position.set(x*.88,1.5,z*.88);towerRealm.add(brazier);const light=new THREE.PointLight('#e77c40',8,8,2);light.position.set(x*.88,2,z*.88);towerRealm.add(light)}}
+  const towerPillars=new THREE.Group();towerRealm.add(towerPillars)
+  for (let i=0;i<12;i++){const a=i*Math.PI/6;if(Math.sin(a)>-0.1)continue;const x=Math.cos(a)*14.4,z=Math.sin(a)*14.4;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.5,.68,7.2,6),towerStone);pillar.position.set(x,3.5,z);pillar.castShadow=true;towerPillars.add(pillar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.82,.7,.32,6),towerGold);cap.position.set(x,7.18,z);towerPillars.add(cap);if(i%2===0){const brazier=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,1),towerFlameMat);brazier.position.set(x*.9,1.8,z*.9);towerPillars.add(brazier);const light=new THREE.PointLight('#e77c40',10,10,2);light.position.set(x*.9,2.4,z*.9);towerPillars.add(light)}}
   const towerRuntime=new THREE.Group(); towerRealm.add(towerRuntime)
   const towerTargets=[]
+  let roomRadius=15, roomBoss=false, roomElite=false
+  const targetRing=new THREE.Mesh(new THREE.RingGeometry(.54,.62,28),new THREE.MeshBasicMaterial({color:'#e7c987',transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}))
+  targetRing.rotation.x=-Math.PI/2;targetRing.position.y=.07;targetRing.visible=false;towerRealm.add(targetRing)
   let towerState={floor:1,foes:[],cleared:false,chestRequired:false,chestOpened:false}
   let towerChest=null,greenPlate=null,plateReady=false,advanceSent=false
   const makeEnemyLabel = (name, hp, max) => {
@@ -366,21 +370,25 @@ if (canvas) {
       if(elite){const crest=add(new THREE.TorusGeometry(.42,.055,5,12),glow,0,height+1.15,-.08);crest.rotation.x=Math.PI/2}
     }
     const lane=index===0?0:(index%2?Math.ceil(index/2):-Math.ceil(index/2))
-    group.position.set(lane*3.4,0,-1.2-(Math.abs(lane)%2)*1.2)
+    group.position.set(lane*(roomBoss?4.2:3.9),0,-roomRadius*(roomBoss?.12:.17)-(Math.abs(lane)%2)*roomRadius*(roomBoss?.07:.1))
     const baseKind=wisp?'wisp':hound?'hound':stalker?'stalker':goblin?'goblin':elite?'elite':'ash'
-    const speed=wisp?1.45:hound?2.35:stalker?2.15:elite?1.35:1.8
-    const reach=hound?2.05:elite?2.65:2.05
+    const sizeScale=boss?1.85:warden?1.35:1
+    const speed=wisp?2.15:hound?3.1:stalker?2.9:boss?2.2:warden?2.35:2.45
+    const reach=boss?4.5:warden?3.45:hound?2.35:2.35
+    const hitRadius=boss?1.15:warden?.68:.38
     const label=makeEnemyLabel(name,1,1)
+    group.scale.setScalar(sizeScale)
+    label.scale.set(2.45/sizeScale,.8/sizeScale,1)
     group.add(label)
-    group.userData={name,index,phase:Math.random()*6,kind:'enemy',baseKind,boss:boss,elite:elite,home:group.position.clone(),label,hp:1,maxHp:1,state:'chase',speed,reach,range:hound?1.9:elite?2.25:1.95,windupBase:boss?760:elite?640:520,recover:boss?900:elite?760:620,cooldownBase:boss?1250:elite?1500:1150,nextAttackAt:performance.now()+1100+index*420,staggerUntil:0,lungeUntil:0,hitUntil:0,warningRing:null,alive:true}
+    group.userData={name,index,phase:Math.random()*6,kind:'enemy',baseKind,boss:boss,elite:elite,sizeScale,hitRadius,home:group.position.clone(),label,hp:1,maxHp:1,state:'chase',speed,reach,range:boss?3.5:hound?2.05:warden?2.65:2.1,windupBase:boss?840:warden?680:560,recover:boss?950:warden?780:650,cooldownBase:boss?1100:warden?1400:1150,nextAttackAt:performance.now()+900+index*380,staggerUntil:0,lungeUntil:0,hitUntil:0,warningRing:null,alive:true}
     return {group,body:group}
   }
   let chestLid=null
   const combatEffects=[]
   let cameraKickUntil=0
   const clearTowerProps=()=>{towerRuntime.clear();towerTargets.length=0;towerChest=null;chestLid=null;greenPlate=null;plateReady=false;advanceSent=false}
-  const makeExitPlate=()=>{if(greenPlate)return;greenPlate=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.65,.2,12),new THREE.MeshStandardMaterial({color:'#1f412f',metalness:.2,roughness:.6,emissive:'#0e4928',emissiveIntensity:.35}));base.position.y=.16;greenPlate.add(base);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.08,8,32),new THREE.MeshBasicMaterial({color:'#62f29a'}));ring.rotation.x=Math.PI/2;ring.position.y=.32;greenPlate.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,3.6,8,1,true),new THREE.MeshBasicMaterial({color:'#58db8c',transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=2;greenPlate.add(beam);greenPlate.position.set(0,0,-7);greenPlate.visible=false;towerRuntime.add(greenPlate);const glow=new THREE.PointLight('#43e681',0,8,2);glow.position.set(0,1,-7);greenPlate.add(glow);greenPlate.userData.glow=glow}
-  const makeRewardChest=()=>{if(towerChest)return;towerChest=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:'#593b24',roughness:.8,flatShading:true});const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,.72,.82),wood);box.position.y=.5;box.castShadow=true;chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.34,.24,.86),towerGold);chestLid.position.y=.98;chestLid.castShadow=true;const lock=new THREE.Mesh(new THREE.BoxGeometry(.18,.27,.07),towerGold);lock.position.set(0,.66,.46);towerChest.add(box,chestLid,lock,labelSprite('SUNBOUND CACHE'));towerChest.position.set(0,0,-4);towerChest.userData={kind:'chest'};towerRuntime.add(towerChest);towerTargets.push(towerChest)}
+  const makeExitPlate=()=>{if(greenPlate)return;greenPlate=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.65,.2,12),new THREE.MeshStandardMaterial({color:'#1f412f',metalness:.2,roughness:.6,emissive:'#0e4928',emissiveIntensity:.35}));base.position.y=.16;greenPlate.add(base);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.08,8,32),new THREE.MeshBasicMaterial({color:'#62f29a'}));ring.rotation.x=Math.PI/2;ring.position.y=.32;greenPlate.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,3.6,8,1,true),new THREE.MeshBasicMaterial({color:'#58db8c',transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=2;greenPlate.add(beam);greenPlate.position.set(0,0,-roomRadius*.78);greenPlate.visible=false;towerRuntime.add(greenPlate);const glow=new THREE.PointLight('#43e681',0,10,2);glow.position.set(0,1,-roomRadius*.78);greenPlate.add(glow);greenPlate.userData.glow=glow}
+  const makeRewardChest=()=>{if(towerChest)return;towerChest=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:'#593b24',roughness:.8,flatShading:true});const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,.72,.82),wood);box.position.y=.5;box.castShadow=true;chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.34,.24,.86),towerGold);chestLid.position.y=.98;chestLid.castShadow=true;const lock=new THREE.Mesh(new THREE.BoxGeometry(.18,.27,.07),towerGold);lock.position.set(0,.66,.46);towerChest.add(box,chestLid,lock,labelSprite('SUNBOUND CACHE'));towerChest.position.set(0,0,-roomRadius*.52);towerChest.userData={kind:'chest'};towerRuntime.add(towerChest);towerTargets.push(towerChest)}
   const clearEnemyWarning=target=>{const ring=target.userData.warningRing;if(ring){target.remove(ring);ring.geometry.dispose();ring.material.dispose();target.userData.warningRing=null}}
   const attachEnemyWarning=(target,duration)=>{
     clearEnemyWarning(target)
@@ -390,6 +398,13 @@ if (canvas) {
   }
   document.addEventListener('sol-world-floor-state',event=>{
     towerState={...towerState,...event.detail}
+    const floor=Number(towerState.floor)||1
+    roomBoss=floor%10===0
+    roomElite=Boolean(towerState.boss)&&!roomBoss
+    roomRadius=roomBoss?20:roomElite?17:15
+    const ratio=roomRadius/15
+    towerGround.scale.set(ratio,1,ratio);towerFloor.scale.set(ratio,1,ratio);towerPillars.visible=!roomBoss
+    scene.fog.density=roomBoss?0.010:roomElite?0.012:0.015
     clearTowerProps()
     const foes=(towerState.foes||[]).filter(foe=>!foe.defeated)
     foes.forEach((foe,slot)=>{
@@ -399,7 +414,13 @@ if (canvas) {
       ud.foeIndex=foeIndex;ud.hp=Number(foe.hp??foe.maxHp??1);ud.maxHp=Number(foe.maxHp??ud.hp);ud.label?.userData?.drawBar?.(ud.hp,ud.maxHp)
       towerRuntime.add(actor.group);towerTargets.push(actor.group)
     })
-    if(activeRegion==='tower'){playerRig.position.set(0,0,4.5);playerRig.rotation.y=0;moveTarget=null;playerCombat.swing=null;playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0;playerCombat.dodgeUntil=0;playerCombat.dodgeInvulnUntil=0;playerCombat.counterUntil=0;playerCombat.counterReadyUntil=0}
+    targetRing.visible=false
+    if(activeRegion==='tower'){
+      const spawnZ=roomRadius*.46
+      playerRig.position.set(0,0,spawnZ);playerRig.rotation.y=0;playerRig.userData.turnTarget=0;moveTarget=null
+      playerCombat.swing=null;playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0;playerCombat.dodgeUntil=0;playerCombat.dodgeInvulnUntil=0;playerCombat.counterUntil=0;playerCombat.counterReadyUntil=0
+      camera.position.set(0,roomBoss?10.5:8.2,spawnZ+roomRadius*.95)
+    }
     makeExitPlate()
     if(towerState.cleared){if(towerState.chestRequired&&!towerState.chestOpened)makeRewardChest();else{plateReady=true;greenPlate.visible=true}}
   })
@@ -426,8 +447,9 @@ if (canvas) {
     activeGround = activeRegion === 'forest' ? forestGround : activeRegion === 'tower' ? towerFloor : ground
     scene.background.set(activeRegion === 'forest' ? '#172018' : activeRegion==='tower'?'#14130f':'#090b0e')
     scene.fog.color.set(activeRegion === 'forest' ? '#202a21' : activeRegion==='tower'?'#211b17':'#11120f')
-    scene.fog.density = activeRegion === 'forest' ? 0.026 : activeRegion==='tower'?0.022:0.035
-    playerRig.position.set(0, 0, activeRegion==='tower'?4.5:2.3)
+    scene.fog.density = activeRegion === 'forest' ? 0.026 : activeRegion==='tower'?(roomBoss?0.010:roomElite?0.012:0.015):0.035
+    playerRig.position.set(0, 0, activeRegion==='tower'?roomRadius*.46:2.3)
+    playerRig.userData.turnTarget = activeRegion==='tower'?0:playerRig.rotation.y
     moveTarget = null
     advanceSent=false
     document.dispatchEvent(new CustomEvent('sol-world-position', { detail: { x: Math.round(50+playerRig.position.x*5.4), y: Math.round(50+playerRig.position.z*7.5), scene: activeRegion } }))
@@ -462,7 +484,8 @@ if (canvas) {
   const towerEnemies=()=>towerTargets.filter(target=>target.userData.kind==='enemy'&&!target.userData.dead)
   const nearestEnemy=(maxDistance=Infinity)=>{let best=null,bestDistance=maxDistance;for(const enemy of towerEnemies()){const distance=enemy.position.distanceTo(playerRig.position);if(distance<bestDistance){bestDistance=distance;best=enemy}}return best}
   const playerFacing=()=>new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y))
-  const faceEnemy=target=>{if(!target)return;const dx=target.position.x-playerRig.position.x,dz=target.position.z-playerRig.position.z;if(Math.hypot(dx,dz)>0.01)playerRig.rotation.y=Math.atan2(dx,dz)+Math.PI}
+  const faceEnemy=target=>{if(!target)return;const dx=target.position.x-playerRig.position.x,dz=target.position.z-playerRig.position.z;if(Math.hypot(dx,dz)>0.01){const angle=Math.atan2(dx,dz)+Math.PI;playerRig.rotation.y=angle;playerRig.userData.turnTarget=angle}}
+  const clampTowerPosition=radius=>{const max=Math.max(2,roomRadius-radius);const r=Math.hypot(playerRig.position.x,playerRig.position.z);if(r>max){playerRig.position.x*=max/r;playerRig.position.z*=max/r}}
   const addCombatEffect=(mesh,life)=>{towerRuntime.add(mesh);combatEffects.push({mesh,age:0,life})}
   const spawnSlash=(color,range)=>{
     const facing=playerFacing()
@@ -476,16 +499,16 @@ if (canvas) {
     spark.position.copy(position);spark.position.y=1.15;spark.rotation.x=Math.PI/2;addCombatEffect(spark,.24)
   }
   const ATTACKS={
-    Strike:{cost:10,cooldown:360,total:330,range:2.75,arc:Math.PI*.78,strikes:[75],color:'#f0d18a'},
-    'Dawn Cleave':{cost:30,cooldown:700,total:540,range:3.5,arc:Math.PI*1.12,strikes:[160],color:'#f6b85e'},
-    'Spear Dance':{cost:28,cooldown:650,total:560,range:3.05,arc:Math.PI*.62,strikes:[70,190,310],color:'#82d7bd'}
+    Strike:{cost:10,cooldown:350,total:320,range:3.1,arc:Math.PI*.8,strikes:[70],color:'#f0d18a'},
+    'Dawn Cleave':{cost:30,cooldown:700,total:540,range:3.9,arc:Math.PI*1.15,strikes:[155],color:'#f6b85e'},
+    'Spear Dance':{cost:28,cooldown:650,total:560,range:3.4,arc:Math.PI*.65,strikes:[65,185,305],color:'#82d7bd'}
   }
   function performPlayerHit(swing){
     const now=performance.now(),def=ATTACKS[swing.ability]||ATTACKS.Strike,facing=playerFacing(),cosHalf=Math.cos(def.arc/2)
     for(const target of [...towerEnemies()]){
       const dx=target.position.x-playerRig.position.x,dz=target.position.z-playerRig.position.z,distance=Math.hypot(dx,dz)
-      if(distance>def.range+.6)continue
-      if(distance>1.05){const dot=(dx*facing.x+dz*facing.z)/distance;if(dot<cosHalf)continue}
+      if(distance>def.range+(target.userData.hitRadius||.4))continue
+      if(distance>1.2){const dot=(dx*facing.x+dz*facing.z)/distance;if(dot<cosHalf)continue}
       const counter=playerCombat.counterReadyUntil>now
       document.dispatchEvent(new CustomEvent('sol-world-player-hit',{detail:{index:target.userData.foeIndex,ability:swing.ability,combo:swing.comboStep,counter}}))
       if(counter)playerCombat.counterReadyUntil=0
@@ -508,7 +531,7 @@ if (canvas) {
     combatState.stamina=Math.max(0,combatState.stamina-def.cost)
     let comboStep=1
     if(ability==='Strike'){if(now<playerCombat.comboResetAt)comboStep=Math.min(3,playerCombat.comboStep+1);playerCombat.comboStep=comboStep;playerCombat.comboResetAt=now+1100}
-    const target=nearestEnemy(def.range+2.2);if(target)faceEnemy(target)
+    const target=nearestEnemy(def.range+2.8);if(target)faceEnemy(target)
     playerCombat.swing={ability,comboStep,startAt:now,endsAt:now+def.total,strikes:def.strikes.map(at=>({at,done:false}))}
     playerCombat.nextAttackAt=now+def.cooldown
     if(avatarWeaponRig)avatarWeaponRig.userData.swingUntil=now+(ability==='Strike'?310:480)
@@ -537,19 +560,19 @@ if (canvas) {
     if(directions.has('KeyD')||directions.has('ArrowRight'))dx+=1
     if(!dx&&!dz){const target=nearestEnemy(7);if(target){const away=target.position.clone().sub(playerRig.position);away.y=0;if(away.length()>0.01)away.normalize();dx=-away.x;dz=-away.z}else dz=1}
     const length=Math.max(.001,Math.hypot(dx,dz));playerCombat.dodgeDir.set(dx/length,0,dz/length)
-    playerCombat.dodgeUntil=now+340;playerCombat.dodgeInvulnUntil=now+320;playerCombat.nextDodgeAt=now+520
-    playerRig.userData.dodgeUntil=now+650
+    playerCombat.dodgeUntil=now+370;playerCombat.dodgeInvulnUntil=now+340;playerCombat.nextDodgeAt=now+560
+    playerRig.userData.dodgeUntil=now+680;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
     document.dispatchEvent(new CustomEvent('sol-world-dodge'))
   }
   function updateEnemies(now,delta,time){
     const paused=document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open')
     for(const target of [...towerEnemies()]){
-      const ud=target.userData,phase=ud.phase||0
+      const ud=target.userData,phase=ud.phase||0,baseScale=ud.sizeScale||1
       let dx=playerRig.position.x-target.position.x,dz=playerRig.position.z-target.position.z,distance=Math.hypot(dx,dz)
       if(distance<.001){distance=.001;dx=.001}
       const targetRot=Math.atan2(dx,dz)
       target.rotation.y+=Math.atan2(Math.sin(targetRot-target.rotation.y),Math.cos(targetRot-target.rotation.y))*Math.min(1,delta*7)
-      if(ud.hitUntil>now)target.scale.setScalar(1.07);else target.scale.lerp(new THREE.Vector3(1,1,1),.22)
+      if(ud.hitUntil>now)target.scale.setScalar(baseScale*1.06);else target.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),.22)
       if(ud.warningRing){const remaining=Math.max(0,ud.warningUntil-now),ratio=remaining/Math.max(1,ud.windup||600);ud.warningRing.scale.setScalar(1.2-ratio*.35);ud.warningRing.material.opacity=Math.max(.12,ratio)*.9;if(remaining<=0)clearEnemyWarning(target)}
       if(paused)continue
       if(ud.staggerUntil>now){if(ud.warningRing)clearEnemyWarning(target);target.position.y=.03*Math.sin(time*9+phase);continue}
@@ -560,10 +583,10 @@ if (canvas) {
           const facingGuard=distance>.001&&((toEnemyX*face.x+toEnemyZ*face.z)/distance)>.05
           const guarding=playerCombat.guardActive&&combatState.stamina>0&&facingGuard
           const dodged=now<playerCombat.dodgeInvulnUntil
-          const perfect=guarding&&(playerCombat.counterUntil>now||(now-playerCombat.guardStartAt<240))
+          const perfect=guarding&&(playerCombat.counterUntil>now||(now-playerCombat.guardStartAt<300))
           if(distance<=ud.reach+.55&&combatState.health>0){
             document.dispatchEvent(new CustomEvent('sol-world-enemy-strike',{detail:{floor:towerState.floor,index:ud.foeIndex,enemy:ud.name,guarded:guarding,dodged,perfectGuard:perfect,boss:ud.boss}}))
-            if(perfect){ud.staggerUntil=now+1000;ud.state='stagger';playerCombat.counterReadyUntil=now+1900;document.dispatchEvent(new CustomEvent('sol-world-guard-perfect',{detail:{index:ud.foeIndex,enemy:ud.name}}))}
+            if(perfect){ud.staggerUntil=now+1100;ud.state='stagger';playerCombat.counterReadyUntil=now+2000;spawnHitSpark(playerRig.position,'#f6d27a');document.dispatchEvent(new CustomEvent('sol-world-guard-perfect',{detail:{index:ud.foeIndex,enemy:ud.name}}))}
           } else document.dispatchEvent(new CustomEvent('sol-world-enemy-miss',{detail:{index:ud.foeIndex,enemy:ud.name}}))
         }
         continue
@@ -574,7 +597,8 @@ if (canvas) {
       if(distance>preferred+.25){const step=Math.min(distance-preferred,ud.speed*delta);target.position.x+=dx/distance*step;target.position.z+=dz/distance*step}
       else if(distance<preferred-.45){const step=Math.min(preferred-distance,ud.speed*.65*delta);target.position.x-=dx/distance*step;target.position.z-=dz/distance*step}
       else{const orbit=(ud.foeIndex%2?1:-1)*ud.speed*.34*delta;target.position.x+=(-dz/distance)*orbit;target.position.z+=(dx/distance)*orbit}
-      const radius=Math.hypot(target.position.x,target.position.z);if(radius>8.3){target.position.x*=8.3/radius;target.position.z*=8.3/radius}
+      const maxRadius=Math.max(4,roomRadius-(ud.boss?3.4:ud.elite?2.6:2.0)),radius=Math.hypot(target.position.x,target.position.z)
+      if(radius>maxRadius){target.position.x*=maxRadius/radius;target.position.z*=maxRadius/radius}
       const bob=ud.baseKind==='wisp'?.17:ud.baseKind==='hound'?.025:.07
       target.position.y=Math.sin(time*(ud.baseKind==='wisp'?2.8:1.7)+phase)*bob
       if(ud.state==='chase'&&now>=ud.nextAttackAt&&distance<=ud.reach+.8&&combatState.health>0){
@@ -583,6 +607,11 @@ if (canvas) {
         document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor:towerState.floor,name:ud.name,index:ud.foeIndex}}))
       }
     }
+    const focus=nearestEnemy()
+    if(focus&&activeRegion==='tower'){
+      targetRing.visible=true;targetRing.position.set(focus.position.x,.08,focus.position.z)
+      targetRing.scale.setScalar((focus.userData.sizeScale||1)*(1+Math.sin(time*4)*.06))
+    } else targetRing.visible=false
   }
   document.addEventListener('sol-world-ability-cast',event=>{
     const ability=event.detail?.ability
@@ -595,7 +624,7 @@ if (canvas) {
       if(directions.has('KeyD')||directions.has('ArrowRight'))dx+=1
       if(!dx&&!dz){const target=nearestEnemy(8);if(target){const away=target.position.clone().sub(playerRig.position);away.y=0;if(away.length()>0.01)away.normalize();dx=-away.x;dz=-away.z}else dz=1}
       const length=Math.max(.001,Math.hypot(dx,dz)),now=performance.now()
-      playerCombat.dodgeDir.set(dx/length,0,dz/length);playerCombat.dodgeUntil=now+460;playerCombat.dodgeInvulnUntil=now+760;playerRig.userData.dodgeUntil=now+650
+      playerCombat.dodgeDir.set(dx/length,0,dz/length);playerCombat.dodgeUntil=now+560;playerCombat.dodgeInvulnUntil=now+900;playerRig.userData.dodgeUntil=now+680;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
     } else if(ability==='Guard Counter'){
       guardTapUntil=performance.now()+900;playerCombat.counterUntil=performance.now()+1500
     } else if(ability==='Dawn Cleave'||ability==='Spear Dance'){
@@ -616,30 +645,33 @@ if (canvas) {
     playerAnimator.mixer?.update(delta)
     if(avatarWeaponRig?.userData.swingUntil){const left=Math.max(0,avatarWeaponRig.userData.swingUntil-now);avatarWeaponRig.rotation.z=-.16-Math.sin((1-left/310)*Math.PI)*.95;if(!left)avatarWeaponRig.userData.swingUntil=0}
     if(avatarShieldRig)avatarShieldRig.rotation.y=THREE.MathUtils.damp(avatarShieldRig.rotation.y,playerCombat.guardActive?-.42:0,14,delta)
-    const dodgeLeft=Math.max(0,(playerRig.userData.dodgeUntil||0)-now);playerRig.rotation.z=dodgeLeft?Math.sin((1-dodgeLeft/650)*Math.PI)*.22:THREE.MathUtils.damp(playerRig.rotation.z,0,10,delta)
+    const dodgeLeft=Math.max(0,(playerRig.userData.dodgeUntil||0)-now);playerRig.rotation.z=dodgeLeft?Math.sin((1-dodgeLeft/680)*Math.PI)*.22:THREE.MathUtils.damp(playerRig.rotation.z,0,10,delta)
     elapsed += delta
     const time = elapsed
     flame.scale.set(0.9 + Math.sin(time * 5) * 0.12, 1 + Math.sin(time * 7) * 0.2, 0.9 + Math.cos(time * 4) * 0.12)
     fireLight.intensity = 19 + Math.sin(time * 8) * 2
-    if(plateReady&&greenPlate){greenPlate.rotation.y+=delta*.35;greenPlate.userData.glow.intensity=4+Math.sin(time*3)*2;if(playerRig.position.distanceTo(greenPlate.position)<1.65&&!advanceSent){advanceSent=true;document.dispatchEvent(new CustomEvent('sol-world-floor-advance',{detail:{floor:towerState.floor}}))}}
+    if(plateReady&&greenPlate){greenPlate.rotation.y+=delta*.35;greenPlate.userData.glow.intensity=4+Math.sin(time*3)*2;if(playerRig.position.distanceTo(greenPlate.position)<2.1&&!advanceSent){advanceSent=true;document.dispatchEvent(new CustomEvent('sol-world-floor-advance',{detail:{floor:towerState.floor}}))}}
     const paused=document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open')
-    if(activeRegion==='tower'&&!paused){updateGuardState();updatePlayerSwing(now);updateEnemies(now,delta,time)} else if(activeRegion!=='tower'){playerCombat.guardActive=false;playerCombat.swing=null}
+    if(activeRegion==='tower'&&!paused){updateGuardState();updatePlayerSwing(now);updateEnemies(now,delta,time)} else if(activeRegion!=='tower'){playerCombat.guardActive=false;playerCombat.swing=null;targetRing.visible=false}
     combatEffects.forEach((effect,index)=>{effect.age+=delta;const progress=Math.min(1,effect.age/effect.life);effect.mesh.scale.setScalar(1+progress*.55);effect.mesh.material.opacity=1-progress;if(progress>=1){effect.mesh.parent?.remove(effect.mesh);effect.mesh.geometry.dispose();effect.mesh.material.dispose();combatEffects.splice(index,1)}})
     world.rotation.y = localStorage.getItem('sol-invictus-reduced-motion') === 'true' ? 0 : Math.sin(time * 0.09) * 0.01
+    let dodgingNow=false,swingingNow=false,movingNow=false,runningNow=false
     if (!paused && !isInputFocused() && ['citadel','forest','tower'].includes(activeRegion)) {
       let dx = 0, dz = 0
       if (directions.has('KeyW') || directions.has('ArrowUp')) dz -= 1
       if (directions.has('KeyS') || directions.has('ArrowDown')) dz += 1
       if (directions.has('KeyA') || directions.has('ArrowLeft')) dx -= 1
       if (directions.has('KeyD') || directions.has('ArrowRight')) dx += 1
-      const dodgingNow=activeRegion==='tower'&&now<playerCombat.dodgeUntil
-      const swingingNow=activeRegion==='tower'&&playerCombat.swing&&now<playerCombat.swing.endsAt
-      let movingNow=false,runningNow=false
+      dodgingNow=activeRegion==='tower'&&now<playerCombat.dodgeUntil
+      swingingNow=activeRegion==='tower'&&playerCombat.swing&&now<playerCombat.swing.endsAt
       if(dodgingNow){
-        const speed=9.4*delta,bx=activeRegion==='tower'?9:8.2
-        playerRig.position.x=THREE.MathUtils.clamp(playerRig.position.x+playerCombat.dodgeDir.x*speed,-bx,bx)
-        playerRig.position.z=THREE.MathUtils.clamp(playerRig.position.z+playerCombat.dodgeDir.z*speed,-9,9)
-        playerRig.rotation.y=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
+        const speed=10.4*delta,bx=activeRegion==='tower'?9:8.2
+        playerRig.position.x+=playerCombat.dodgeDir.x*speed
+        playerRig.position.z+=playerCombat.dodgeDir.z*speed
+        if(activeRegion==='tower')clampTowerPosition(1.15)
+        else{playerRig.position.x=THREE.MathUtils.clamp(playerRig.position.x,-bx,bx);playerRig.position.z=THREE.MathUtils.clamp(playerRig.position.z,-9,9)}
+        const dodgeAngle=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
+        playerRig.rotation.y=dodgeAngle;playerRig.userData.turnTarget=dodgeAngle
         movingNow=true
         document.dispatchEvent(new CustomEvent('sol-world-position',{detail:{x:Math.round(50+playerRig.position.x*5.4),y:Math.round(50+playerRig.position.z*7.5),scene:activeRegion}}))
       } else {
@@ -652,25 +684,31 @@ if (canvas) {
         runningNow=movingNow&&(directions.has('ShiftLeft')||directions.has('ShiftRight'))
         if(movingNow){
           const length=Math.hypot(dx,dz)
-          let speed=(activeRegion==='tower'?4.1:3.3)*(runningNow?1.55:1)
-          if(activeRegion==='tower'){if(playerCombat.guardActive)speed*=.55;if(swingingNow)speed*=.42}
-          const bound=activeRegion==='tower'?9:activeRegion==='forest'?24:8.2
-          playerRig.position.x=THREE.MathUtils.clamp(playerRig.position.x+dx/length*speed*delta,-bound,bound)
-          playerRig.position.z=THREE.MathUtils.clamp(playerRig.position.z+dz/length*speed*delta,activeRegion==='tower'?-9:-4.2,activeRegion==='tower'?9:activeRegion==='forest'?24:4.7)
-          playerRig.rotation.y=Math.atan2(dx,dz)+Math.PI
+          let speed=(activeRegion==='tower'?4.5:3.3)*(runningNow?1.55:1)
+          if(activeRegion==='tower'){if(playerCombat.guardActive)speed*=.56;if(swingingNow)speed*=.45}
+          const nx=playerRig.position.x+dx/length*speed*delta,nz=playerRig.position.z+dz/length*speed*delta
+          if(activeRegion==='tower'){playerRig.position.x=nx;playerRig.position.z=nz;clampTowerPosition(1.15)}
+          else{const bound=activeRegion==='forest'?24:8.2;playerRig.position.x=THREE.MathUtils.clamp(nx,-bound,bound);playerRig.position.z=THREE.MathUtils.clamp(nz,-4.2,activeRegion==='forest'?24:4.7)}
+          playerRig.userData.turnTarget=Math.atan2(dx,dz)+Math.PI
           document.dispatchEvent(new CustomEvent('sol-world-position',{detail:{x:Math.round(50+playerRig.position.x*5.4),y:Math.round(50+playerRig.position.z*7.5),scene:activeRegion}}))
         }
+      }
+      if(activeRegion==='tower'&&!dodgingNow&&!swingingNow&&typeof playerRig.userData.turnTarget==='number'){
+        const diff=Math.atan2(Math.sin(playerRig.userData.turnTarget-playerRig.rotation.y),Math.cos(playerRig.userData.turnTarget-playerRig.rotation.y))
+        playerRig.rotation.y+=diff*Math.min(1,delta*13)
       }
       if(dodgingNow)playPlayerAnimation('Roll')
       else if(swingingNow&&activeRegion==='tower'&&playerAnimator.actions.has('attack'))playPlayerAnimation('Attack')
       else playPlayerAnimation(movingNow?(runningNow?'Run':'Walk'):'Idle')
     }
-    const follow=1-Math.exp(-delta*4.2)
-    camera.position.x += (playerRig.position.x - camera.position.x) * follow
-    camera.position.z += ((activeRegion==='tower'?playerRig.position.z+13:activeRegion==='forest'?playerRig.position.z+13:12)-camera.position.z)*follow
-    camera.position.y += ((activeRegion==='tower'?7:4.5)-camera.position.y)*follow
+    const follow=1-Math.exp(-delta*5.2)
+    const focus=activeRegion==='tower'?nearestEnemy():null
+    const focusBias=focus?THREE.MathUtils.clamp((focus.position.x-playerRig.position.x)*.1,-1.4,1.4):0
+    camera.position.x += ((playerRig.position.x+focusBias) - camera.position.x) * follow
+    camera.position.z += ((activeRegion==='tower'?playerRig.position.z+roomRadius*.95:activeRegion==='forest'?playerRig.position.z+13:12)-camera.position.z)*follow
+    camera.position.y += ((activeRegion==='tower'?(roomBoss?10.5:8.2):4.5)-camera.position.y)*follow
     const shaken=performance.now()<cameraKickUntil
-    camera.lookAt(playerRig.position.x+(shaken?(Math.random()-.5)*.12:0),1.2+(shaken?(Math.random()-.5)*.1:0),playerRig.position.z-2.3)
+    camera.lookAt(playerRig.position.x+focusBias*.6+(shaken?(Math.random()-.5)*.12:0),1.3+(shaken?(Math.random()-.5)*.1:0),playerRig.position.z-(activeRegion==='tower'?(roomBoss?3.8:2.8):2.3))
     renderer.render(scene, camera)
   }
   document.addEventListener('sol-graphics-quality', event => {

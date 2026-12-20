@@ -54,6 +54,12 @@ if (canvas) {
   const avatarGear=new THREE.Group();playerRig.add(avatarGear)
   const playerAnimator={mixer:null,actions:new Map(),current:''}
   let avatarWeaponRig=null,avatarShieldRig=null
+  // A small ember flask that rises to the helm when the player drinks.
+  const flaskProp=new THREE.Group()
+  const flaskBody=new THREE.Mesh(new THREE.CylinderGeometry(.085,.105,.28,8),new THREE.MeshStandardMaterial({color:'#c9792f',emissive:'#9a4315',emissiveIntensity:.55,roughness:.38,metalness:.15,flatShading:true}));flaskBody.position.y=.13;flaskBody.castShadow=true;flaskProp.add(flaskBody)
+  const flaskNeck=new THREE.Mesh(new THREE.CylinderGeometry(.038,.05,.1,7),new THREE.MeshStandardMaterial({color:'#d8b362',metalness:.55,roughness:.4,flatShading:true}));flaskNeck.position.y=.31;flaskProp.add(flaskNeck)
+  const flaskGlow=new THREE.Mesh(new THREE.IcosahedronGeometry(.07,0),new THREE.MeshBasicMaterial({color:'#ffe3a0'}));flaskGlow.position.y=.37;flaskGlow.name='glow';flaskProp.add(flaskGlow)
+  flaskProp.visible=false;flaskProp.position.set(.62,1.0,.02);flaskProp.rotation.z=-.25;flaskProp.scale.setScalar(1.35);playerRig.add(flaskProp)
   const playPlayerAnimation=name=>{if(playerAnimator.current===name)return;const next=playerAnimator.actions.get(name.toLowerCase());if(!next)return;const previous=playerAnimator.actions.get(playerAnimator.current.toLowerCase());next.reset().fadeIn(.16).play();if(previous)previous.fadeOut(.16);playerAnimator.current=name}
   const syncAvatarGear=profile=>{
     avatarGear.clear();avatarWeaponRig=null;avatarShieldRig=null;if(!profile)return
@@ -211,6 +217,7 @@ if (canvas) {
     if (event.code === 'KeyG' && activeRegion==='tower' && !inputPaused) { guardKeyHeld=true; if(!event.repeat)guardTapUntil=performance.now()+320; event.preventDefault(); return }
     if (event.code === 'Space' && activeRegion==='tower' && !inputPaused) { event.preventDefault(); if(!event.repeat)tryPlayerDodge(); return }
     if (event.code === 'KeyQ' && activeRegion==='tower' && !inputPaused) { event.preventDefault(); if(!event.repeat)document.dispatchEvent(new CustomEvent('sol-world-ability')); return }
+    if (event.code === 'KeyR' && activeRegion==='tower' && !inputPaused) { event.preventDefault(); if(!event.repeat)tryPlayerFlask(); return }
     if (event.code === 'KeyE' && !inputPaused) {
       if(activeRegion==='tower'){if(towerChest&&playerRig.position.distanceTo(towerChest.position)<2.6)document.dispatchEvent(new CustomEvent('sol-world-chest-interact'));else if(plateReady&&greenPlate&&playerRig.position.distanceTo(greenPlate.position)<2.4)document.dispatchEvent(new CustomEvent('sol-world-floor-advance',{detail:{floor:towerState.floor}}));else document.dispatchEvent(new CustomEvent('sol-world-interact',{detail:{nearby:'tower'}}));event.preventDefault();return}
       if(activeRegion!=='citadel')return
@@ -418,7 +425,7 @@ if (canvas) {
     if(activeRegion==='tower'){
       const spawnZ=roomRadius*.46
       playerRig.position.set(0,0,spawnZ);playerRig.rotation.y=0;playerRig.userData.turnTarget=0;moveTarget=null
-      playerCombat.swing=null;playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0;playerCombat.dodgeUntil=0;playerCombat.dodgeInvulnUntil=0;playerCombat.counterUntil=0;playerCombat.counterReadyUntil=0
+      playerCombat.swing=null;playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0;playerCombat.dodgeUntil=0;playerCombat.dodgeInvulnUntil=0;playerCombat.counterUntil=0;playerCombat.counterReadyUntil=0;playerCombat.drinkStartAt=0;playerCombat.drinkUntil=0;playerCombat.drinkHealAt=0;playerCombat.drinkHealed=false;flaskProp.visible=false
       camera.position.set(0,roomBoss?10.5:8.2,spawnZ+roomRadius*.95)
     }
     makeExitPlate()
@@ -478,9 +485,9 @@ if (canvas) {
     })
   })
   let guardKeyHeld=false, guardTapUntil=0
-  const combatState={health:100,stamina:100}
-  const playerCombat={swing:null,comboStep:0,comboResetAt:0,guardActive:false,guardStartAt:0,dodgeDir:new THREE.Vector3(0,0,1),dodgeUntil:0,dodgeInvulnUntil:0,nextDodgeAt:0,nextAttackAt:0,counterUntil:0,counterReadyUntil:0}
-  document.addEventListener('sol-world-combat-state',event=>{if(event.detail){combatState.health=Number(event.detail.health??combatState.health);combatState.stamina=Number(event.detail.stamina??combatState.stamina)}})
+  const combatState={health:100,stamina:100,flaskCharges:3,flaskMax:3}
+  const playerCombat={swing:null,comboStep:0,comboResetAt:0,guardActive:false,guardStartAt:0,dodgeDir:new THREE.Vector3(0,0,1),dodgeUntil:0,dodgeInvulnUntil:0,nextDodgeAt:0,nextAttackAt:0,counterUntil:0,counterReadyUntil:0,drinkStartAt:0,drinkUntil:0,drinkHealAt:0,drinkHealed:false}
+  document.addEventListener('sol-world-combat-state',event=>{if(event.detail){combatState.health=Number(event.detail.health??combatState.health);combatState.stamina=Number(event.detail.stamina??combatState.stamina);if(event.detail.flaskCharges!==undefined)combatState.flaskCharges=Number(event.detail.flaskCharges);if(event.detail.flaskMax!==undefined)combatState.flaskMax=Number(event.detail.flaskMax)}})
   const towerEnemies=()=>towerTargets.filter(target=>target.userData.kind==='enemy'&&!target.userData.dead)
   const nearestEnemy=(maxDistance=Infinity)=>{let best=null,bestDistance=maxDistance;for(const enemy of towerEnemies()){const distance=enemy.position.distanceTo(playerRig.position);if(distance<bestDistance){bestDistance=distance;best=enemy}}return best}
   const playerFacing=()=>new THREE.Vector3(-Math.sin(playerRig.rotation.y),0,-Math.cos(playerRig.rotation.y))
@@ -525,6 +532,7 @@ if (canvas) {
   function tryPlayerAttack(ability='Strike', force=false){
     if(activeRegion!=='tower'||document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open'))return
     const now=performance.now(),def=ATTACKS[ability]||ATTACKS.Strike
+    if(now<playerCombat.drinkUntil)return
     if(playerCombat.swing&&now<playerCombat.swing.endsAt)return
     if(!force&&now<playerCombat.nextAttackAt)return
     if(combatState.stamina<def.cost)return
@@ -538,9 +546,21 @@ if (canvas) {
     spawnSlash(def.color,def.range)
     document.dispatchEvent(new CustomEvent('sol-world-attack',{detail:{ability,combo:comboStep}}))
   }
+  function tryPlayerFlask(){
+    if(activeRegion!=='tower'||document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open'))return
+    const now=performance.now()
+    if(now<playerCombat.drinkUntil)return
+    if(playerCombat.swing||now<playerCombat.dodgeUntil){document.dispatchEvent(new CustomEvent('sol-world-flask-empty',{detail:{reason:'busy'}}));return}
+    if((combatState.flaskCharges||0)<=0){document.dispatchEvent(new CustomEvent('sol-world-flask-empty',{detail:{reason:'empty'}}));return}
+    if(combatState.health>=100){document.dispatchEvent(new CustomEvent('sol-world-flask-empty',{detail:{reason:'full'}}));return}
+    playerCombat.drinkStartAt=now;playerCombat.drinkUntil=now+700;playerCombat.drinkHealAt=now+430;playerCombat.drinkHealed=false
+    playerCombat.guardActive=false;guardKeyHeld=false;guardTapUntil=0
+    if(flaskProp){flaskProp.visible=true;flaskProp.position.set(.62,1.0,.02);flaskProp.rotation.set(0,0,-.25);flaskProp.scale.setScalar(1.35)}
+    document.dispatchEvent(new CustomEvent('sol-world-flask-start',{detail:{charges:combatState.flaskCharges}}))
+  }
   function updateGuardState(){
     const now=performance.now()
-    const active=activeRegion==='tower'&&!document.body.classList.contains('menu-open')&&!document.body.classList.contains('loot-open')&&(guardKeyHeld||now<guardTapUntil)&&combatState.health>0
+    const active=activeRegion==='tower'&&!document.body.classList.contains('menu-open')&&!document.body.classList.contains('loot-open')&&now>=playerCombat.drinkUntil&&(guardKeyHeld||now<guardTapUntil)&&combatState.health>0
     if(active&&!playerCombat.guardActive){
       if(combatState.stamina<8){guardKeyHeld=false;guardTapUntil=0;playerCombat.guardActive=false;return}
       combatState.stamina=Math.max(0,combatState.stamina-8)
@@ -550,7 +570,7 @@ if (canvas) {
   }
   function tryPlayerDodge(){
     if(activeRegion!=='tower'||document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open'))return
-    const now=performance.now();if(now<playerCombat.nextDodgeAt||playerCombat.swing)return
+    const now=performance.now();if(now<playerCombat.nextDodgeAt||playerCombat.swing||now<playerCombat.drinkUntil)return
     if(combatState.stamina<22)return
     combatState.stamina=Math.max(0,combatState.stamina-22)
     let dx=0,dz=0
@@ -634,6 +654,7 @@ if (canvas) {
   document.addEventListener('sol-world-attack-request',()=>tryPlayerAttack('Strike'))
   document.addEventListener('sol-world-guard-request',()=>{guardTapUntil=performance.now()+850})
   document.addEventListener('sol-world-dodge-request',()=>tryPlayerDodge())
+  document.addEventListener('sol-world-flask-request',()=>tryPlayerFlask())
 
   let previousFrame = performance.now()
   let elapsed = 0
@@ -646,16 +667,34 @@ if (canvas) {
     if(avatarWeaponRig?.userData.swingUntil){const left=Math.max(0,avatarWeaponRig.userData.swingUntil-now);avatarWeaponRig.rotation.z=-.16-Math.sin((1-left/310)*Math.PI)*.95;if(!left)avatarWeaponRig.userData.swingUntil=0}
     if(avatarShieldRig)avatarShieldRig.rotation.y=THREE.MathUtils.damp(avatarShieldRig.rotation.y,playerCombat.guardActive?-.42:0,14,delta)
     const dodgeLeft=Math.max(0,(playerRig.userData.dodgeUntil||0)-now);playerRig.rotation.z=dodgeLeft?Math.sin((1-dodgeLeft/680)*Math.PI)*.22:THREE.MathUtils.damp(playerRig.rotation.z,0,10,delta)
+    const drinkProgress=playerCombat.drinkUntil>now?Math.min(1,Math.max(0,(now-playerCombat.drinkStartAt)/Math.max(1,playerCombat.drinkUntil-playerCombat.drinkStartAt))):-1
+    if(flaskProp){
+      if(drinkProgress>=0){
+        const lift=Math.min(1,drinkProgress/.55),tilt=drinkProgress<.55?Math.sin((drinkProgress/.55)*Math.PI/2)*-1.02:-1.02+Math.max(0,(drinkProgress-.8)/.2)*.85
+        flaskProp.visible=true
+        flaskProp.position.set(.62-.2*lift,1.0+.8*lift,.02-.04*lift)
+        flaskProp.rotation.set(tilt,0,-.25+.2*lift)
+        flaskProp.scale.setScalar(1.35+Math.sin(drinkProgress*Math.PI)*.1)
+        const flaskCore=flaskProp.getObjectByName('glow');if(flaskCore)flaskCore.scale.setScalar(.85+Math.sin(now*.022)*.22)
+      } else flaskProp.visible=false
+    }
+    if(playerCombat.drinkUntil&&!playerCombat.drinkHealed&&now>=playerCombat.drinkHealAt){
+      playerCombat.drinkHealed=true
+      combatState.health=Math.min(100,combatState.health+45)
+      spawnHitSpark(playerRig.position,'#b6e37f')
+      document.dispatchEvent(new CustomEvent('sol-world-flask-heal'))
+    }
+    if(playerCombat.drinkUntil&&now>=playerCombat.drinkUntil){playerCombat.drinkUntil=0;if(flaskProp)flaskProp.visible=false}
     elapsed += delta
     const time = elapsed
     flame.scale.set(0.9 + Math.sin(time * 5) * 0.12, 1 + Math.sin(time * 7) * 0.2, 0.9 + Math.cos(time * 4) * 0.12)
     fireLight.intensity = 19 + Math.sin(time * 8) * 2
     if(plateReady&&greenPlate){greenPlate.rotation.y+=delta*.35;greenPlate.userData.glow.intensity=4+Math.sin(time*3)*2;if(playerRig.position.distanceTo(greenPlate.position)<2.1&&!advanceSent){advanceSent=true;document.dispatchEvent(new CustomEvent('sol-world-floor-advance',{detail:{floor:towerState.floor}}))}}
     const paused=document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open')
-    if(activeRegion==='tower'&&!paused){updateGuardState();updatePlayerSwing(now);updateEnemies(now,delta,time)} else if(activeRegion!=='tower'){playerCombat.guardActive=false;playerCombat.swing=null;targetRing.visible=false}
+    if(activeRegion==='tower'&&!paused){updateGuardState();updatePlayerSwing(now);updateEnemies(now,delta,time)} else if(activeRegion!=='tower'){playerCombat.guardActive=false;playerCombat.swing=null;targetRing.visible=false;playerCombat.drinkUntil=0;if(flaskProp)flaskProp.visible=false}
     combatEffects.forEach((effect,index)=>{effect.age+=delta;const progress=Math.min(1,effect.age/effect.life);effect.mesh.scale.setScalar(1+progress*.55);effect.mesh.material.opacity=1-progress;if(progress>=1){effect.mesh.parent?.remove(effect.mesh);effect.mesh.geometry.dispose();effect.mesh.material.dispose();combatEffects.splice(index,1)}})
     world.rotation.y = localStorage.getItem('sol-invictus-reduced-motion') === 'true' ? 0 : Math.sin(time * 0.09) * 0.01
-    let dodgingNow=false,swingingNow=false,movingNow=false,runningNow=false
+    let dodgingNow=false,swingingNow=false,movingNow=false,runningNow=false,drinkingNow=false
     if (!paused && !isInputFocused() && ['citadel','forest','tower'].includes(activeRegion)) {
       let dx = 0, dz = 0
       if (directions.has('KeyW') || directions.has('ArrowUp')) dz -= 1
@@ -664,6 +703,7 @@ if (canvas) {
       if (directions.has('KeyD') || directions.has('ArrowRight')) dx += 1
       dodgingNow=activeRegion==='tower'&&now<playerCombat.dodgeUntil
       swingingNow=activeRegion==='tower'&&playerCombat.swing&&now<playerCombat.swing.endsAt
+      drinkingNow=activeRegion==='tower'&&now<playerCombat.drinkUntil
       if(dodgingNow){
         const speed=10.4*delta,bx=activeRegion==='tower'?9:8.2
         playerRig.position.x+=playerCombat.dodgeDir.x*speed
@@ -681,11 +721,11 @@ if (canvas) {
           else {dx=(moveTarget.x-playerRig.position.x)/distance;dz=(moveTarget.z-playerRig.position.z)/distance}
         } else if(dx||dz)moveTarget=null
         movingNow=Boolean(dx||dz)
-        runningNow=movingNow&&(directions.has('ShiftLeft')||directions.has('ShiftRight'))
+        runningNow=movingNow&&!drinkingNow&&(directions.has('ShiftLeft')||directions.has('ShiftRight'))
         if(movingNow){
           const length=Math.hypot(dx,dz)
           let speed=(activeRegion==='tower'?4.5:3.3)*(runningNow?1.55:1)
-          if(activeRegion==='tower'){if(playerCombat.guardActive)speed*=.56;if(swingingNow)speed*=.45}
+          if(activeRegion==='tower'){if(playerCombat.guardActive)speed*=.56;if(swingingNow)speed*=.45;if(drinkingNow)speed*=.45}
           const nx=playerRig.position.x+dx/length*speed*delta,nz=playerRig.position.z+dz/length*speed*delta
           if(activeRegion==='tower'){playerRig.position.x=nx;playerRig.position.z=nz;clampTowerPosition(1.15)}
           else{const bound=activeRegion==='forest'?24:8.2;playerRig.position.x=THREE.MathUtils.clamp(nx,-bound,bound);playerRig.position.z=THREE.MathUtils.clamp(nz,-4.2,activeRegion==='forest'?24:4.7)}
@@ -699,6 +739,7 @@ if (canvas) {
       }
       if(dodgingNow)playPlayerAnimation('Roll')
       else if(swingingNow&&activeRegion==='tower'&&playerAnimator.actions.has('attack'))playPlayerAnimation('Attack')
+      else if(drinkingNow)playPlayerAnimation(movingNow?'Walk':'Idle')
       else playPlayerAnimation(movingNow?(runningNow?'Run':'Walk'):'Idle')
     }
     const follow=1-Math.exp(-delta*5.2)

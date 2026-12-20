@@ -193,6 +193,7 @@
     }
     record.playerHp = Math.max(0, Math.min(100, Math.floor(Number(record.playerHp ?? 100))))
     record.stamina = Math.max(0, Math.min(100, Number(record.stamina ?? 100)))
+    record.flaskCharges = Math.max(0, Math.min(FLASK_MAX, Math.floor(Number(record.flaskCharges ?? FLASK_MAX))))
     record.abilityCooldowns ||= {}
     if (window.solInvictus?.state?.done?.includes(floor)) {
       record.clear = true
@@ -207,6 +208,8 @@
     }
     return record
   }
+  const FLASK_MAX = 3, FLASK_HEAL = 45
+  const refillFlask = floor => { const record = data.encounters[floor]; if (record) { record.flaskCharges = FLASK_MAX; return true } return false }
   const publishWorldFloor = floor => {
     const current=monsters[floor], record=data.encounters[floor]
     if(!current||!record)return
@@ -217,14 +220,14 @@
     const alive=current.foes.map((name,index)=>({name,index,hp:record.hps?.[index]??0})).filter(foe=>!record.defeated?.[foe.index]&&foe.hp>0)
     const enemy=record.clear||!alive.length?'':alive[0].name
     const maximum=alive.length?enemyHp(alive[0].name,floor):0
-    document.dispatchEvent(new CustomEvent('sol-world-combat-state',{detail:{floor,health:record.playerHp??100,stamina:Math.floor(record.stamina??100),enemy,enemyHealth:alive.length?alive[0].hp:0,enemyMax:maximum,cleared:record.clear,foes:alive.length}}))
+    document.dispatchEvent(new CustomEvent('sol-world-combat-state',{detail:{floor,health:record.playerHp??100,stamina:Math.floor(record.stamina??100),flaskCharges:record.flaskCharges??FLASK_MAX,flaskMax:FLASK_MAX,enemy,enemyHealth:alive.length?alive[0].hp:0,enemyMax:maximum,cleared:record.clear,foes:alive.length}}))
   }
   const renderEncounter = (floor, options = {}) => {
     const state = window.solInvictus?.state
     if (!state || !Number.isFinite(floor)) return
     const current = monsters[floor]
     if (!current) return
-    const record = data.encounters[floor] || { hps: current.foes.map(name => enemyHp(name, floor)), defeated: current.foes.map(() => false), playerHp: 100, stamina: 100, clear: false, abilityCooldowns: {} }
+    const record = data.encounters[floor] || { hps: current.foes.map(name => enemyHp(name, floor)), defeated: current.foes.map(() => false), playerHp: 100, stamina: 100, flaskCharges: FLASK_MAX, clear: false, abilityCooldowns: {} }
     data.encounters[floor] = record
     syncEncounterShape(floor, record)
     const title = encounter.querySelector('.si-encounter-title'), kicker=encounter.querySelector('.si-encounter-kicker'), copy=encounter.querySelector('.si-encounter-copy'), mobs=encounter.querySelector('.si-mobs'), controls=encounter.querySelector('.si-combat-controls'), status=encounter.querySelector('.si-encounter-status')
@@ -241,14 +244,14 @@
     }
     const alive = current.foes.map((name,index)=>({name,index})).filter(foe=>!record.defeated[foe.index])
     title.textContent=elite ? current.foes[0] : (alive.length===1 ? 'Guardian · '+alive[0].name : 'Floor '+floor+' · '+alive.length+' guardians remain')
-    copy.textContent='Real-time combat: move with WASD, strike with F or left click, hold G or right-click to guard, tap G or right-click to parry, dodge with Space, and use Q for abilities.'
+    copy.textContent='Real-time combat: move with WASD, strike with F or left click, hold G or right-click to guard, tap G or right-click to parry, dodge with Space, use Q for abilities, and press R to drink the Ember Flask for 45 vitality.'
     mobs.replaceChildren()
     alive.forEach(foe => {
       const max=enemyHp(foe.name,floor), hp=Math.max(0,record.hps[foe.index]??0)
       const mob=document.createElement('div');mob.className='si-mob';mob.innerHTML='<b>'+foe.name+'</b><small>'+(elite||'Tower creature')+'</small><div class="si-bars"><i style="width:'+Math.max(0,hp/max*100)+'%"></i></div><small>'+hp+' / '+max+' vitality</small>';mobs.append(mob)
     })
-    controls.innerHTML='<span class="tag">F / LMB · STRIKE COMBO · G / RMB · GUARD · TAP TO PARRY · SPACE · DODGE · Q · ABILITY</span>'
-    status.textContent='Vitality '+record.playerHp+' / 100 · stamina '+Math.floor(record.stamina) + ' / 100 · attack '+getStats().attack+'.'
+    controls.innerHTML='<span class="tag">F / LMB · STRIKE COMBO · G / RMB · GUARD · TAP TO PARRY · SPACE · DODGE · Q · ABILITY · R · FLASK</span>'
+    status.textContent='Vitality '+record.playerHp+' / 100 · stamina '+Math.floor(record.stamina) + ' / 100 · flask '+record.flaskCharges+' / '+FLASK_MAX+' · attack '+getStats().attack+'.'
     saveEncounterState()
     if (options.rebuildWorld !== false) publishWorldFloor(floor)
     publishCombatState(record,current,floor)
@@ -334,6 +337,19 @@
     saveEncounterState();publishCombatState(record,current,floor)
   })
   document.addEventListener('sol-world-ability',()=>{const encounter=currentEncounter();if(!encounter)return;const ability=data.abilities[Math.max(0,(data.abilityIndex||0)%data.abilities.length)]||'Sunstep';data.abilityIndex=(data.abilityIndex||0)+1;const label=document.querySelector('[data-combat=ability] span');if(label)label.textContent=ability;useAbility(ability,encounter.record,encounter.current,encounter.floor)})
+  document.addEventListener('sol-world-flask-heal',()=>{
+    const floor=window.solInvictus?.state.floor||1,current=monsters[floor],record=data.encounters[floor]
+    if(!current||!record)return
+    if((record.flaskCharges??0)<=0||record.playerHp>=100){publishCombatState(record,current,floor);return}
+    record.flaskCharges=Math.max(0,(record.flaskCharges??FLASK_MAX)-1)
+    record.playerHp=Math.min(100,(record.playerHp??100)+FLASK_HEAL)
+    document.dispatchEvent(new CustomEvent('sol-world-flask-used',{detail:{floor,charges:record.flaskCharges,health:record.playerHp}}))
+    saveEncounterState();renderEncounter(floor,{rebuildWorld:false});statusMessage('Drank from the Ember Flask. Vitality '+record.playerHp+'/100. '+record.flaskCharges+' charges left.')
+  })
+  document.addEventListener('sol-world-flask-empty',event=>{
+    const reason=event.detail?.reason
+    statusMessage(reason==='full'?'Vitality is already full.':reason==='empty'?'The Ember Flask is empty. Rest or climb a new floor to refill it.':reason==='busy'?'Finish your current action before drinking.':'The Ember Flask is not ready.')
+  })
   document.addEventListener('sol-world-player-hit', event => {
     const active=currentEncounter(); if(!active)return
     const {floor,current,record}=active
@@ -369,8 +385,8 @@
     }
     if(record.playerHp<=0){
       const maxHps=current.foes.map(name=>enemyHp(name,floor))
-      record.playerHp=100;record.stamina=100;record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
-      saveEncounterState();renderEncounter(floor,{rebuildWorld:true});statusMessage('You fell. The floor checkpoint restores you; this encounter restarts.');return
+      record.playerHp=100;record.stamina=100;record.flaskCharges=FLASK_MAX;record.lastStaminaAt=Date.now();record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
+      saveEncounterState();renderEncounter(floor,{rebuildWorld:true});statusMessage('You fell. The floor checkpoint restores you, refills your Ember Flask, and restarts this encounter.');return
     }
     saveEncounterState();renderEncounter(floor,{rebuildWorld:false})
     statusMessage(outcome+'Vitality '+record.playerHp+'/100.')
@@ -382,9 +398,9 @@
   })
   document.addEventListener('sol-world-enemy-miss', () => {})
   document.addEventListener('sol-world-chest-interact',()=>{const floor=window.solInvictus?.state.floor||1,record=data.encounters[floor];if(floor%10!==0||!record?.clear){statusMessage('The boss has not fallen yet.');return}if(!data.openedChests.includes(floor))openChest(floor)})
-  document.addEventListener('sol-world-floor-advance',event=>{const floor=Number(event.detail?.floor),game=window.solInvictus,record=data.encounters[floor];if(!game||floor!==game.state.floor||!record?.clear)return;if(floor%10===0&&!data.openedChests.includes(floor)){statusMessage('Open the boss chest before stepping through.');return}const tower=game.state;if(!tower.done.includes(floor)){tower.done.push(floor);tower.seals++;tower.shards+=12;tower.log.unshift('Floor '+floor+' cleared. +1 sun seal, +12 sun shards.');tower.log=tower.log.slice(0,30)}if(floor>=20){game.save();document.dispatchEvent(new CustomEvent('sol-world-chapter-complete'));document.dispatchEvent(new CustomEvent('sol-travel-region',{detail:'citadel'}));return}tower.floor=floor+1;tower.studied=0;game.save();renderEncounter(tower.floor);document.dispatchEvent(new CustomEvent('sol-world-floor-advance-complete',{detail:{floor:tower.floor}}))})
+  document.addEventListener('sol-world-floor-advance',event=>{const floor=Number(event.detail?.floor),game=window.solInvictus,record=data.encounters[floor];if(!game||floor!==game.state.floor||!record?.clear)return;if(floor%10===0&&!data.openedChests.includes(floor)){statusMessage('Open the boss chest before stepping through.');return}const tower=game.state;if(!tower.done.includes(floor)){tower.done.push(floor);tower.seals++;tower.shards+=12;tower.log.unshift('Floor '+floor+' cleared. +1 sun seal, +12 sun shards.');tower.log=tower.log.slice(0,30)}if(floor>=20){game.save();document.dispatchEvent(new CustomEvent('sol-world-chapter-complete'));document.dispatchEvent(new CustomEvent('sol-travel-region',{detail:'citadel'}));return}tower.floor=floor+1;tower.studied=0;game.save();refillFlask(tower.floor);renderEncounter(tower.floor);document.dispatchEvent(new CustomEvent('sol-world-floor-advance-complete',{detail:{floor:tower.floor}}))})
   document.addEventListener('sol-world-scene-ready',()=>setTimeout(()=>renderEncounter(window.solInvictus?.state.floor||1),0))
-  document.addEventListener('sol-tower-enter',()=>setTimeout(()=>renderEncounter(window.solInvictus?.state.floor||1),0))
+  document.addEventListener('sol-tower-enter',()=>{const floor=window.solInvictus?.state.floor||1;refillFlask(floor);setTimeout(()=>renderEncounter(floor),0)})
   document.addEventListener('sol-world-chest-interact',()=>statusMessage('Opening the boss cache…'))
   document.addEventListener('sol-daily-reward-request',()=>{const today=new Date().toISOString().slice(0,10);if(data.lastDailyReward===today){document.dispatchEvent(new CustomEvent('sol-daily-reward-result',{detail:{title:'Daily provision',message:'Already claimed today. Come back whenever you like; there is no streak to lose.'}}));return}data.lastDailyReward=today;data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+20;data.towerXp=(data.towerXp||0)+25;data.level=Math.max(data.level||1,1+Math.floor(data.towerXp/120));save();document.dispatchEvent(new CustomEvent('sol-daily-reward-result',{detail:{title:'Daily provision · claimed',message:'+20 sun shards · +25 tower experience. Missed days never remove rewards.'}}))})
   document.addEventListener('sol-cat-found',()=>{if(!data.catQuestStarted||data.catQuestClaimed){document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip the cat',message:'Speak with Mara, the Cat Keeper, to start her search.'}}));return}data.catQuestClaimed=true;data.quests.push('Pip’s Lost Bell');data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+45;data.towerXp=(data.towerXp||0)+30;save();document.dispatchEvent(new CustomEvent('sol-cat-returned'));document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip is home',message:'Mara gives you 45 sun shards and 30 tower experience.'}}))})

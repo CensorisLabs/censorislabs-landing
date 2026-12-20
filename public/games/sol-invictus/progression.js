@@ -257,14 +257,15 @@
     publishCombatState(record,current,floor)
   }
   const saveEncounterState=()=>{const latest=read();for (const key of ['encounters','armory','equipped','abilities','openedChests','chests','towerXp','items']) if (data[key] !== undefined) latest[key]=data[key];localStorage.setItem(profileKey,JSON.stringify(latest));document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:latest}))}
-  const regenerateStamina=record=>{const now=Date.now(),then=record.lastStaminaAt||now;record.stamina=Math.min(100,(record.stamina??100)+(now-then)*.018);record.lastStaminaAt=now}
+  const regenerateStamina=record=>{const now=Date.now(),then=record.lastStaminaAt||now,pause=record.staminaPauseUntil||0;if(now>pause){const from=Math.max(then,pause);record.stamina=Math.min(100,(record.stamina??100)+Math.max(0,now-from)*.028)}record.lastStaminaAt=now}
   const useAbility=(ability,record,current,floor)=>{
     const now=Date.now();record.abilityCooldowns||={};regenerateStamina(record)
     const cooldown=record.abilityCooldowns[ability]||0
     if(cooldown>now){statusMessage(ability+' is recovering.');return}
+    if(ability==='Iron Resolve'&&(record.playerHp??100)>=100){statusMessage('Vitality is already full.');return}
     const cost=ability==='Sunstep'?18:ability==='Guard Counter'?22:ability==='Iron Resolve'?28:34
     if(record.stamina<cost){statusMessage('Catch your breath. Stamina is regenerating.');return}
-    record.stamina-=cost;record.lastStaminaAt=now;record.abilityCooldowns[ability]=now+(ability==='Sunstep'?4200:ability==='Guard Counter'?6500:ability==='Iron Resolve'?12000:9000)
+    record.stamina-=cost;record.lastStaminaAt=now;record.staminaPauseUntil=now+550;record.abilityCooldowns[ability]=now+(ability==='Sunstep'?4200:ability==='Guard Counter'?6500:ability==='Iron Resolve'?12000:9000)
     if(ability==='Iron Resolve'){record.playerHp=Math.min(100,(record.playerHp??100)+30);saveEncounterState();renderEncounter(floor,{rebuildWorld:false});statusMessage('Iron Resolve restores 30 vitality. Vitality '+record.playerHp+'/100.');return}
     document.dispatchEvent(new CustomEvent('sol-world-ability-cast',{detail:{ability,floor}}))
     if(ability==='Sunstep')statusMessage('Sunstep: dash clear of danger.')
@@ -317,7 +318,7 @@
     const cost=ability==='Strike'?10:ability==='Dawn Cleave'?30:ability==='Spear Dance'?28:10
     regenerateStamina(record)
     if(record.stamina<cost){statusMessage('Catch your breath. Stamina is regenerating.');publishCombatState(record,current,floor);return}
-    record.stamina-=cost;record.lastStaminaAt=Date.now()
+    record.stamina-=cost;record.lastStaminaAt=Date.now();record.staminaPauseUntil=Date.now()+550
     saveEncounterState();publishCombatState(record,current,floor)
   })
   document.addEventListener('sol-world-guard',()=>{
@@ -325,7 +326,7 @@
     const {floor,current,record}=active
     regenerateStamina(record)
     if(record.stamina<8){statusMessage('Not enough stamina to guard.');return}
-    record.stamina-=8;record.lastStaminaAt=Date.now();record.guardUntil=Date.now()+400
+    record.stamina-=8;record.lastStaminaAt=Date.now();record.staminaPauseUntil=Date.now()+550;record.guardUntil=Date.now()+400
     saveEncounterState();publishCombatState(record,current,floor)
   })
   document.addEventListener('sol-world-dodge',()=>{
@@ -333,7 +334,7 @@
     const {floor,current,record}=active
     regenerateStamina(record)
     if(record.stamina<22){statusMessage('Not enough stamina to dodge.');return}
-    record.stamina-=22;record.lastStaminaAt=Date.now();record.dodgeUntil=Date.now()+350
+    record.stamina-=22;record.lastStaminaAt=Date.now();record.staminaPauseUntil=Date.now()+550;record.dodgeUntil=Date.now()+350
     saveEncounterState();publishCombatState(record,current,floor)
   })
   document.addEventListener('sol-world-ability',()=>{const encounter=currentEncounter();if(!encounter)return;const ability=data.abilities[Math.max(0,(data.abilityIndex||0)%data.abilities.length)]||'Sunstep';data.abilityIndex=(data.abilityIndex||0)+1;const label=document.querySelector('[data-combat=ability] span');if(label)label.textContent=ability;useAbility(ability,encounter.record,encounter.current,encounter.floor)})
@@ -385,7 +386,7 @@
     }
     if(record.playerHp<=0){
       const maxHps=current.foes.map(name=>enemyHp(name,floor))
-      record.playerHp=100;record.stamina=100;record.flaskCharges=FLASK_MAX;record.lastStaminaAt=Date.now();record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
+      record.playerHp=100;record.stamina=100;record.flaskCharges=FLASK_MAX;record.lastStaminaAt=Date.now();record.staminaPauseUntil=0;record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
       saveEncounterState();renderEncounter(floor,{rebuildWorld:true});statusMessage('You fell. The floor checkpoint restores you, refills your Ember Flask, and restarts this encounter.');return
     }
     saveEncounterState();renderEncounter(floor,{rebuildWorld:false})
@@ -406,7 +407,7 @@
   document.addEventListener('sol-cat-found',()=>{if(!data.catQuestStarted||data.catQuestClaimed){document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip the cat',message:'Speak with Mara, the Cat Keeper, to start her search.'}}));return}data.catQuestClaimed=true;data.quests.push('Pip’s Lost Bell');data.items||={};data.items['Sun shard']=(data.items['Sun shard']||0)+45;data.towerXp=(data.towerXp||0)+30;save();document.dispatchEvent(new CustomEvent('sol-cat-returned'));document.dispatchEvent(new CustomEvent('sol-cat-found-result',{detail:{title:'Pip is home',message:'Mara gives you 45 sun shards and 30 tower experience.'}}))})
   document.addEventListener('sol-cat-quest-started',()=>{if(!data.catQuestClaimed)data.catQuestStarted=true;save()})
   let lastCombatTick=Date.now()
-  setInterval(()=>{const now=Date.now(),dt=Math.min(.5,(now-lastCombatTick)/1000);lastCombatTick=now;const active=currentEncounter();if(!active||localStorage.getItem('sol-invictus-region')!=='tower')return;const {floor,current,record}=active;record.stamina=Math.min(100,(record.stamina??100)+dt*18);publishCombatState(record,current,floor)},250)
+  setInterval(()=>{const now=Date.now();lastCombatTick=now;const active=currentEncounter();if(!active||localStorage.getItem('sol-invictus-region')!=='tower')return;const {floor,current,record}=active;regenerateStamina(record);publishCombatState(record,current,floor)},250)
   const statusMessage=text=>{encounter.querySelector('.si-encounter-status').textContent=text}
   document.addEventListener('sol-tower-wave-cleared',event=>{const floor=Number(event.detail?.floor);const ability=floor===5?'Guard Counter':floor===15?'Dawn Cleave':'';if(ability&&!data.abilities.includes(ability)){data.abilities.push(ability);save();renderArmory()}})
   document.addEventListener('sol-expedition-cleared',event=>{

@@ -580,6 +580,7 @@ if (canvas) {
   let guardKeyHeld=false, guardTapUntil=0, playerHurtUntil=0
   const combatState={health:100,stamina:100,flaskCharges:3,flaskMax:3}
   const playerCombat={swing:null,comboStep:0,comboResetAt:0,guardActive:false,guardStartAt:0,dodgeDir:new THREE.Vector3(0,0,1),dodgeUntil:0,dodgeInvulnUntil:0,nextDodgeAt:0,nextAttackAt:0,counterUntil:0,counterReadyUntil:0,drinkStartAt:0,drinkUntil:0,drinkHealAt:0,drinkHealed:false,queuedAttackUntil:0}
+  const clearRollVisual=()=>{playerRig.userData.dodgeUntil=0;playerVisual.rotation.x=0;playerVisual.position.y=0;playerVisual.position.z=0}
   document.addEventListener('sol-world-combat-state',event=>{if(event.detail){combatState.health=Number(event.detail.health??combatState.health);combatState.stamina=Number(event.detail.stamina??combatState.stamina);if(event.detail.flaskCharges!==undefined)combatState.flaskCharges=Number(event.detail.flaskCharges);if(event.detail.flaskMax!==undefined)combatState.flaskMax=Number(event.detail.flaskMax)}})
   const towerEnemies=()=>towerTargets.filter(target=>target.userData.kind==='enemy'&&!target.userData.dead)
   const nearestEnemy=(maxDistance=Infinity)=>{let best=null,bestDistance=maxDistance;for(const enemy of towerEnemies()){const distance=enemy.position.distanceTo(playerRig.position);if(distance<bestDistance){bestDistance=distance;best=enemy}}return best}
@@ -594,8 +595,8 @@ if (canvas) {
     slash.rotation.set(Math.PI/2,0,-playerRig.rotation.y)
     addCombatEffect(slash,.28)
   }
-  const spawnHitSpark=(position,color='#ffd889')=>{
-    const spark=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,4,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}))
+  const spawnHitSpark=(position,color='#ffd889',scale=1)=>{
+    const spark=new THREE.Mesh(new THREE.TorusGeometry(.34*scale,.035*scale,4,14),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false}))
     spark.position.copy(position);spark.position.y=1.15;spark.rotation.x=Math.PI/2;addCombatEffect(spark,.24)
   }
   const ATTACKS={
@@ -613,7 +614,12 @@ if (canvas) {
       document.dispatchEvent(new CustomEvent('sol-world-player-hit',{detail:{index:target.userData.foeIndex,ability:swing.ability,combo:swing.comboStep,counter}}))
       if(counter)playerCombat.counterReadyUntil=0
       target.userData.hitUntil=now+180
-      spawnHitSpark(target.position,def.color)
+      const finisher=swing.ability==='Strike'&&swing.comboStep===3
+      if(finisher&&!target.userData.boss&&!target.userData.elite&&target.userData.state==='windup'){
+        target.userData.state='stagger';target.userData.staggerUntil=Math.max(target.userData.staggerUntil||0,now+260);clearEnemyWarning(target)
+        document.dispatchEvent(new CustomEvent('sol-world-enemy-interrupted',{detail:{index:target.userData.foeIndex,enemy:target.userData.name}}))
+      }
+      spawnHitSpark(target.position,finisher?'#ffe3a6':def.color,finisher?1.45:1)
     }
   }
   function updatePlayerSwing(now){
@@ -625,14 +631,15 @@ if (canvas) {
   function tryPlayerAttack(ability='Strike', force=false){
     if(activeRegion!=='tower'||document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open'))return
     const now=performance.now(),def=ATTACKS[ability]||ATTACKS.Strike
-    if(now<playerCombat.drinkUntil||combatState.health<=0)return
-    if(playerCombat.swing&&now<playerCombat.swing.endsAt){if(ability==='Strike'&&!force)playerCombat.queuedAttackUntil=now+420;return}
+    if(now<playerCombat.drinkUntil||now<playerCombat.dodgeUntil||combatState.health<=0)return
+    if(playerCombat.swing&&now<playerCombat.swing.endsAt){if(ability==='Strike'&&!force)playerCombat.queuedAttackUntil=now+420;if(!force)return}
     if(!force&&now<playerCombat.nextAttackAt)return
     if(combatState.stamina<def.cost)return
     combatState.stamina=Math.max(0,combatState.stamina-def.cost)
     let comboStep=1
     if(ability==='Strike'){comboStep=now<playerCombat.comboResetAt&&playerCombat.comboStep<3?playerCombat.comboStep+1:1;playerCombat.comboStep=comboStep;playerCombat.comboResetAt=now+1100}
     const target=nearestEnemy(def.range+2.8);if(target)faceEnemy(target)
+    playerCombat.guardActive=false;clearRollVisual()
     playerCombat.swing={ability,comboStep,startAt:now,endsAt:now+def.total,strikes:def.strikes.map(at=>({at,done:false}))}
     playerCombat.nextAttackAt=now+def.cooldown;playerCombat.queuedAttackUntil=0
     if(avatarWeaponRig){avatarWeaponRig.userData.swingStart=now;avatarWeaponRig.userData.swingDuration=ability==='Strike'?310:500}
@@ -653,9 +660,10 @@ if (canvas) {
   }
   function updateGuardState(){
     const now=performance.now()
-    const active=activeRegion==='tower'&&!document.body.classList.contains('menu-open')&&!document.body.classList.contains('loot-open')&&now>=playerCombat.drinkUntil&&(guardKeyHeld||now<guardTapUntil)&&combatState.health>0
+    const active=activeRegion==='tower'&&!document.body.classList.contains('menu-open')&&!document.body.classList.contains('loot-open')&&now>=playerCombat.drinkUntil&&now>=playerCombat.dodgeUntil&&!playerCombat.swing&&(guardKeyHeld||now<guardTapUntil)&&combatState.health>0
     if(active&&!playerCombat.guardActive){
       if(combatState.stamina<8){guardKeyHeld=false;guardTapUntil=0;playerCombat.guardActive=false;return}
+      clearRollVisual()
       combatState.stamina=Math.max(0,combatState.stamina-8)
       playerCombat.guardActive=true;playerCombat.guardStartAt=now
       document.dispatchEvent(new CustomEvent('sol-world-guard'))
@@ -674,7 +682,8 @@ if (canvas) {
     if(directions.has('KeyD')||directions.has('ArrowRight'))dx+=1
     if(!dx&&!dz){const target=nearestEnemy(7);if(target){const away=target.position.clone().sub(playerRig.position);away.y=0;if(away.length()>0.01)away.normalize();dx=-away.x;dz=-away.z}else dz=1}
     const length=Math.max(.001,Math.hypot(dx,dz));playerCombat.dodgeDir.set(dx/length,0,dz/length)
-    playerCombat.dodgeUntil=now+370;playerCombat.dodgeInvulnUntil=now+340;playerCombat.nextDodgeAt=now+560
+    playerCombat.guardActive=false
+    playerCombat.dodgeUntil=now+370;playerCombat.dodgeInvulnUntil=now+375;playerCombat.nextDodgeAt=now+560
     playerRig.userData.dodgeUntil=now+560;playerRig.userData.turnTarget=Math.atan2(playerCombat.dodgeDir.x,playerCombat.dodgeDir.z)+Math.PI
     document.dispatchEvent(new CustomEvent('sol-world-dodge'))
   }
@@ -717,9 +726,13 @@ if (canvas) {
       const bob=ud.baseKind==='wisp'?.17:ud.baseKind==='hound'?.025:.07
       target.position.y=Math.sin(time*(ud.baseKind==='wisp'?2.8:1.7)+phase)*bob
       if(ud.state==='chase'&&now>=ud.nextAttackAt&&distance<=ud.reach+.65&&combatState.health>0){
-        ud.state='windup';ud.windup=ud.windupBase;ud.strikeAt=now+ud.windup;ud.nextAttackAt=now+ud.windup+ud.recover+ud.cooldownBase
-        attachEnemyWarning(target,ud.windup)
-        document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor:towerState.floor,name:ud.name,index:ud.foeIndex}}))
+        if(towerEnemies().some(other=>other!==target&&other.userData.state==='windup')){
+          ud.nextAttackAt=now+220
+        } else {
+          ud.state='windup';ud.windup=ud.windupBase;ud.strikeAt=now+ud.windup;ud.nextAttackAt=now+ud.windup+ud.recover+ud.cooldownBase
+          attachEnemyWarning(target,ud.windup)
+          document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor:towerState.floor,name:ud.name,index:ud.foeIndex}}))
+        }
       }
     }
     const focus=nearestEnemy()

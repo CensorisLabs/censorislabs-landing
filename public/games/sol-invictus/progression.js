@@ -258,8 +258,11 @@
   }
   const saveEncounterState=()=>{const latest=read();for (const key of ['encounters','armory','equipped','abilities','openedChests','chests','towerXp','items']) if (data[key] !== undefined) latest[key]=data[key];localStorage.setItem(profileKey,JSON.stringify(latest));document.dispatchEvent(new CustomEvent('sol-profile-dirty',{detail:latest}))}
   const regenerateStamina=record=>{const now=Date.now(),then=record.lastStaminaAt||now,pause=record.staminaPauseUntil||0;if(now>pause){const from=Math.max(then,pause);record.stamina=Math.min(100,(record.stamina??100)+Math.max(0,now-from)*.028)}record.lastStaminaAt=now}
+  let flaskDrinkingUntil=0
+  document.addEventListener('sol-world-flask-start',()=>{flaskDrinkingUntil=Date.now()+700})
   const useAbility=(ability,record,current,floor)=>{
     const now=Date.now();record.abilityCooldowns||={};regenerateStamina(record)
+    if(now<flaskDrinkingUntil){statusMessage('Finish drinking before using an ability.');return}
     const cooldown=record.abilityCooldowns[ability]||0
     if(cooldown>now){statusMessage(ability+' is recovering.');return}
     if(ability==='Iron Resolve'&&(record.playerHp??100)>=100){statusMessage('Vitality is already full.');return}
@@ -283,7 +286,8 @@
     const comboMult=ability==='Strike'?[1,1.15,1.45][Math.min(2,Math.max(0,(Number(combo)||1)-1))]:ability==='Dawn Cleave'?1.8:ability==='Spear Dance'?1.35:ability==='Guard Counter'?1.55:1
     let multiplier=comboMult
     if(counter)multiplier*=1.35
-    if(record.counterReady){multiplier*=1.5;record.counterReady=false}
+    if(record.counterReady&&now<=(record.counterUntil||0)){multiplier*=1.5;record.counterReady=false;record.counterUntil=0}
+    else if(record.counterReady&&(record.counterUntil||0)<now){record.counterReady=false;record.counterUntil=0}
     const power=Math.max(1,Math.min(60,Math.round(stats.attack*multiplier)))
     const oldHp=record.hps[index]
     record.hps[index]=Math.max(0,oldHp-power)
@@ -381,12 +385,12 @@
       document.dispatchEvent(new CustomEvent('sol-world-enemy-hit',{detail:{damage,health:record.playerHp,boss,name:enemy,index,blocked,dodged,perfect}}))
     }
     if(perfect){
-      record.counterReady=true
+      record.counterReady=true;record.counterUntil=Date.now()+2000
       document.dispatchEvent(new CustomEvent('sol-world-guard-perfect',{detail:{index,enemy}}))
     }
     if(record.playerHp<=0){
       const maxHps=current.foes.map(name=>enemyHp(name,floor))
-      record.playerHp=100;record.stamina=100;record.flaskCharges=FLASK_MAX;record.lastStaminaAt=Date.now();record.staminaPauseUntil=0;record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.abilityCooldowns={}
+      record.playerHp=100;record.stamina=100;record.flaskCharges=FLASK_MAX;record.lastStaminaAt=Date.now();record.staminaPauseUntil=0;record.hps=maxHps;record.defeated=maxHps.map(()=>false);record.index=0;record.hp=maxHps[0];record.clear=false;record.counterReady=false;record.counterUntil=0;record.abilityCooldowns={}
       saveEncounterState();renderEncounter(floor,{rebuildWorld:true});statusMessage('You fell. The floor checkpoint restores you, refills your Ember Flask, and restarts this encounter.');return
     }
     saveEncounterState();renderEncounter(floor,{rebuildWorld:false})
@@ -395,7 +399,7 @@
   document.addEventListener('sol-world-guard-perfect', event => {
     const active=currentEncounter(); if(!active)return
     const {floor,current,record}=active
-    record.counterReady=true;saveEncounterState();publishCombatState(record,current,floor)
+    record.counterReady=true;record.counterUntil=Date.now()+2000;saveEncounterState();publishCombatState(record,current,floor)
   })
   document.addEventListener('sol-world-enemy-miss', () => {})
   document.addEventListener('sol-world-chest-interact',()=>{const floor=window.solInvictus?.state.floor||1,record=data.encounters[floor];if(floor%10!==0||!record?.clear){statusMessage('The boss has not fallen yet.');return}if(!data.openedChests.includes(floor))openChest(floor)})

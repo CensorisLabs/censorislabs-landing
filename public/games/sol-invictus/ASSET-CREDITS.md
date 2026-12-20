@@ -1,0 +1,1 @@
+Sol Invictus uses the Great Helm Knight model originally credited by the Fading Ember build to ninash.dev under CC BY 4.0. The model is reused here with that attribution. Three.js is distributed under the MIT License. See https://github.com/mrdoob/three.js/blob/dev/LICENSE.

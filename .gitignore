@@ -21,6 +21,7 @@ apps/*/node_modules/
 **/private-license-key.jwk.json
 **/.env
 **/.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*

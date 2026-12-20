@@ -322,19 +322,23 @@ if (canvas) {
   for (let i=0;i<12;i++){const a=i*Math.PI/6;if(Math.sin(a)>-0.1)continue;const x=Math.cos(a)*14.4,z=Math.sin(a)*14.4;const pillar=new THREE.Mesh(new THREE.CylinderGeometry(.5,.68,7.2,6),towerStone);pillar.position.set(x,3.5,z);pillar.castShadow=true;towerPillars.add(pillar);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.82,.7,.32,6),towerGold);cap.position.set(x,7.18,z);towerPillars.add(cap);if(i%2===0){const brazier=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,1),towerFlameMat);brazier.position.set(x*.9,1.8,z*.9);towerPillars.add(brazier);const light=new THREE.PointLight('#e77c40',10,10,2);light.position.set(x*.9,2.4,z*.9);towerPillars.add(light)}}
   const towerRuntime=new THREE.Group(); towerRealm.add(towerRuntime)
   const towerTargets=[]
+  const enemyLabelLayer=document.createElement('div');enemyLabelLayer.className='enemy-labels';enemyLabelLayer.style.display='none';document.body.append(enemyLabelLayer)
+  const enemyLabelStyle=document.createElement('style')
+  enemyLabelStyle.textContent='.enemy-labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}.enemy-label{position:absolute;width:138px;display:none;flex-direction:column;align-items:stretch;gap:3px;padding:4px 7px 5px;transform:translateX(-50%);background:rgba(10,10,9,.72);border:1px solid rgba(120,104,76,.45);border-radius:2px;text-align:center;color:#f1e3c3;font:11px/1.15 Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px #000}.enemy-label b{display:block;font-weight:400;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.enemy-label i{display:block;height:6px;background:#2a211d;border:1px solid #5e5040;overflow:hidden}.enemy-label i span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8f2b23,#c95041);transition:width .16s ease}.enemy-label.boss{width:172px;border-color:rgba(201,168,106,.65)}.enemy-label.boss b{color:#f6d992;font-size:12px}.enemy-label.elite b{color:#efd7a6}@media(max-width:760px){.enemy-label{width:116px;padding:3px 5px 4px;font-size:10px}.enemy-label b{font-size:10px}.enemy-label.boss{width:146px}}'
+  document.head.append(enemyLabelStyle)
+  const enemyLabels=new Map()
   let roomRadius=15, roomBoss=false, roomElite=false
   const targetRing=new THREE.Mesh(new THREE.RingGeometry(.54,.62,28),new THREE.MeshBasicMaterial({color:'#e7c987',transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}))
   targetRing.rotation.x=-Math.PI/2;targetRing.position.y=.07;targetRing.visible=false;towerRealm.add(targetRing)
   let towerState={floor:1,foes:[],cleared:false,chestRequired:false,chestOpened:false}
   let towerChest=null,greenPlate=null,plateReady=false,advanceSent=false
   const makeEnemyLabel = (name, hp, max) => {
-    const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=84
-    const context=labelCanvas.getContext('2d');const texture=new THREE.CanvasTexture(labelCanvas)
-    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}))
-    sprite.scale.set(2.45,.8,1);sprite.position.y=2.6
-    const draw=(currentHp,maximum)=>{context.clearRect(0,0,256,84);context.fillStyle='rgba(10,10,9,.8)';context.fillRect(4,4,248,76);context.fillStyle='#f1dfb4';context.font='20px Georgia';context.textAlign='center';context.fillText(String(name).slice(0,22),128,30);context.fillStyle='#30241f';context.fillRect(18,46,220,16);context.fillStyle='#b55242';context.fillRect(18,46,220*Math.max(0,Math.min(1,currentHp/Math.max(1,maximum))),16);context.strokeStyle='#8d7b58';context.lineWidth=2;context.strokeRect(18,46,220,16);texture.needsUpdate=true}
-    draw(hp,max);sprite.userData.drawBar=draw
-    return sprite
+    const el=document.createElement('div');el.className='enemy-label'
+    const title=document.createElement('b');title.textContent=String(name).slice(0,22)
+    const track=document.createElement('i');const fill=document.createElement('span');track.append(fill);el.append(title,track)
+    const drawBar=(currentHp,maximum)=>{fill.style.width=(Math.max(0,Math.min(1,currentHp/Math.max(1,maximum)))*100).toFixed(1)+'%'}
+    drawBar(hp,max)
+    return {el,userData:{drawBar}}
   }
   const makeTowerActor=(name,index,count)=> {
     const group=new THREE.Group()
@@ -385,15 +389,17 @@ if (canvas) {
     const hitRadius=boss?1.15:warden?.68:.38
     const label=makeEnemyLabel(name,1,1)
     group.scale.setScalar(sizeScale)
-    label.scale.set(2.45/sizeScale,.8/sizeScale,1)
-    group.add(label)
+    if(boss)label.el.classList.add('boss');else if(elite)label.el.classList.add('elite')
+    enemyLabels.set(group,label);enemyLabelLayer.append(label.el)
     group.userData={name,index,phase:Math.random()*6,kind:'enemy',baseKind,boss:boss,elite:elite,sizeScale,hitRadius,home:group.position.clone(),label,hp:1,maxHp:1,state:'chase',speed,reach,range:boss?3.5:hound?2.05:warden?2.65:2.1,windupBase:boss?840:warden?680:560,recover:boss?950:warden?780:650,cooldownBase:boss?1100:warden?1400:1150,nextAttackAt:performance.now()+900+index*380,staggerUntil:0,lungeUntil:0,hitUntil:0,warningRing:null,alive:true}
     return {group,body:group}
   }
   let chestLid=null
   const combatEffects=[]
   let cameraKickUntil=0
-  const clearTowerProps=()=>{towerRuntime.clear();towerTargets.length=0;towerChest=null;chestLid=null;greenPlate=null;plateReady=false;advanceSent=false}
+  const removeEnemyLabel=target=>{const label=enemyLabels.get(target);if(label){label.el.remove();enemyLabels.delete(target)}}
+  const clearEnemyLabels=()=>{for(const label of enemyLabels.values())label.el.remove();enemyLabels.clear()}
+  const clearTowerProps=()=>{clearEnemyLabels();towerRuntime.clear();towerTargets.length=0;towerChest=null;chestLid=null;greenPlate=null;plateReady=false;advanceSent=false}
   const makeExitPlate=()=>{if(greenPlate)return;greenPlate=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.65,.2,12),new THREE.MeshStandardMaterial({color:'#1f412f',metalness:.2,roughness:.6,emissive:'#0e4928',emissiveIntensity:.35}));base.position.y=.16;greenPlate.add(base);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.08,8,32),new THREE.MeshBasicMaterial({color:'#62f29a'}));ring.rotation.x=Math.PI/2;ring.position.y=.32;greenPlate.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,3.6,8,1,true),new THREE.MeshBasicMaterial({color:'#58db8c',transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=2;greenPlate.add(beam);greenPlate.position.set(0,0,-roomRadius*.78);greenPlate.visible=false;towerRuntime.add(greenPlate);const glow=new THREE.PointLight('#43e681',0,10,2);glow.position.set(0,1,-roomRadius*.78);greenPlate.add(glow);greenPlate.userData.glow=glow}
   const makeRewardChest=()=>{if(towerChest)return;towerChest=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:'#593b24',roughness:.8,flatShading:true});const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,.72,.82),wood);box.position.y=.5;box.castShadow=true;chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.34,.24,.86),towerGold);chestLid.position.y=.98;chestLid.castShadow=true;const lock=new THREE.Mesh(new THREE.BoxGeometry(.18,.27,.07),towerGold);lock.position.set(0,.66,.46);towerChest.add(box,chestLid,lock,labelSprite('SUNBOUND CACHE'));towerChest.position.set(0,0,-roomRadius*.52);towerChest.userData={kind:'chest'};towerRuntime.add(towerChest);towerTargets.push(towerChest)}
   const clearEnemyWarning=target=>{const ring=target.userData.warningRing;if(ring){target.remove(ring);ring.geometry.dispose();ring.material.dispose();target.userData.warningRing=null}}
@@ -434,7 +440,7 @@ if (canvas) {
   document.addEventListener('sol-world-enemy-defeated',event=>{
     const index=Number(event.detail?.index)
     const target=towerTargets.find(item=>item.userData.kind==='enemy'&&item.userData.foeIndex===index)
-    if(target){clearEnemyWarning(target);towerRuntime.remove(target);const at=towerTargets.indexOf(target);if(at>=0)towerTargets.splice(at,1)}
+    if(target){removeEnemyLabel(target);clearEnemyWarning(target);towerRuntime.remove(target);const at=towerTargets.indexOf(target);if(at>=0)towerTargets.splice(at,1)}
   })
   document.addEventListener('sol-world-foe-damaged',event=>{
     const index=Number(event.detail?.index)
@@ -656,6 +662,38 @@ if (canvas) {
   document.addEventListener('sol-world-dodge-request',()=>tryPlayerDodge())
   document.addEventListener('sol-world-flask-request',()=>tryPlayerFlask())
 
+  function updateEnemyLabels(){
+    if(activeRegion!=='tower'||document.body.classList.contains('menu-open')||document.body.classList.contains('loot-open')){
+      if(enemyLabelLayer.style.display!=='none')enemyLabelLayer.style.display='none'
+      return
+    }
+    enemyLabelLayer.style.display='block'
+    const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight
+    const items=[],projected=new THREE.Vector3()
+    for(const target of towerEnemies()){
+      const label=enemyLabels.get(target);if(!label)continue
+      const ud=target.userData,anchorY=ud.boss?4.5:ud.elite?3.55:2.5
+      projected.set(target.position.x,target.position.y+anchorY,target.position.z).project(camera)
+      if(projected.z<-1||projected.z>1||Math.abs(projected.x)>1.25||Math.abs(projected.y)>1.4){label.el.style.display='none';continue}
+      const sx=(projected.x*.5+.5)*width,sy=(-projected.y*.5+.5)*height
+      const boxW=label.el.offsetWidth||(width<760?(ud.boss?146:116):(ud.boss?172:138))
+      items.push({label,sx,desiredTop:sy-42,boxW,boxH:32})
+    }
+    items.sort((a,b)=>a.desiredTop-b.desiredTop||a.sx-b.sx)
+    const placed=[]
+    for(const item of items){
+      let top=Math.max(6,item.desiredTop)
+      for(const p of placed){
+        if(Math.abs(item.sx-p.sx)<(item.boxW+p.boxW)/2+4&&top<p.top+p.boxH+4&&top+item.boxH+4>p.top)top=p.top+p.boxH+4
+      }
+      top=Math.min(height-item.boxH-6,Math.max(6,top))
+      placed.push({sx:item.sx,top,boxW:item.boxW,boxH:item.boxH})
+      item.label.el.style.display='flex'
+      item.label.el.style.left=item.sx.toFixed(1)+'px'
+      item.label.el.style.top=top.toFixed(1)+'px'
+      item.label.el.style.zIndex=String(10+placed.length)
+    }
+  }
   let previousFrame = performance.now()
   let elapsed = 0
   const animate = () => {
@@ -751,6 +789,7 @@ if (canvas) {
     const shaken=performance.now()<cameraKickUntil
     camera.lookAt(playerRig.position.x+focusBias*.6+(shaken?(Math.random()-.5)*.12:0),1.3+(shaken?(Math.random()-.5)*.1:0),playerRig.position.z-(activeRegion==='tower'?(roomBoss?3.8:2.8):2.3))
     renderer.render(scene, camera)
+    updateEnemyLabels()
   }
   document.addEventListener('sol-graphics-quality', event => {
     renderer.setPixelRatio(event.detail === 'low' ? 1 : Math.min(devicePixelRatio || 1, 1.5))

@@ -421,7 +421,7 @@
   document.addEventListener('click',event=>{if(event.target.closest('#claim')&&localStorage.getItem('sol-invictus-region')==='tower'){event.preventDefault();event.stopImmediatePropagation();statusMessage('Leave the room through the glowing green ascent plate.');return}if(event.target.closest('#discover')){const floor=window.solInvictus?.state.floor||1;const record=data.encounters[floor];if(record&&!record.clear&&!window.solInvictus.state.done.includes(floor)){event.preventDefault();event.stopImmediatePropagation();document.dispatchEvent(new CustomEvent('sol-tower-combat-needed',{detail:{floor}}));statusMessage('Defeat the floor guardians before studying the seal.')}}},true)
   const nextSection=document.createElement('section');nextSection.className='si-encounter si-frontier';nextSection.innerHTML='<div class="eyebrow">MONTHLY TOWER FRONTIER · SECTION II</div><h2>Goblin Warrens</h2><p class="muted">The Sun-Eater closes the Ashen Beast chapter. Goblin scouts gather in pairs, shield-bearing underlings protect the warrens, an Underchief guards floor 15, and the Goblin War Chief waits at floor 20.</p>';encounter.after(nextSection)
   document.querySelector('#floors')?.addEventListener('click',()=>setTimeout(()=>renderEncounter(window.solInvictus?.state.floor||1),0))
-  document.addEventListener('sol-tower-floor',event=>renderEncounter(Number(event.detail?.floor)))
+  document.addEventListener('sol-tower-floor',event=>{const floor=Number(event.detail?.floor);if(Number.isFinite(floor))refillFlask(floor);renderEncounter(floor)})
   renderArmory()
   setTimeout(()=>renderEncounter(window.solInvictus?.state.floor||1),0)
 })()

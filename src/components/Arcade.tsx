@@ -105,8 +105,8 @@ export default function Arcade() {
   return (
     <section className="bp-section" id="arcade" aria-labelledby="arcade-title">
       <div className="container">
-        <p className="bp-eyebrow">{t('OFFLINE ARCADE · PACKET SNAKE', 'ऑफ़लाइन आर्केड · पैकेट स्नेक')}</p>
-        <h2 className="bp-title bp-title--sm" id="arcade-title">{t('A small game that never asks for a connection.', 'एक छोटा खेल जो कभी कनेक्शन नहीं माँगता।')}</h2>
+        <p className="bp-eyebrow">{t('ARCADE · LOCAL PLAY + ONLINE GUEST LEADERBOARD', 'आर्केड · लोकल खेल + ऑनलाइन गेस्ट लीडरबोर्ड')}</p>
+        <h2 className="bp-title bp-title--sm" id="arcade-title">{t('Quick local loops or a deeper vault run.', 'झटपट लोकल खेल या वॉल्ट की गहरी खोज।')}</h2>
         <div className="bp-arcade">
           <div className="bp-arcade__stage" tabIndex={0} onKeyDown={onKeyDown} aria-label={t('Packet Snake game. Focus here and use arrow keys or WASD.', 'पैकेट स्नेक खेल। यहाँ फ़ोकस करें और तीर कुंजियाँ या WASD इस्तेमाल करें।')}>
             <div className="bp-arcade__hud">
@@ -142,7 +142,17 @@ export default function Arcade() {
               <button type="button" className="bp-arcade__key bp-arcade__key--down" onClick={() => steer('down')} aria-label={t('Move down', 'नीचे चलें')}>▼</button>
               <button type="button" className="bp-arcade__key bp-arcade__key--right" onClick={() => steer('right')} aria-label={t('Move right', 'दाएँ चलें')}>▶</button>
             </div>
-            <p className="bp-arcade__note">{t('No ads. No sign-in. No telemetry. The score is a localStorage string and nothing else.', 'कोई विज्ञापन नहीं। कोई साइन-इन नहीं। कोई टेलीमेट्री नहीं। स्कोर बस localStorage की एक स्ट्रिंग है और कुछ नहीं।')}</p>
+            <p className="bp-arcade__note">{t('Packet Snake stays on this device: its high score is stored locally, and play works offline.', 'पैकेट स्नेक इसी डिवाइस पर रहता है: इसका हाई स्कोर लोकल रूप से सेव होता है और यह ऑफ़लाइन भी चलता है।')}</p>
+          </div>
+
+          <div className="bp-arcade__pad" style={{ gridColumn: '1 / -1' }}>
+            <p className="bp-eyebrow">{t('NEW EXPEDITION · SUPER DUNGEON SOURCE REMIX', 'नई मुहिम · सुपर डंजियन सोर्स रीमिक्स')}</p>
+            <h3 className="bp-title bp-title--sm">{t('Cindercrypt: The Sunken Vault', 'सिंडरक्रिप्ट: डूबा हुआ वॉल्ट')}</h3>
+            <p className="bp-arcade__help">{t('Descend into a browser-playable dungeon adventure. Local play remains available offline; the approved guest leaderboard needs an internet connection.', 'ब्राउज़र में खेले जाने वाले डंजियन रोमांच में उतरें। लोकल खेल ऑफ़लाइन भी उपलब्ध है; स्वीकृत गेस्ट लीडरबोर्ड के लिए इंटरनेट कनेक्शन चाहिए।')}</p>
+            <div className="bp-arcade__actions">
+              <a className="bp-btn bp-btn--solid" href="/games/cindercrypt/index.html">{t('[ ENTER THE VAULT ]', '[ वॉल्ट में प्रवेश करें ]')}</a>
+              <span className="bp-arcade__note" style={{ borderTop: 0, paddingTop: 8 }}>{t('Browser game · Offline play available · Online guest leaderboard', 'ब्राउज़र गेम · ऑफ़लाइन खेल उपलब्ध · ऑनलाइन गेस्ट लीडरबोर्ड')}</span>
+            </div>
           </div>
         </div>
       </div>

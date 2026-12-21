@@ -367,19 +367,20 @@
     const enemy=current.foes[index]||current.foes[record.index]; if(!enemy)return
     regenerateStamina(record)
     const boss=/Sun-Eater|War Chief|Warden|Underchief/.test(enemy)
-    const stats=getStats()
+    const stats=getStats(),moveName=event.detail?.moveName||'',moveMult=Number(event.detail?.damageMult)
     let damage=Math.min(36,8+floor*.45+(boss?10:0))
+    if(moveMult>0)damage=Math.max(2,Math.round(damage*moveMult))
     damage=Math.max(2,Math.round(damage*100/(100+stats.defense*1.25)))
-    const dodged=Boolean(event.detail?.dodged), blocked=Boolean(event.detail?.guarded), perfect=Boolean(event.detail?.perfectGuard)
+    const dodged=Boolean(event.detail?.dodged), blocked=Boolean(event.detail?.guarded), perfect=Boolean(event.detail?.perfectGuard), moveLabel=moveName?enemy+"'s "+moveName:enemy
     let outcome=''
     let guardBroken=false
-    if(dodged){damage=0;outcome='Dodged! '}
+    if(dodged){damage=0;outcome='Dodged '+moveLabel+'! '}
     else if(perfect){damage=0;record.stamina=Math.min(100,record.stamina+14);outcome='Perfect guard! '}
     else if(blocked){
-      const blockCost=boss?26:14
-      if(record.stamina<blockCost){damage=Math.max(1,Math.round(damage*.65));record.stamina=0;guardBroken=true;outcome='Guard broken! '}
-      else {record.stamina=Math.max(0,record.stamina-blockCost);damage=Math.max(1,Math.round(damage*.28));outcome='Blocked! '}
-    } else {outcome='Struck by '+enemy+' for '+damage+'. '}
+      const blockCost=Number(event.detail?.guardCost)||(boss?26:14)
+      if(record.stamina<blockCost){damage=Math.max(1,Math.round(damage*.65));record.stamina=0;guardBroken=true;outcome='Guard broken by '+moveLabel+'! '}
+      else {record.stamina=Math.max(0,record.stamina-blockCost);damage=Math.max(1,Math.round(damage*.28));outcome='Blocked '+moveLabel+'! '}
+    } else {outcome='Struck by '+moveLabel+' for '+damage+'. '}
     if(damage>0){
       record.playerHp=Math.max(0,(record.playerHp??100)-damage)
       document.dispatchEvent(new CustomEvent('sol-world-enemy-hit',{detail:{damage,health:record.playerHp,boss,name:enemy,index,blocked,dodged,perfect}}))

@@ -446,7 +446,7 @@ if (canvas) {
   const towerTargets=[]
   const enemyLabelLayer=document.createElement('div');enemyLabelLayer.className='enemy-labels';enemyLabelLayer.style.display='none';document.body.append(enemyLabelLayer)
   const enemyLabelStyle=document.createElement('style')
-  enemyLabelStyle.textContent='.enemy-labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}.enemy-label{position:absolute;width:138px;display:none;flex-direction:column;align-items:stretch;gap:3px;padding:4px 7px 5px;transform:translateX(-50%);background:rgba(10,10,9,.72);border:1px solid rgba(120,104,76,.45);border-radius:2px;text-align:center;color:#f1e3c3;font:11px/1.15 Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px #000}.enemy-label b{display:block;font-weight:400;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.enemy-label i{display:block;height:6px;background:#2a211d;border:1px solid #5e5040;overflow:hidden}.enemy-label i span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8f2b23,#c95041);transition:width .16s ease}.enemy-label.boss{width:172px;border-color:rgba(201,168,106,.65)}.enemy-label.boss b{color:#f6d992;font-size:12px}.enemy-label.elite b{color:#efd7a6}@media(max-width:760px){.enemy-label{width:116px;padding:3px 5px 4px;font-size:10px}.enemy-label b{font-size:10px}.enemy-label.boss{width:146px}}'
+  enemyLabelStyle.textContent='.enemy-labels{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}.enemy-label{position:absolute;width:138px;display:none;flex-direction:column;align-items:stretch;gap:3px;padding:4px 7px 5px;transform:translateX(-50%);background:rgba(10,10,9,.72);border:1px solid rgba(120,104,76,.45);border-radius:2px;text-align:center;color:#f1e3c3;font:11px/1.15 Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px #000}.enemy-label b{display:block;font-weight:400;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.enemy-label i{display:block;height:6px;background:#2a211d;border:1px solid #5e5040;overflow:hidden}.enemy-label i span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8f2b23,#c95041);transition:width .16s ease}.enemy-label.boss{width:172px;border-color:rgba(201,168,106,.65)}.enemy-label.boss b{color:#f6d992;font-size:12px}.enemy-label.elite{width:154px}.enemy-label.elite b{color:#efd7a6}.enemy-label em{display:none;font-style:normal;font-size:8.5px;letter-spacing:.03em;line-height:11px;color:#ffd58a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.enemy-label em.show{display:block}.enemy-label.boss em{font-size:9px}@media(max-width:760px){.enemy-label{width:116px;padding:3px 5px 4px;font-size:10px}.enemy-label b{font-size:10px}.enemy-label.boss{width:146px}.enemy-label.elite{width:126px}}'
   document.head.append(enemyLabelStyle)
   const enemyLabels=new Map()
   let roomRadius=15, roomBoss=false, roomElite=false
@@ -457,10 +457,33 @@ if (canvas) {
   const makeEnemyLabel = (name, hp, max) => {
     const el=document.createElement('div');el.className='enemy-label'
     const title=document.createElement('b');title.textContent=String(name).slice(0,22)
-    const track=document.createElement('i');const fill=document.createElement('span');track.append(fill);el.append(title,track)
+    const track=document.createElement('i');const fill=document.createElement('span');track.append(fill)
+    const moveEl=document.createElement('em');moveEl.className='enemy-move'
+    el.append(title,track,moveEl)
     const drawBar=(currentHp,maximum)=>{fill.style.width=(Math.max(0,Math.min(1,currentHp/Math.max(1,maximum)))*100).toFixed(1)+'%'}
     drawBar(hp,max)
-    return {el,userData:{drawBar}}
+    return {el,userData:{drawBar},moveEl}
+  }
+  const BOSS_MOVES={
+    warden:[
+      {id:'slam',name:'Cinder Slam',pattern:'delayed slam',windup:1050,recover:900,cooldown:1150,reachExtra:.5,damageMult:1.6,guardCost:34,parryStagger:1400,ring:'#ff7a45',chain:'burst'},
+      {id:'sweep',name:'Ash Sweep',pattern:'wide sweep',windup:760,recover:720,cooldown:900,reachExtra:.95,damageMult:1.15,guardCost:24,parryStagger:1200,ring:'#ffb04d'},
+      {id:'burst',name:'Ember Follow-up',pattern:'quick follow-up',windup:430,recover:520,cooldown:700,reachExtra:.25,damageMult:.7,guardCost:18,parryStagger:1000,ring:'#ffd06a'}
+    ],
+    sunEater:[
+      {id:'sweep',name:'Eclipse Sweep',pattern:'wide sweep',windup:840,recover:820,cooldown:950,reachExtra:1.15,damageMult:1.25,guardCost:30,parryStagger:1500,ring:'#ff9a52',chain:'flare'},
+      {id:'slam',name:'Sunfall Slam',pattern:'delayed slam',windup:1180,recover:980,cooldown:1100,reachExtra:.45,damageMult:1.75,guardCost:38,parryStagger:1500,ring:'#ffd06a'},
+      {id:'flare',name:'Solar Follow-up',pattern:'quick follow-up',windup:460,recover:520,cooldown:750,reachExtra:.25,damageMult:.75,guardCost:20,parryStagger:1000,ring:'#ffe6a0'}
+    ],
+    underchief:[
+      {id:'feint',name:'Quick Feint',pattern:'quick follow-up',windup:460,recover:480,cooldown:650,reachExtra:.2,damageMult:.7,guardCost:18,parryStagger:1000,ring:'#ffd06a'},
+      {id:'sweep',name:'Banner Sweep',pattern:'wide sweep',windup:720,recover:700,cooldown:900,reachExtra:.9,damageMult:1.1,guardCost:24,parryStagger:1200,ring:'#ffb04d',chain:'feint'}
+    ],
+    warChief:[
+      {id:'chop',name:'Chief Quick Chop',pattern:'quick follow-up',windup:500,recover:500,cooldown:700,reachExtra:.25,damageMult:.8,guardCost:22,parryStagger:1000,ring:'#ffd06a'},
+      {id:'sweep',name:'War Banner Sweep',pattern:'wide sweep',windup:800,recover:740,cooldown:950,reachExtra:1.05,damageMult:1.2,guardCost:28,parryStagger:1300,ring:'#ff9a52',chain:'chop'},
+      {id:'slam',name:'Warlord Slam',pattern:'delayed slam',windup:1100,recover:940,cooldown:1150,reachExtra:.45,damageMult:1.55,guardCost:35,parryStagger:1400,ring:'#ff7a45'}
+    ]
   }
   const makeTowerActor=(name,index,count)=> {
     const group=new THREE.Group()
@@ -505,6 +528,7 @@ if (canvas) {
     const lane=index===0?0:(index%2?Math.ceil(index/2):-Math.ceil(index/2))
     group.position.set(lane*(roomBoss?4.2:3.9),0,-roomRadius*(roomBoss?.12:.17)-(Math.abs(lane)%2)*roomRadius*(roomBoss?.07:.1))
     const baseKind=wisp?'wisp':hound?'hound':stalker?'stalker':goblin?'goblin':elite?'elite':'ash'
+    const bossKind=/Sun-Eater/.test(name)?'sunEater':/War Chief/.test(name)?'warChief':/Cinder Warden/.test(name)?'warden':/Underchief/.test(name)?'underchief':''
     const sizeScale=boss?1.85:warden?1.35:1
     const speed=wisp?2.15:hound?3.1:stalker?2.9:boss?2.2:warden?2.35:2.45
     const reach=boss?4.5:warden?3.45:hound?2.35:2.35
@@ -513,7 +537,7 @@ if (canvas) {
     group.scale.setScalar(sizeScale)
     if(boss)label.el.classList.add('boss');else if(elite)label.el.classList.add('elite')
     enemyLabels.set(group,label);enemyLabelLayer.append(label.el)
-    group.userData={name,index,phase:Math.random()*6,kind:'enemy',baseKind,boss:boss,elite:elite,sizeScale,hitRadius,home:group.position.clone(),label,hp:1,maxHp:1,state:'chase',speed,reach,range:boss?3.5:hound?2.05:warden?2.65:2.1,windupBase:boss?840:warden?680:560,recover:boss?950:warden?780:650,cooldownBase:boss?1100:warden?1400:1150,nextAttackAt:performance.now()+900+index*380,staggerUntil:0,lungeUntil:0,hitUntil:0,warningRing:null,alive:true}
+    group.userData={name,index,phase:Math.random()*6,kind:'enemy',baseKind,boss:boss,elite:elite,sizeScale,hitRadius,home:group.position.clone(),label,hp:1,maxHp:1,state:'chase',speed,reach,range:boss?3.5:hound?2.05:warden?2.65:2.1,windupBase:boss?840:warden?680:560,recover:boss?950:warden?780:650,cooldownBase:boss?1100:warden?1400:1150,moves:bossKind?BOSS_MOVES[bossKind]:null,moveIndex:0,forcedMove:null,move:null,currentRecover:undefined,reachNow:reach,nextAttackAt:performance.now()+900+index*380,staggerUntil:0,lungeUntil:0,hitUntil:0,warningRing:null,alive:true}
     return {group,body:group}
   }
   let chestLid=null
@@ -524,10 +548,11 @@ if (canvas) {
   const clearTowerProps=()=>{clearEnemyLabels();towerRuntime.clear();towerTargets.length=0;towerChest=null;chestLid=null;greenPlate=null;plateReady=false;advanceSent=false}
   const makeExitPlate=()=>{if(greenPlate)return;greenPlate=new THREE.Group();const base=new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.65,.2,12),new THREE.MeshStandardMaterial({color:'#1f412f',metalness:.2,roughness:.6,emissive:'#0e4928',emissiveIntensity:.35}));base.position.y=.16;greenPlate.add(base);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.08,8,32),new THREE.MeshBasicMaterial({color:'#62f29a'}));ring.rotation.x=Math.PI/2;ring.position.y=.32;greenPlate.add(ring);const beam=new THREE.Mesh(new THREE.CylinderGeometry(.12,.55,3.6,8,1,true),new THREE.MeshBasicMaterial({color:'#58db8c',transparent:true,opacity:.16,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=2;greenPlate.add(beam);greenPlate.position.set(0,0,-roomRadius*.78);greenPlate.visible=false;towerRuntime.add(greenPlate);const glow=new THREE.PointLight('#43e681',0,10,2);glow.position.set(0,1,-roomRadius*.78);greenPlate.add(glow);greenPlate.userData.glow=glow}
   const makeRewardChest=()=>{if(towerChest)return;towerChest=new THREE.Group();const wood=new THREE.MeshStandardMaterial({color:'#593b24',roughness:.8,flatShading:true});const box=new THREE.Mesh(new THREE.BoxGeometry(1.3,.72,.82),wood);box.position.y=.5;box.castShadow=true;chestLid=new THREE.Mesh(new THREE.BoxGeometry(1.34,.24,.86),towerGold);chestLid.position.y=.98;chestLid.castShadow=true;const lock=new THREE.Mesh(new THREE.BoxGeometry(.18,.27,.07),towerGold);lock.position.set(0,.66,.46);towerChest.add(box,chestLid,lock,labelSprite('SUNBOUND CACHE'));towerChest.position.set(0,0,-roomRadius*.52);towerChest.userData={kind:'chest'};towerRuntime.add(towerChest);towerTargets.push(towerChest)}
-  const clearEnemyWarning=target=>{const ring=target.userData.warningRing;if(ring){target.remove(ring);ring.geometry.dispose();ring.material.dispose();target.userData.warningRing=null}}
-  const attachEnemyWarning=(target,duration)=>{
+  const clearEnemyWarning=target=>{const ring=target.userData.warningRing;if(ring){target.remove(ring);ring.geometry.dispose();ring.material.dispose();target.userData.warningRing=null};const label=enemyLabels.get(target);if(label?.moveEl)label.moveEl.classList.remove('show')}
+  const attachEnemyWarning=(target,duration,move)=>{
     clearEnemyWarning(target)
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.78,.05,4,22),new THREE.MeshBasicMaterial({color:'#f27752',transparent:true,opacity:.9,depthWrite:false}))
+    const ringScale=move?.id==='sweep'?1.35:move?.id==='slam'?1.15:1
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.78*ringScale,.055*ringScale,4,24),new THREE.MeshBasicMaterial({color:move?.ring||'#f27752',transparent:true,opacity:.9,depthWrite:false}))
     ring.rotation.x=Math.PI/2;ring.position.y=.1;target.add(ring)
     target.userData.warningRing=ring;target.userData.warningUntil=performance.now()+duration
   }
@@ -738,29 +763,50 @@ if (canvas) {
       const targetRot=Math.atan2(dx,dz)
       target.rotation.y+=Math.atan2(Math.sin(targetRot-target.rotation.y),Math.cos(targetRot-target.rotation.y))*Math.min(1,delta*7)
       const hitTilt=ud.hitUntil>now
-      target.rotation.x=THREE.MathUtils.damp(target.rotation.x,hitTilt?(ud.boss?-.05:-.15):0,18,delta)
-      if(hitTilt)target.scale.setScalar(baseScale*1.06);else target.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),.22)
+      let leanTarget=0,poseScale=baseScale
+      if(hitTilt){leanTarget=ud.boss?-.05:-.15;poseScale=baseScale*1.06}
+      else if(ud.state==='windup'){
+        const wp=Math.max(0,Math.min(1,1-(ud.strikeAt-now)/Math.max(1,ud.windup||560))),kind=ud.move?.id
+        leanTarget=(kind==='sweep'?-.22:kind==='slam'?-.14:.16)*wp
+        poseScale=baseScale*(1+(kind==='slam'?.12:kind==='sweep'?.08:.04)*wp)
+      } else if(ud.state==='recover'){
+        const rp=Math.max(0,Math.min(1,1-(ud.recoverUntil-now)/Math.max(1,ud.currentRecover||ud.recover||650))),kind=ud.move?.id
+        leanTarget=(kind==='slam'?.34:kind==='sweep'?.28:.2)*(1-rp)
+      }
+      target.rotation.x=THREE.MathUtils.damp(target.rotation.x,leanTarget,16,delta)
+      if(hitTilt||ud.state==='windup')target.scale.setScalar(poseScale);else target.scale.lerp(new THREE.Vector3(baseScale,baseScale,baseScale),.22)
       if(ud.warningRing){const remaining=Math.max(0,ud.warningUntil-now),ratio=remaining/Math.max(1,ud.windup||600);ud.warningRing.scale.setScalar(1.2-ratio*.35);ud.warningRing.material.opacity=Math.max(.12,ratio)*.9;if(remaining<=0)clearEnemyWarning(target)}
       if(paused)continue
       if(ud.staggerUntil>now){if(ud.warningRing)clearEnemyWarning(target);target.position.y=.03*Math.sin(time*9+phase);continue}
       if(ud.state==='windup'){
         if(now>=ud.strikeAt){
-          ud.state='recover';ud.recoverUntil=now+ud.recover
-          spawnHitSpark(target.position,ud.boss?'#ff9a66':'#f27752')
+          const moveRecover=ud.currentRecover||ud.recover
+          ud.state='recover';ud.recoverUntil=now+moveRecover
+          clearEnemyWarning(target)
+          spawnHitSpark(target.position,ud.move?.ring||(ud.boss?'#ff9a66':'#f27752'),ud.move?.id==='slam'?1.35:1)
           const toEnemyX=target.position.x-playerRig.position.x,toEnemyZ=target.position.z-playerRig.position.z,face=playerFacing()
           const facingGuard=distance>.001&&((toEnemyX*face.x+toEnemyZ*face.z)/distance)>.05
           const guarding=playerCombat.guardActive&&combatState.stamina>0&&facingGuard
           const dodged=now<playerCombat.dodgeInvulnUntil
           const perfect=guarding&&(playerCombat.counterUntil>now||(now-playerCombat.guardStartAt<300))
-          if(distance<=ud.reach+.65&&combatState.health>0){
-            document.dispatchEvent(new CustomEvent('sol-world-enemy-strike',{detail:{floor:towerState.floor,index:ud.foeIndex,enemy:ud.name,guarded:guarding,dodged,perfectGuard:perfect,boss:ud.boss}}))
-            if(perfect){ud.staggerUntil=now+1100;ud.state='stagger';playerCombat.counterReadyUntil=now+2000;spawnHitSpark(playerRig.position,'#f6d27a')}
-          } else document.dispatchEvent(new CustomEvent('sol-world-enemy-miss',{detail:{index:ud.foeIndex,enemy:ud.name}}))
+          const strikeReach=(ud.reachNow??ud.reach)+.65
+          if(distance<=strikeReach&&combatState.health>0){
+            document.dispatchEvent(new CustomEvent('sol-world-enemy-strike',{detail:{floor:towerState.floor,index:ud.foeIndex,enemy:ud.name,guarded:guarding,dodged,perfectGuard:perfect,boss:ud.boss,moveId:ud.move?.id,moveName:ud.move?.name,pattern:ud.move?.pattern,damageMult:ud.move?.damageMult,guardCost:ud.move?.guardCost}}))
+            if(perfect){ud.staggerUntil=now+(ud.move?.parryStagger||1100);ud.state='stagger';ud.forcedMove=null;playerCombat.counterReadyUntil=now+2000;spawnHitSpark(playerRig.position,'#f6d27a')}
+          } else document.dispatchEvent(new CustomEvent('sol-world-enemy-miss',{detail:{index:ud.foeIndex,enemy:ud.name,moveId:ud.move?.id}}))
+          if(!perfect&&ud.move?.chain&&ud.moves?.some(m=>m.id===ud.move.chain)){ud.forcedMove=ud.move.chain;ud.nextAttackAt=ud.recoverUntil+120}
+        } else {
+          const wp=Math.max(0,Math.min(1,1-(ud.strikeAt-now)/Math.max(1,ud.windup||560))),kind=ud.move?.id
+          target.position.y=THREE.MathUtils.damp(target.position.y,(kind==='slam'?.3:kind==='sweep'?.07:.03)*wp,12,delta)
         }
         continue
       }
-      if(ud.state==='stagger'){if(now>=ud.staggerUntil){ud.state='chase';ud.nextAttackAt=now+600}continue}
-      if(ud.state==='recover'){if(now>=ud.recoverUntil){ud.state='chase';ud.nextAttackAt=Math.max(ud.nextAttackAt,now+300)}continue}
+      if(ud.state==='stagger'){if(now>=ud.staggerUntil){ud.state='chase';ud.forcedMove=null;ud.nextAttackAt=now+600}continue}
+      if(ud.state==='recover'){
+        target.position.y=THREE.MathUtils.damp(target.position.y,0,12,delta)
+        if(now>=ud.recoverUntil){ud.state='chase';ud.nextAttackAt=ud.forcedMove?Math.max(now+80,ud.nextAttackAt):Math.max(ud.nextAttackAt,now+300)}
+        continue
+      }
       const preferred=ud.range||2
       if(distance>preferred+.25){const step=Math.min(distance-preferred,ud.speed*delta);target.position.x+=dx/distance*step;target.position.z+=dz/distance*step}
       else if(distance<preferred-.45){const step=Math.min(preferred-distance,ud.speed*.65*delta);target.position.x-=dx/distance*step;target.position.z-=dz/distance*step}
@@ -782,9 +828,16 @@ if (canvas) {
         if(towerEnemies().some(other=>other!==target&&other.userData.state==='windup')){
           ud.nextAttackAt=now+220
         } else {
-          ud.state='windup';ud.windup=ud.windupBase;ud.strikeAt=now+ud.windup;ud.nextAttackAt=now+ud.windup+ud.recover+ud.cooldownBase
-          attachEnemyWarning(target,ud.windup)
-          document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor:towerState.floor,name:ud.name,index:ud.foeIndex}}))
+          let move=null
+          if(ud.forcedMove){move=ud.moves?.find(m=>m.id===ud.forcedMove)||null;ud.forcedMove=null}
+          if(!move&&ud.moves?.length){move=ud.moves[ud.moveIndex%ud.moves.length];ud.moveIndex++}
+          ud.move=move
+          ud.windup=move?.windup||ud.windupBase;ud.currentRecover=move?.recover||ud.recover;ud.reachNow=ud.reach+(move?.reachExtra||0)
+          ud.state='windup';ud.strikeAt=now+ud.windup;ud.nextAttackAt=now+ud.windup+ud.currentRecover+(move?.cooldown??ud.cooldownBase)
+          attachEnemyWarning(target,ud.windup,move)
+          const label=enemyLabels.get(target)
+          if(label?.moveEl){label.moveEl.textContent=move?`${move.name} · ${move.pattern}`:'';label.moveEl.classList.toggle('show',Boolean(move))}
+          document.dispatchEvent(new CustomEvent('sol-world-enemy-telegraph',{detail:{floor:towerState.floor,name:ud.name,index:ud.foeIndex,moveId:move?.id,moveName:move?.name,pattern:move?.pattern,windup:ud.windup,boss:ud.boss}}))
         }
       }
     }
@@ -862,7 +915,7 @@ if (canvas) {
       if(projected.z<-1||projected.z>1||Math.abs(projected.x)>1.25||Math.abs(projected.y)>1.4){label.el.style.display='none';continue}
       const sx=(projected.x*.5+.5)*width,sy=(-projected.y*.5+.5)*height
       const boxW=label.el.offsetWidth||(width<760?(ud.boss?146:116):(ud.boss?172:138))
-      items.push({label,sx,desiredTop:sy-42,boxW,boxH:32})
+      items.push({label,sx,desiredTop:sy-42,boxW,boxH:label.moveEl?.classList.contains('show')?45:32})
     }
     items.sort((a,b)=>a.desiredTop-b.desiredTop||a.sx-b.sx)
     const placed=[]
